@@ -7,6 +7,7 @@ import {
   Cpu,
   Newspaper,
   ShieldCheck,
+  Sparkles,
   TrendingUp,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -18,14 +19,19 @@ import {
   VelocityTilt,
   useMotionEnabled,
 } from '../components/motion/MotionPrimitives';
-import { PredictionFanChart } from '../components/charts/DataVisuals';
-import { DirectionIndicator, SignedDeltaText } from '../components/ui/SignalBadges';
+import {
+  ModelComparisonChart,
+  PredictionFanChart,
+  SignedAttributionChart,
+} from '../components/charts/DataVisuals';
+import { AISignalTag, DirectionIndicator, SignedDeltaText } from '../components/ui/SignalBadges';
 import {
   getMarketOverview,
   getModelComparison,
   getPredictionHistory,
   getPredictions,
   getStockList,
+  getTechnicalSnapshot,
 } from '../services/marketService';
 import type { PredictionHorizon } from '../types/market';
 import { formatINR, formatSignedPercent } from '../utils/formatters';
@@ -40,7 +46,7 @@ export const LandingPage: React.FC = () => {
 
   const [demoSymbol, setDemoSymbol] = useState<'RELIANCE' | 'HDFCBANK' | 'INFY'>('RELIANCE');
   const [demoHorizon, setDemoHorizon] = useState<PredictionHorizon>('1W');
-  const [spotlight, setSpotlight] = useState({ x: 50, y: 20 });
+  const [spotlight, setSpotlight] = useState({ x: 52, y: 24 });
 
   const demoStock = useMemo(
     () => stocks.find((s) => s.symbol === demoSymbol) ?? stocks[0],
@@ -50,6 +56,7 @@ export const LandingPage: React.FC = () => {
     () => getPredictions(demoSymbol, demoHorizon),
     [demoSymbol, demoHorizon]
   );
+  const demoTech = useMemo(() => getTechnicalSnapshot(demoSymbol), [demoSymbol]);
   const demoModels = useMemo(
     () => getModelComparison(demoSymbol, demoHorizon),
     [demoSymbol, demoHorizon]
@@ -60,50 +67,50 @@ export const LandingPage: React.FC = () => {
   const hitRatePct = Math.round((hitCount / history.length) * 100);
 
   return (
-    <div className="min-h-screen bg-[#0B0D11] text-slate-100">
-      {/* Clean 3-Zone Top Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/8 bg-[#0B0D11]/88 backdrop-blur-md">
+    <div className="min-h-screen bg-[#070A12] text-[#F5F7FF]">
+      {/* Clean 3-Zone Editorial Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-[rgba(155,177,215,0.12)] bg-[#070A12]/88 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
           <a
             href="#top"
-            className="whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-indigo-500"
+            className="whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#4CA5FF]"
           >
-            <BrandLogo />
+            <BrandLogo showSubtitle />
           </a>
 
           <nav
             aria-label="Landing navigation"
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300"
+            className="hidden md:flex items-center gap-7 text-sm font-medium text-[#A5B1C7]"
           >
             <a
               href="#intelligence-demo"
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-white"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#F5F7FF]"
             >
               Intelligence
             </a>
             <a
               href="#model-arena"
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-white"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#F5F7FF]"
             >
               Models
             </a>
             <a
-              href="#risk-accountability"
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-white"
+              href="#capabilities"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#F5F7FF]"
             >
-              Risk
+              Workspace
             </a>
             <a
-              href="#capabilities"
-              className="whitespace-nowrap shrink-0 transition-colors hover:text-white"
+              href="#risk-accountability"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#F5F7FF]"
             >
-              Capabilities
+              Accountability
             </a>
           </nav>
 
           <div className="shrink-0">
             <MagneticButton onClick={() => navigate('/overview')} variant="primary">
-              Explore platform
+              Open Exchange
               <ArrowRight className="h-4 w-4" />
             </MagneticButton>
           </div>
@@ -120,15 +127,15 @@ export const LandingPage: React.FC = () => {
             y: ((e.clientY - rect.top) / rect.height) * 100,
           });
         }}
-        className="relative overflow-hidden border-b border-white/8"
+        className="relative overflow-hidden border-b border-[rgba(155,177,215,0.12)]"
       >
-        {/* Subtle grid & restrained cursor spotlight */}
+        {/* Subtle technical grid + cursor spotlight */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 opacity-30"
+          className="pointer-events-none absolute inset-0 opacity-35"
           style={{
             backgroundImage:
-              'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
+              'linear-gradient(to right, rgba(76,165,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(76,165,255,0.04) 1px, transparent 1px)',
             backgroundSize: '48px 48px',
           }}
         />
@@ -136,7 +143,7 @@ export const LandingPage: React.FC = () => {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
           style={{
-            background: `radial-gradient(640px circle at ${spotlight.x}% ${spotlight.y}%, rgba(99, 102, 241, 0.11), transparent 65%)`,
+            background: `radial-gradient(640px circle at ${spotlight.x}% ${spotlight.y}%, rgba(52, 120, 246, 0.14), rgba(241, 107, 200, 0.05) 35%, transparent 65%)`,
           }}
         />
 
@@ -147,43 +154,49 @@ export const LandingPage: React.FC = () => {
             transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-6"
           >
-            <p className="text-xs font-medium tracking-wide text-indigo-400">
-              MARKETMIND · Intelligence beyond the ticker
-            </p>
-            <h1 className="mt-4 max-w-xl text-balance text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
-              The market moves. Understand why.
+            <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium tracking-wide">
+              <span className="text-[#4CA5FF]">MARKETMIND</span>
+              <span className="text-[#697790]">·</span>
+              <span className="text-[#A5B1C7]">THE INTELLIGENCE EXCHANGE</span>
+              <span className="text-[#697790]">·</span>
+              <AISignalTag label="Simulated Research Platform" compact />
+            </div>
+
+            <h1 className="mt-4 max-w-xl font-display text-balance text-4xl font-bold tracking-tight text-[#F5F7FF] sm:text-5xl lg:text-[54px] lg:leading-[1.06]">
+              Markets move. Signals emerge. We connect the intelligence.
             </h1>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-              AI-powered market intelligence that combines predictive models, market signals,
-              financial news, and explainable analysis to help you understand what could happen
-              next.
+
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[#A5B1C7] sm:text-lg">
+              Beyond prices. Beyond predictions. Into market intelligence. Explore historical
+              candles, multi-model AI uncertainty bands, macro stress scenarios, and explainable
+              drivers across Indian equities.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <MagneticButton onClick={() => navigate('/overview')} variant="primary">
-                Explore the platform
+                Open Intelligence Exchange
                 <ArrowRight className="h-4 w-4" />
               </MagneticButton>
               <a
                 href="#intelligence-demo"
-                className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-[#141820] px-4 py-2 text-sm font-medium text-slate-200 transition-colors hover:bg-[#1B202C] whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-2 rounded-lg border border-[rgba(155,177,215,0.18)] bg-[#10182B] px-4 py-2 text-sm font-medium text-[#F5F7FF] transition-colors hover:border-[#4CA5FF]/40 hover:bg-[#131E33] whitespace-nowrap shrink-0"
               >
-                Discover the intelligence
+                Inspect live signal
               </a>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-white/8 pt-6 text-xs text-slate-400">
-              <span>Understand the market</span>
+            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[rgba(155,177,215,0.12)] pt-6 text-xs text-[#697790]">
+              <span className="text-[#A5B1C7]">Understand the market</span>
               <span aria-hidden="true">·</span>
-              <span>Compare predictions</span>
+              <span className="text-[#A5B1C7]">Compare predictions</span>
               <span aria-hidden="true">·</span>
-              <span>See the reasoning</span>
+              <span className="text-[#A5B1C7]">See the reasoning</span>
               <span aria-hidden="true">·</span>
-              <span>Measure the uncertainty</span>
+              <span className="text-[#A5B1C7]">Measure the uncertainty</span>
             </div>
           </motion.div>
 
-          {/* Interactive Hero Market Visualization with VelocityTilt */}
+          {/* Interactive Hero Intelligence Card with VelocityTilt */}
           <motion.div
             initial={motionEnabled ? { opacity: 0, y: 18 } : { opacity: 1 }}
             animate={{ opacity: 1, y: 0 }}
@@ -191,17 +204,18 @@ export const LandingPage: React.FC = () => {
             className="lg:col-span-6"
           >
             <VelocityTilt>
-              <div className="rounded-2xl border border-white/10 bg-[#12151B] p-5 shadow-2xl">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-3.5">
+              <div className="rounded-2xl border border-[rgba(155,177,215,0.18)] bg-[#10182B] p-5 shadow-2xl">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(155,177,215,0.12)] pb-3.5">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono-tabular text-sm font-semibold text-white">
+                      <span className="font-mono-tabular text-sm font-semibold text-[#F5F7FF]">
                         {demoStock.symbol}
                       </span>
-                      <span className="text-xs text-slate-400">{demoStock.sector}</span>
+                      <span className="text-xs text-[#697790]">·</span>
+                      <span className="text-xs text-[#A5B1C7]">{demoStock.sector}</span>
                     </div>
                     <div className="mt-1 flex items-center gap-3">
-                      <span className="font-mono-tabular text-xl font-semibold text-white">
+                      <span className="font-mono-tabular text-xl font-semibold text-[#F5F7FF]">
                         <AnimatedNumber value={demoStock.price} formatter={(v) => formatINR(v)} />
                       </span>
                       <SignedDeltaText
@@ -212,42 +226,46 @@ export const LandingPage: React.FC = () => {
                   </div>
 
                   <div className="text-right">
-                    <div className="text-[11px] text-slate-400">Regime · Simulated Demo</div>
-                    <div className="mt-0.5 text-xs font-medium text-indigo-300">
+                    <div className="text-[11px] text-[#697790]">Regime · Simulated Demo</div>
+                    <div className="mt-0.5 text-xs font-medium text-[#48D9E8]">
                       {overview.aiCommentary.regimeLabel}
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-3">
-                  <PredictionFanChart series={demoPrediction.series} height={240} />
+                  <PredictionFanChart
+                    series={demoPrediction.series}
+                    technicalReference={demoTech.sma20}
+                    height={240}
+                  />
                 </div>
 
-                <div className="mt-3 grid grid-cols-3 gap-3 border-t border-white/8 pt-3.5 text-xs">
+                <div className="mt-3 grid grid-cols-3 gap-3 border-t border-[rgba(155,177,215,0.12)] pt-3.5 text-xs">
                   <div>
-                    <span className="text-[11px] text-slate-400">1W Central Target</span>
-                    <div className="mt-0.5 font-mono-tabular font-semibold text-white">
+                    <span className="text-[11px] text-[#697790]">{demoHorizon} AI Central</span>
+                    <div className="mt-0.5 font-mono-tabular font-semibold text-[#F16BC8]">
                       {formatINR(demoPrediction.centralTarget)}
                     </div>
                   </div>
                   <div>
-                    <span className="text-[11px] text-slate-400">Uncertainty Band</span>
-                    <div className="mt-0.5 font-mono-tabular text-slate-200">
+                    <span className="text-[11px] text-[#697790]">Uncertainty Cone</span>
+                    <div className="mt-0.5 font-mono-tabular text-[#F5F7FF]">
                       {formatINR(demoPrediction.expectedLow, 0)} –{' '}
                       {formatINR(demoPrediction.expectedHigh, 0)}
                     </div>
                   </div>
                   <div>
-                    <span className="text-[11px] text-slate-400">Confidence Tier</span>
+                    <span className="text-[11px] text-[#697790]">Confidence Tier</span>
                     <div className="mt-0.5 flex items-center gap-2">
                       <DirectionIndicator direction={demoPrediction.predictedDirection} compact />
-                      <span className="text-slate-300">· {demoPrediction.confidenceTier}</span>
+                      <span className="text-[#A5B1C7]">· {demoPrediction.confidenceTier}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-3 flex items-center justify-between text-[11px] text-slate-400">
-                  <span>Drag card lightly to inspect velocity physics</span>
+                <div className="mt-3 flex items-center justify-between text-[11px] text-[#697790]">
+                  <span>Blue: Historical · Pink: AI Signal · Cyan: SMA20</span>
                   <span className="font-mono-tabular">Illustrative simulated data</span>
                 </div>
               </div>
@@ -256,15 +274,18 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Interactive Prediction & Explainable AI Demo */}
-      <section id="intelligence-demo" className="border-b border-white/8 bg-[#0E1117] py-16">
+      {/* 01. Interactive Prediction & Signed Attribution */}
+      <section
+        id="intelligence-demo"
+        className="border-b border-[rgba(155,177,215,0.12)] bg-[#0B1020] py-16"
+      >
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-medium text-indigo-400">
-                01. Interactive Forecast & Explainability
+              <p className="font-mono-tabular text-xs font-medium text-[#F16BC8]">
+                01 / EXPLAINABLE FORECAST INTELLIGENCE
               </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#F5F7FF] sm:text-3xl">
                 See why a prediction moves, not just a single target number.
               </h2>
             </div>
@@ -295,13 +316,13 @@ export const LandingPage: React.FC = () => {
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <div className="rounded-xl border border-white/8 bg-[#12151B] p-5 lg:col-span-7">
-              <div className="flex items-center justify-between">
+            <div className="rounded-xl border border-[rgba(155,177,215,0.13)] bg-[#10182B] p-5 lg:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="text-sm font-semibold text-white">
+                  <h3 className="text-sm font-semibold text-[#F5F7FF]">
                     {demoStock.name} ({demoHorizon} Projected Interval)
                   </h3>
-                  <p className="mt-0.5 text-xs text-slate-400">
+                  <p className="mt-0.5 text-xs text-[#A5B1C7]">
                     Historical closes paired with simulated central forecast and uncertainty cone
                   </p>
                 </div>
@@ -309,53 +330,35 @@ export const LandingPage: React.FC = () => {
               </div>
 
               <div className="mt-4">
-                <PredictionFanChart series={demoPrediction.series} height={260} animateDraw={false} />
+                <PredictionFanChart
+                  series={demoPrediction.series}
+                  technicalReference={demoTech.sma20}
+                  height={265}
+                  animateDraw={false}
+                />
               </div>
             </div>
 
-            <div className="rounded-xl border border-white/8 bg-[#12151B] p-5 lg:col-span-5">
-              <h3 className="text-sm font-semibold text-white">
-                Model-Attributed Factor Contributions
-              </h3>
-              <p className="mt-0.5 text-xs text-slate-400">
-                Relative model weights — not proven causal effects.
+            <div className="rounded-xl border border-[rgba(155,177,215,0.13)] bg-[#10182B] p-5 lg:col-span-5">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-semibold text-[#F5F7FF]">
+                  Why This Forecast?
+                </h3>
+                <AISignalTag label="Model Weights" compact />
+              </div>
+              <p className="mt-1 text-xs text-[#697790]">
+                Illustrative relative model attributions — not proven causal effects.
               </p>
 
-              <div className="mt-4 space-y-3">
-                {demoPrediction.contributions.slice(0, 6).map((c) => {
-                  const pos = c.contribution >= 0;
-                  const widthPct = Math.min(100, Math.abs(c.contribution) * 2.2);
-                  return (
-                    <div key={c.category}>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-slate-200">{c.category}</span>
-                        <span
-                          className={`font-mono-tabular ${
-                            pos ? 'text-emerald-400' : 'text-rose-400'
-                          }`}
-                        >
-                          {pos ? '+' : ''}
-                          {c.contribution} bps weight
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/8">
-                        <div
-                          style={{ width: `${widthPct}%` }}
-                          className={`h-full rounded-full ${
-                            pos ? 'bg-emerald-500' : 'bg-rose-500'
-                          }`}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
+              <div className="mt-4">
+                <SignedAttributionChart contributions={demoPrediction.contributions.slice(0, 5)} />
               </div>
 
-              <div className="mt-5 border-t border-white/8 pt-4">
+              <div className="mt-5 border-t border-[rgba(155,177,215,0.12)] pt-4">
                 <button
                   type="button"
                   onClick={() => navigate(`/predictions?symbol=${demoSymbol}`)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-indigo-400 hover:text-indigo-300"
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#4CA5FF] hover:text-[#48D9E8]"
                 >
                   Open full prediction breakdown
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -366,26 +369,26 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Multi-Model Comparison & Disagreement */}
-      <section id="model-arena" className="border-b border-white/8 py-16">
+      {/* 02. Multi-Model Comparison & Disagreement */}
+      <section id="model-arena" className="border-b border-[rgba(155,177,215,0.12)] py-16">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="text-xs font-medium text-indigo-400">
-                02. Multi-Model Disagreement Intelligence
+              <p className="font-mono-tabular text-xs font-medium text-[#4CA5FF]">
+                02 / MULTI-MODEL DIVERGENCE
               </p>
-              <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#F5F7FF] sm:text-3xl">
                 Compare seven architectures side by side.
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-300">
+              <p className="mt-3 text-sm leading-relaxed text-[#A5B1C7]">
                 Linear models, tree ensembles, recurrent networks, and temporal transformers rarely
-                agree completely. MARKETMIND surfaces dispersion explicitly so you see where models
-                diverge before acting on any estimate.
+                agree completely. MARKETMIND exposes forecast dispersion explicitly so you see
+                regime sensitivity before trusting any point estimate.
               </p>
-              <div className="mt-5 rounded-xl border border-amber-500/25 bg-amber-500/10 p-4 text-xs text-amber-200">
+              <div className="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
                 <div className="font-semibold">
                   {disagreement.hasDisagreement
-                    ? 'Disagreement Signal Active'
+                    ? 'Model Disagreement Detected'
                     : 'Model Alignment Check'}
                 </div>
                 <p className="mt-1 leading-relaxed text-amber-100/80">{disagreement.summary}</p>
@@ -398,31 +401,37 @@ export const LandingPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-7">
-              <div className="overflow-hidden rounded-xl border border-white/8 bg-[#12151B]">
+            <div className="space-y-4 lg:col-span-7">
+              <div className="rounded-xl border border-[rgba(155,177,215,0.13)] bg-[#10182B] p-4">
+                <ModelComparisonChart
+                  models={demoModels}
+                  selectedIds={demoModels.map((m) => m.modelId)}
+                />
+              </div>
+              <div className="overflow-hidden rounded-xl border border-[rgba(155,177,215,0.13)] bg-[#10182B]">
                 <table className="w-full text-left text-xs">
-                  <thead className="border-b border-white/8 bg-[#161A22] text-slate-400">
+                  <thead className="border-b border-[rgba(155,177,215,0.12)] bg-[#131E33] text-[#A5B1C7]">
                     <tr>
-                      <th className="px-4 py-3 font-medium">Architecture</th>
-                      <th className="px-4 py-3 font-medium">Direction</th>
-                      <th className="px-4 py-3 text-right font-medium">Estimate ({demoHorizon})</th>
-                      <th className="px-4 py-3 text-right font-medium">Demo Accuracy</th>
+                      <th className="px-4 py-2.5 font-medium">Architecture</th>
+                      <th className="px-4 py-2.5 font-medium">Direction</th>
+                      <th className="px-4 py-2.5 text-right font-medium">Estimate ({demoHorizon})</th>
+                      <th className="px-4 py-2.5 text-right font-medium">Demo Accuracy</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-white/6">
-                    {demoModels.map((m) => (
-                      <tr key={m.modelId} className="hover:bg-white/[0.03]">
-                        <td className="px-4 py-3">
-                          <div className="font-medium text-white">{m.modelName}</div>
-                          <div className="text-[11px] text-slate-400">{m.family}</div>
+                  <tbody className="divide-y divide-[rgba(155,177,215,0.08)]">
+                    {demoModels.slice(0, 5).map((m) => (
+                      <tr key={m.modelId} className="hover:bg-[#1A2942]/60">
+                        <td className="px-4 py-2.5">
+                          <span className="font-medium text-[#F5F7FF]">{m.modelName}</span>
+                          <span className="ml-2 text-[11px] text-[#697790]">{m.family}</span>
                         </td>
-                        <td className="px-4 py-3">
-                          <DirectionIndicator direction={m.predictedDirection} />
+                        <td className="px-4 py-2.5">
+                          <DirectionIndicator direction={m.predictedDirection} compact />
                         </td>
-                        <td className="px-4 py-3 text-right font-mono-tabular text-slate-200">
+                        <td className="px-4 py-2.5 text-right font-mono-tabular text-[#F5F7FF]">
                           {formatINR(m.centralEstimate)}
                         </td>
-                        <td className="px-4 py-3 text-right font-mono-tabular text-slate-300">
+                        <td className="px-4 py-2.5 text-right font-mono-tabular text-[#A5B1C7]">
                           {m.directionalAccuracy.toFixed(1)}%
                         </td>
                       </tr>
@@ -435,11 +444,16 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Capabilities Asymmetric Bento */}
-      <section id="capabilities" className="border-b border-white/8 bg-[#0E1117] py-16">
+      {/* 03. Capabilities Asymmetric Bento */}
+      <section
+        id="capabilities"
+        className="border-b border-[rgba(155,177,215,0.12)] bg-[#0B1020] py-16"
+      >
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
-          <p className="text-xs font-medium text-indigo-400">03. Unified Analytical Workspace</p>
-          <h2 className="mt-2 max-w-2xl text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          <p className="font-mono-tabular text-xs font-medium text-[#48D9E8]">
+            03 / UNIFIED ANALYTICAL WORKSPACE
+          </p>
+          <h2 className="mt-2 max-w-2xl font-display text-2xl font-bold tracking-tight text-[#F5F7FF] sm:text-3xl">
             Every layer of market context in one coherent architecture.
           </h2>
 
@@ -447,105 +461,111 @@ export const LandingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => navigate('/overview')}
-              className="group cursor-pointer rounded-xl border border-white/8 bg-[#12151B] p-6 text-left transition-colors hover:border-indigo-500/40 md:col-span-3"
+              className="group cursor-pointer rounded-xl border border-[rgba(155,177,215,0.13)] bg-[#10182B] p-6 text-left transition-colors hover:border-[#4CA5FF]/45 hover:bg-[#131E33] md:col-span-3"
             >
-              <BarChart2 className="h-5 w-5 text-indigo-400" />
-              <h3 className="mt-4 text-base font-semibold text-white">
-                Market Breadth & Sector Heatmaps
+              <BarChart2 className="h-5 w-5 text-[#4CA5FF]" />
+              <h3 className="mt-4 text-base font-semibold text-[#F5F7FF]">
+                Market Command Center & Sector Heatmaps
               </h3>
-              <p className="mt-2 text-sm text-slate-400">
-                Track NIFTY 50, SENSEX, BANK NIFTY, and sector rotation with interactive
-                TradingView charts and volume diagnostics.
+              <p className="mt-2 text-sm text-[#A5B1C7]">
+                Track NIFTY 50, SENSEX, BANK NIFTY, and sector rotation with interactive TradingView
+                charts, breadth ratios, and institutional volume signals.
               </p>
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/news')}
-              className="group cursor-pointer rounded-xl border border-white/8 bg-[#12151B] p-6 text-left transition-colors hover:border-indigo-500/40 md:col-span-3"
+              className="group cursor-pointer rounded-xl border border-[rgba(155,177,215,0.13)] bg-[#10182B] p-6 text-left transition-colors hover:border-[#F16BC8]/45 hover:bg-[#131E33] md:col-span-3"
             >
-              <Newspaper className="h-5 w-5 text-emerald-400" />
-              <h3 className="mt-4 text-base font-semibold text-white">
-                News Intelligence & Event Impact Map
+              <Newspaper className="h-5 w-5 text-[#F16BC8]" />
+              <h3 className="mt-4 text-base font-semibold text-[#F5F7FF]">
+                Editorial News & Event Impact Map
               </h3>
-              <p className="mt-2 text-sm text-slate-400">
+              <p className="mt-2 text-sm text-[#A5B1C7]">
                 Trace simulated macro events through sector exposure to individual stocks, balanced
-                with explicit uncertainty limitations.
+                with market-expectation nuance and uncertainty caveats.
               </p>
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/risk')}
-              className="group cursor-pointer rounded-xl border border-white/8 bg-[#12151B] p-6 text-left transition-colors hover:border-indigo-500/40 md:col-span-2"
+              className="group cursor-pointer rounded-xl border border-[rgba(155,177,215,0.13)] bg-[#10182B] p-6 text-left transition-colors hover:border-[#48D9E8]/45 hover:bg-[#131E33] md:col-span-2"
             >
-              <ShieldCheck className="h-5 w-5 text-amber-400" />
-              <h3 className="mt-4 text-base font-semibold text-white">Risk Intelligence</h3>
-              <p className="mt-2 text-sm text-slate-400">
-                Inspect VaR, CVaR, drawdown curves, Sharpe/Sortino ratios, and correlation heatmaps.
+              <ShieldCheck className="h-5 w-5 text-[#48D9E8]" />
+              <h3 className="mt-4 text-base font-semibold text-[#F5F7FF]">Risk Workstation</h3>
+              <p className="mt-2 text-sm text-[#A5B1C7]">
+                Inspect stock and portfolio VaR, CVaR, drawdown curves, Sharpe/Sortino, and
+                contextual risk alerts.
               </p>
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/simulator')}
-              className="group cursor-pointer rounded-xl border border-white/8 bg-[#12151B] p-6 text-left transition-colors hover:border-indigo-500/40 md:col-span-2"
+              className="group cursor-pointer rounded-xl border border-[rgba(155,177,215,0.13)] bg-[#10182B] p-6 text-left transition-colors hover:border-[#4CA5FF]/45 hover:bg-[#131E33] md:col-span-2"
             >
-              <Activity className="h-5 w-5 text-sky-400" />
-              <h3 className="mt-4 text-base font-semibold text-white">Scenario Simulator</h3>
-              <p className="mt-2 text-sm text-slate-400">
-                Stress-test portfolios against hypothetical interest rate, crude oil, inflation, and
-                FX shifts.
+              <Activity className="h-5 w-5 text-[#4CA5FF]" />
+              <h3 className="mt-4 text-base font-semibold text-[#F5F7FF]">Scenario Simulator</h3>
+              <p className="mt-2 text-sm text-[#A5B1C7]">
+                Stress-test portfolios with Bullish, Bearish, and Custom Macro Shock trajectories
+                across rates, crude, and FX.
               </p>
             </button>
 
             <button
               type="button"
               onClick={() => navigate('/portfolio')}
-              className="group cursor-pointer rounded-xl border border-white/8 bg-[#12151B] p-6 text-left transition-colors hover:border-indigo-500/40 md:col-span-2"
+              className="group cursor-pointer rounded-xl border border-[rgba(155,177,215,0.13)] bg-[#10182B] p-6 text-left transition-colors hover:border-[#F16BC8]/45 hover:bg-[#131E33] md:col-span-2"
             >
-              <TrendingUp className="h-5 w-5 text-indigo-400" />
-              <h3 className="mt-4 text-base font-semibold text-white">Portfolio Lab</h3>
-              <p className="mt-2 text-sm text-slate-400">
-                Build multiple simulated portfolios, monitor diversification scores, and compare
-                exposures.
+              <TrendingUp className="h-5 w-5 text-[#F16BC8]" />
+              <h3 className="mt-4 text-base font-semibold text-[#F5F7FF]">Portfolio Lab</h3>
+              <p className="mt-2 text-sm text-[#A5B1C7]">
+                Build multiple simulated portfolios, monitor diversification HHI scores, and inspect
+                sector exposures.
               </p>
             </button>
           </div>
         </div>
       </section>
 
-      {/* Risk & Historical Accountability */}
-      <section id="risk-accountability" className="border-b border-white/8 py-16">
+      {/* 04. Risk & Historical Accountability */}
+      <section
+        id="risk-accountability"
+        className="border-b border-[rgba(155,177,215,0.12)] py-16"
+      >
         <div className="mx-auto flex max-w-[1280px] flex-col items-start justify-between gap-8 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
           <div className="max-w-xl">
-            <p className="text-xs font-medium text-indigo-400">04. Measured Accountability</p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            <p className="font-mono-tabular text-xs font-medium text-[#F16BC8]">
+              04 / MEASURED ACCOUNTABILITY
+            </p>
+            <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#F5F7FF] sm:text-3xl">
               Every historical forecast logged, scored, and auditable.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-300">
+            <p className="mt-3 text-sm leading-relaxed text-[#A5B1C7]">
               Instead of hiding misses, MARKETMIND evaluates simulated historical forecasts by
-              directional hit rate, MAE, RMSE, and prediction interval coverage. Historical
-              outcomes never guarantee future accuracy.
+              directional hit rate, MAE, RMSE, and error timelines. Past demo performance never
+              guarantees future outcomes.
             </p>
           </div>
 
-          <div className="grid w-full max-w-md grid-cols-3 gap-4 rounded-xl border border-white/8 bg-[#12151B] p-5">
+          <div className="grid w-full max-w-md grid-cols-3 gap-4 rounded-xl border border-[rgba(155,177,215,0.14)] bg-[#10182B] p-5">
             <div>
-              <div className="text-[11px] text-slate-400">Demo Hit Rate</div>
-              <div className="mt-1 font-mono-tabular text-2xl font-bold text-white">
+              <div className="text-[11px] text-[#697790]">Demo Hit Rate</div>
+              <div className="mt-1 font-mono-tabular text-2xl font-bold text-[#F5F7FF]">
                 {hitRatePct}%
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-slate-400">Logged Runs</div>
-              <div className="mt-1 font-mono-tabular text-2xl font-bold text-white">
+              <div className="text-[11px] text-[#697790]">Logged Runs</div>
+              <div className="mt-1 font-mono-tabular text-2xl font-bold text-[#4CA5FF]">
                 {history.length}
               </div>
             </div>
             <div>
-              <div className="text-[11px] text-slate-400">Models</div>
-              <div className="mt-1 font-mono-tabular text-2xl font-bold text-white">7</div>
+              <div className="text-[11px] text-[#697790]">Models</div>
+              <div className="mt-1 font-mono-tabular text-2xl font-bold text-[#F16BC8]">7</div>
             </div>
           </div>
         </div>
@@ -554,27 +574,31 @@ export const LandingPage: React.FC = () => {
       {/* Final CTA */}
       <section className="py-16">
         <div className="mx-auto max-w-[1280px] px-4 text-center sm:px-6 lg:px-8">
-          <Cpu className="mx-auto h-6 w-6 text-indigo-400" />
-          <h2 className="mx-auto mt-4 max-w-2xl text-balance text-2xl font-bold tracking-tight text-white sm:text-3xl">
-            Step into the MARKETMIND workspace.
+          <Sparkles className="mx-auto h-6 w-6 text-[#F16BC8]" />
+          <h2 className="mx-auto mt-4 max-w-2xl font-display text-balance text-2xl font-bold tracking-tight text-[#F5F7FF] sm:text-3xl">
+            Step into MARKETMIND — The Intelligence Exchange.
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm text-slate-400">
+          <p className="mx-auto mt-3 max-w-xl text-sm text-[#A5B1C7]">
             All prices, predictions, and news briefs in this build run on deterministic simulated
             demo data for exploration and research workflows.
           </p>
-          <div className="mt-7 flex justify-center">
+          <div className="mt-7 flex justify-center gap-3">
             <MagneticButton onClick={() => navigate('/overview')} variant="primary">
-              Explore the platform
+              Enter Intelligence Exchange
               <ArrowRight className="h-4 w-4" />
+            </MagneticButton>
+            <MagneticButton onClick={() => navigate('/predictions')} variant="secondary">
+              <Cpu className="h-4 w-4 text-[#F16BC8]" />
+              Inspect AI Forecasts
             </MagneticButton>
           </div>
         </div>
       </section>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-white/8 py-8">
-        <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 px-4 text-xs text-slate-500 sm:flex-row sm:px-6 lg:px-8">
-          <span>MARKETMIND · Intelligence beyond the ticker</span>
+      <footer className="border-t border-[rgba(155,177,215,0.12)] py-8">
+        <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 px-4 text-xs text-[#697790] sm:flex-row sm:px-6 lg:px-8">
+          <span>MARKETMIND — THE INTELLIGENCE EXCHANGE · See the signal. Understand the market.</span>
           <span>Simulated Demo Environment · Not investment advice</span>
         </div>
       </footer>

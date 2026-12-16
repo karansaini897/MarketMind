@@ -7,6 +7,7 @@ import {
   getPredictions,
   getStockDetails,
   getStockHistory,
+  getStockList,
 } from '../services/marketService';
 import type { ChartStyle, TimeRange } from '../types/market';
 import {
@@ -24,6 +25,7 @@ import {
 import { FinancialChart, type IndicatorToggles } from '../components/charts/FinancialChart';
 import { PredictionFanChart } from '../components/charts/DataVisuals';
 import {
+  AISignalTag,
   DemoDisclosure,
   DirectionIndicator,
   InfoTooltip,
@@ -38,6 +40,7 @@ export const StockDetailPage: React.FC = () => {
 
   const details = useMemo(() => getStockDetails(symbol), [symbol]);
   const { stock, indicators, news, risk } = details;
+  const allStocks = useMemo(() => getStockList(), []);
 
   const [range, setRange] = useState<TimeRange>('6M');
   const [chartStyle, setChartStyle] = useState<ChartStyle>('candlestick');
@@ -64,6 +67,18 @@ export const StockDetailPage: React.FC = () => {
     () => getPredictionHistory().filter((h) => h.symbol === stock.symbol),
     [stock.symbol]
   );
+  const sectorPeers = useMemo(
+    () => allStocks.filter((s) => s.sector === stock.sector && s.symbol !== stock.symbol),
+    [allStocks, stock.sector, stock.symbol]
+  );
+
+  const rangePositionPct = Math.min(
+    100,
+    Math.max(
+      0,
+      ((stock.price - stock.week52Low) / Math.max(1, stock.week52High - stock.week52Low)) * 100
+    )
+  );
 
   const toggleOverlay = (key: keyof IndicatorToggles) => {
     setOverlays((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -72,12 +87,11 @@ export const StockDetailPage: React.FC = () => {
   return (
     <PageTransition>
       <div className="space-y-6">
-        {/* Back + Breadcrumb */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate('/explorer')}
-            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+            className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#465570] hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:text-[#F5F7FF]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Stock Explorer
@@ -85,16 +99,16 @@ export const StockDetailPage: React.FC = () => {
           <DemoDisclosure compact />
         </div>
 
-        {/* Company Header */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/8 dark:bg-[#12151B]">
+        {/* Research Terminal Masthead */}
+        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
           <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
             <div>
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+                <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
                   {stock.name}
                 </h1>
-                <span className="font-mono-tabular text-sm font-semibold text-indigo-600 dark:text-indigo-400">
-                  {stock.symbol}
+                <span className="font-mono-tabular text-sm font-semibold text-[#3478F6] dark:text-[#4CA5FF]">
+                  NSE:{stock.symbol}
                 </span>
                 <LiquidHeart
                   symbol={stock.symbol}
@@ -103,20 +117,20 @@ export const StockDetailPage: React.FC = () => {
                   size={20}
                 />
               </div>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
                 {stock.sector} · {stock.industry} · {stock.marketCapTier} · Market Cap{' '}
                 {formatMarketCapCr(stock.marketCapCr)}
               </p>
-              <p className="mt-2.5 max-w-3xl text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              <p className="mt-2.5 max-w-3xl text-xs leading-relaxed text-[#465570] dark:text-[#A5B1C7]">
                 {stock.description}
               </p>
             </div>
 
             <div className="flex flex-col items-start lg:items-end">
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
                 Simulated Last Close
               </div>
-              <div className="mt-0.5 font-mono-tabular text-2xl font-bold text-slate-900 dark:text-white">
+              <div className="mt-0.5 font-mono-tabular text-2xl font-bold text-[#0A1020] dark:text-[#F5F7FF]">
                 {formatINR(stock.price)}
               </div>
               <div className="mt-1 flex items-center gap-2 text-xs">
@@ -130,51 +144,62 @@ export const StockDetailPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-4 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 text-xs sm:grid-cols-4 lg:grid-cols-6 dark:border-white/8">
-            <div>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">52W Range (Sim)</span>
-              <div className="mt-0.5 font-mono-tabular font-medium text-slate-900 dark:text-slate-100">
-                {formatINR(stock.week52Low, 0)} – {formatINR(stock.week52High, 0)}
+          <div className="mt-4 grid grid-cols-2 gap-4 border-t border-[rgba(11,16,32,0.08)] pt-4 text-xs sm:grid-cols-3 lg:grid-cols-6 dark:border-[rgba(155,177,215,0.12)]">
+            <div className="col-span-2 sm:col-span-1">
+              <div className="flex justify-between text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                <span>52W Range (Sim)</span>
+                <span className="font-mono-tabular">{Math.round(rangePositionPct)}%</span>
+              </div>
+              <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-200 dark:bg-[#0B1020]">
+                <div
+                  style={{ width: `${rangePositionPct}%` }}
+                  className="h-full rounded-full bg-[#4CA5FF]"
+                />
+              </div>
+              <div className="mt-1 flex justify-between font-mono-tabular text-[10px] text-[#465570] dark:text-[#A5B1C7]">
+                <span>{formatINR(stock.week52Low, 0)}</span>
+                <span>{formatINR(stock.week52High, 0)}</span>
               </div>
             </div>
             <div>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Volume</span>
-              <div className="mt-0.5 font-mono-tabular font-medium text-slate-900 dark:text-slate-100">
+              <span className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Volume</span>
+              <div className="mt-0.5 font-mono-tabular font-medium text-[#0A1020] dark:text-[#F5F7FF]">
                 {formatCompactVolume(stock.volume)}
               </div>
             </div>
             <div>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Beta (vs NIFTY)</span>
-              <div className="mt-0.5 font-mono-tabular font-medium text-slate-900 dark:text-slate-100">
+              <span className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Beta (vs NIFTY)</span>
+              <div className="mt-0.5 font-mono-tabular font-medium text-[#0A1020] dark:text-[#F5F7FF]">
                 {stock.beta.toFixed(2)}
               </div>
             </div>
             <div>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">P/E Ratio (Sim)</span>
-              <div className="mt-0.5 font-mono-tabular font-medium text-slate-900 dark:text-slate-100">
+              <span className="text-[11px] text-[#6E7D96] dark:text-[#697790]">P/E Ratio (Sim)</span>
+              <div className="mt-0.5 font-mono-tabular font-medium text-[#0A1020] dark:text-[#F5F7FF]">
                 {stock.peRatio.toFixed(1)}x
               </div>
             </div>
             <div>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">Annualized Vol</span>
-              <div className="mt-0.5 font-mono-tabular font-medium text-slate-900 dark:text-slate-100">
+              <span className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Annualized Vol</span>
+              <div className="mt-0.5 font-mono-tabular font-medium text-[#0A1020] dark:text-[#F5F7FF]">
                 {stock.volatilityAnnualized.toFixed(1)}%
               </div>
             </div>
             <div>
-              <span className="text-[11px] text-slate-500 dark:text-slate-400">AI Outlook</span>
-              <div className="mt-0.5">
-                <DirectionIndicator direction={stock.predictionDirection} />
+              <span className="text-[11px] text-[#6E7D96] dark:text-[#697790]">AI Outlook</span>
+              <div className="mt-0.5 flex items-center gap-1.5">
+                <DirectionIndicator direction={stock.predictionDirection} compact />
+                <AISignalTag label={`${stock.aiConfidenceScore}%`} compact />
               </div>
             </div>
           </div>
         </section>
 
         {/* Price Chart + Technical Indicator Toggles */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/8 dark:bg-[#12151B]">
-          <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 lg:flex-row lg:items-center dark:border-white/8">
+        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+          <div className="flex flex-col justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 lg:flex-row lg:items-center dark:border-[rgba(155,177,215,0.12)]">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+              <span className="text-xs font-medium text-[#6E7D96] dark:text-[#A5B1C7]">
                 Overlays:
               </span>
               {(
@@ -194,8 +219,8 @@ export const StockDetailPage: React.FC = () => {
                     onClick={() => toggleOverlay(item.key)}
                     className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                       active
-                        ? 'border-indigo-500/50 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:text-slate-400 dark:hover:bg-white/5'
+                        ? 'border-[#3478F6]/50 bg-[#3478F6]/12 text-[#3478F6] dark:border-[#4CA5FF]/50 dark:bg-[#4CA5FF]/15 dark:text-[#4CA5FF]'
+                        : 'border-[rgba(11,16,32,0.12)] text-[#465570] hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:text-[#A5B1C7] dark:hover:bg-[#131E33]'
                     }`}
                   >
                     {item.label}
@@ -237,7 +262,7 @@ export const StockDetailPage: React.FC = () => {
               candles={candles}
               chartStyle={chartStyle}
               indicators={overlays}
-              height={360}
+              height={370}
               isCurrency
               label={`${stock.symbol} interactive chart`}
             />
@@ -245,123 +270,130 @@ export const StockDetailPage: React.FC = () => {
         </section>
 
         {/* Technical Indicators Grid */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/8 dark:bg-[#12151B]">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+          <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
             Technical Indicators
           </h2>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-lg border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-white/8 dark:bg-[#161A22]">
-              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <div className="rounded-lg border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-3.5 dark:border-[rgba(155,177,215,0.1)] dark:bg-[#131E33]">
+              <div className="flex items-center justify-between text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
                 <span>SMA (20) / EMA (50)</span>
                 <InfoTooltip
                   label="SMA and EMA"
                   text="Simple and Exponential Moving Averages smooth short-term noise to track prevailing trend direction."
                 />
               </div>
-              <div className="mt-1.5 font-mono-tabular text-sm font-semibold text-slate-900 dark:text-white">
+              <div className="mt-1.5 font-mono-tabular text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                 {formatINR(indicators.sma20)} / {formatINR(indicators.ema50)}
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-white/8 dark:bg-[#161A22]">
-              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <div className="rounded-lg border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-3.5 dark:border-[rgba(155,177,215,0.1)] dark:bg-[#131E33]">
+              <div className="flex items-center justify-between text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
                 <span>RSI (14)</span>
                 <InfoTooltip
                   label="RSI 14"
                   text="Relative Strength Index measures momentum on a 0–100 scale. Above 70 often indicates stretched buying; below 30 indicates oversold pressure."
                 />
               </div>
-              <div className="mt-1.5 font-mono-tabular text-sm font-semibold text-slate-900 dark:text-white">
+              <div className="mt-1.5 font-mono-tabular text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                 {indicators.rsi14.toFixed(1)}{' '}
-                <span className="text-xs font-normal text-slate-500">
-                  ({indicators.rsi14 > 68 ? 'Overbought Zone' : indicators.rsi14 < 34 ? 'Oversold Zone' : 'Balanced'})
+                <span className="text-xs font-normal text-[#6E7D96] dark:text-[#A5B1C7]">
+                  ({indicators.rsi14 > 68 ? 'Overbought' : indicators.rsi14 < 34 ? 'Oversold' : 'Balanced'})
                 </span>
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-white/8 dark:bg-[#161A22]">
-              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <div className="rounded-lg border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-3.5 dark:border-[rgba(155,177,215,0.1)] dark:bg-[#131E33]">
+              <div className="flex items-center justify-between text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
                 <span>MACD (12, 26, 9)</span>
                 <InfoTooltip
                   label="MACD"
                   text="Moving Average Convergence Divergence tracks momentum shifts between 12-day and 26-day EMAs relative to a 9-day signal."
                 />
               </div>
-              <div className="mt-1.5 font-mono-tabular text-sm font-semibold text-slate-900 dark:text-white">
+              <div className="mt-1.5 font-mono-tabular text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                 {indicators.macdLine.toFixed(2)} (Sig {indicators.macdSignal.toFixed(2)})
               </div>
             </div>
 
-            <div className="rounded-lg border border-slate-200/80 bg-slate-50/70 p-3.5 dark:border-white/8 dark:bg-[#161A22]">
-              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+            <div className="rounded-lg border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-3.5 dark:border-[rgba(155,177,215,0.1)] dark:bg-[#131E33]">
+              <div className="flex items-center justify-between text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
                 <span>ATR (14) & Bollinger</span>
                 <InfoTooltip
                   label="ATR and Bollinger Bands"
                   text="Average True Range quantifies daily price swing width; Bollinger Bands frame ±2 standard deviation envelopes around the 20-day mean."
                 />
               </div>
-              <div className="mt-1.5 font-mono-tabular text-sm font-semibold text-slate-900 dark:text-white">
-                ATR {formatINR(indicators.atr14)} · BB [{formatINR(indicators.bollingerLower, 0)}–
+              <div className="mt-1.5 font-mono-tabular text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                ATR {formatINR(indicators.atr14)} · [{formatINR(indicators.bollingerLower, 0)}–
                 {formatINR(indicators.bollingerUpper, 0)}]
               </div>
             </div>
           </div>
         </section>
 
-        {/* AI Prediction + Model Comparison */}
+        {/* AI Prediction + Model Consensus */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7 dark:border-white/8 dark:bg-[#12151B]">
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-7 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                  AI Prediction ({preferences.defaultHorizon} Horizon)
-                </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Central estimate {formatINR(prediction.centralTarget)} · Uncertainty range{' '}
+                <div className="flex items-center gap-2">
+                  <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    AI Prediction ({preferences.defaultHorizon} Horizon)
+                  </h2>
+                  <AISignalTag label="Simulated Cone" compact />
+                </div>
+                <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                  Central target {formatINR(prediction.centralTarget)} · Uncertainty range{' '}
                   {formatINR(prediction.expectedLow)} – {formatINR(prediction.expectedHigh)}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => navigate(`/predictions?symbol=${stock.symbol}`)}
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
               >
                 Full Analysis
                 <ArrowRight className="h-3.5 w-3.5" />
               </button>
             </div>
             <div className="mt-3">
-              <PredictionFanChart series={prediction.series} height={240} />
+              <PredictionFanChart
+                series={prediction.series}
+                technicalReference={indicators.sma20}
+                height={250}
+              />
             </div>
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5 dark:border-white/8 dark:bg-[#12151B]">
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                 Model Consensus
               </h2>
               <button
                 type="button"
                 onClick={() => navigate(`/models?symbol=${stock.symbol}`)}
-                className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                className="cursor-pointer text-xs font-medium text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
               >
                 Open Model Arena
               </button>
             </div>
-            <div className="mt-3 divide-y divide-slate-100 text-xs dark:divide-white/6">
+            <div className="mt-3 divide-y divide-[rgba(11,16,32,0.06)] text-xs dark:divide-[rgba(155,177,215,0.08)]">
               {models.slice(0, 5).map((m) => (
                 <div key={m.modelId} className="flex items-center justify-between py-2.5">
                   <div>
-                    <div className="font-medium text-slate-900 dark:text-slate-100">
+                    <div className="font-medium text-[#0A1020] dark:text-[#F5F7FF]">
                       {m.modelName}
                     </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                    <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
                       Demo Acc {m.directionalAccuracy}%
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <DirectionIndicator direction={m.predictedDirection} compact />
-                    <span className="font-mono-tabular font-semibold text-slate-900 dark:text-white">
+                    <span className="font-mono-tabular font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                       {formatINR(m.centralEstimate)}
                     </span>
                   </div>
@@ -371,58 +403,109 @@ export const StockDetailPage: React.FC = () => {
           </section>
         </div>
 
+        {/* Sector Peer Comparison */}
+        {sectorPeers.length > 0 && (
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+              {stock.sector} Sector Peer Comparison
+            </h2>
+            <div className="mt-3 overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.12)] dark:text-[#697790]">
+                  <tr>
+                    <th className="pb-2.5 font-medium">Peer</th>
+                    <th className="pb-2.5 text-right font-medium">Price</th>
+                    <th className="pb-2.5 text-right font-medium">1D Change</th>
+                    <th className="pb-2.5 text-right font-medium">P/E</th>
+                    <th className="pb-2.5 text-right font-medium">Beta</th>
+                    <th className="pb-2.5 text-right font-medium">AI Signal</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.08)]">
+                  {sectorPeers.map((peer) => (
+                    <tr
+                      key={peer.symbol}
+                      onClick={() => navigate(`/stocks/${peer.symbol}`)}
+                      className="cursor-pointer transition-colors hover:bg-[#EDF2FA]/70 dark:hover:bg-[#131E33]"
+                    >
+                      <td className="py-2.5 font-medium text-[#3478F6] dark:text-[#4CA5FF]">
+                        {peer.symbol}{' '}
+                        <span className="font-normal text-[#6E7D96] dark:text-[#A5B1C7]">
+                          · {peer.name}
+                        </span>
+                      </td>
+                      <td className="py-2.5 text-right font-mono-tabular">{formatINR(peer.price)}</td>
+                      <td className="py-2.5 text-right">
+                        <SignedDeltaText
+                          value={peer.changePercent}
+                          formatted={formatSignedPercent(peer.changePercent)}
+                        />
+                      </td>
+                      <td className="py-2.5 text-right font-mono-tabular">{peer.peRatio.toFixed(1)}x</td>
+                      <td className="py-2.5 text-right font-mono-tabular">{peer.beta.toFixed(2)}</td>
+                      <td className="py-2.5 text-right">
+                        <DirectionIndicator direction={peer.predictionDirection} compact />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        )}
+
         {/* Risk Analysis + News + Historical Accuracy */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-4 dark:border-white/8 dark:bg-[#12151B]">
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                 Risk Profile
               </h2>
               <button
                 type="button"
                 onClick={() => navigate(`/risk?symbol=${stock.symbol}`)}
-                className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                className="cursor-pointer text-xs font-medium text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
               >
                 Deep Dive
               </button>
             </div>
             <dl className="mt-3 space-y-2.5 text-xs">
               <div className="flex justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">1Y Volatility</dt>
+                <dt className="text-[#6E7D96] dark:text-[#A5B1C7]">1Y Volatility</dt>
                 <dd className="font-mono-tabular font-semibold">{risk.historicalVolatility}%</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Max Drawdown</dt>
+                <dt className="text-[#6E7D96] dark:text-[#A5B1C7]">Max Drawdown</dt>
                 <dd className="font-mono-tabular font-semibold text-rose-600 dark:text-rose-400">
                   {risk.maxDrawdown}%
                 </dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Daily VaR (95%)</dt>
+                <dt className="text-[#6E7D96] dark:text-[#A5B1C7]">Daily VaR (95%)</dt>
                 <dd className="font-mono-tabular font-semibold">-{risk.var95Daily}%</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-slate-500 dark:text-slate-400">Sharpe / Sortino</dt>
+                <dt className="text-[#6E7D96] dark:text-[#A5B1C7]">Sharpe / Sortino</dt>
                 <dd className="font-mono-tabular font-semibold">
                   {risk.sharpeRatio} / {risk.sortinoRatio}
                 </dd>
               </div>
             </dl>
-            <p className="mt-3 border-t border-slate-100 pt-3 text-xs leading-relaxed text-slate-600 dark:border-white/8 dark:text-slate-400">
+            <p className="mt-3 border-t border-[rgba(11,16,32,0.08)] pt-3 text-xs leading-relaxed text-[#465570] dark:border-[rgba(155,177,215,0.1)] dark:text-[#A5B1C7]">
               {risk.interpretation}
             </p>
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-4 dark:border-white/8 dark:bg-[#12151B]">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
               Related Simulated News
             </h2>
             {news.length === 0 ? (
-              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-3 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
                 No recent sample articles linked directly to {stock.symbol}.
               </p>
             ) : (
-              <ul className="mt-3 divide-y divide-slate-100 dark:divide-white/6">
+              <ul className="mt-3 divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.08)]">
                 {news.slice(0, 3).map((n) => (
                   <li key={n.id} className="py-2.5">
                     <button
@@ -430,10 +513,10 @@ export const StockDetailPage: React.FC = () => {
                       onClick={() => navigate(`/news?article=${n.id}`)}
                       className="cursor-pointer text-left"
                     >
-                      <div className="text-xs font-medium text-slate-900 hover:text-indigo-600 dark:text-slate-100 dark:hover:text-indigo-400">
+                      <div className="text-xs font-medium text-[#0A1020] hover:text-[#3478F6] dark:text-[#F5F7FF] dark:hover:text-[#4CA5FF]">
                         {n.headline}
                       </div>
-                      <div className="mt-1 flex items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400">
+                      <div className="mt-1 flex items-center gap-2 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
                         <DirectionIndicator direction={n.sentiment} compact />
                         <span>·</span>
                         <span>{n.timestamp}</span>
@@ -445,21 +528,21 @@ export const StockDetailPage: React.FC = () => {
             )}
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-4 dark:border-white/8 dark:bg-[#12151B]">
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                 Historical Accuracy
               </h2>
               <button
                 type="button"
                 onClick={() => navigate('/history')}
-                className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                className="cursor-pointer text-xs font-medium text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
               >
                 Full Log
               </button>
             </div>
             {stockHistoryLogs.length === 0 ? (
-              <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+              <p className="mt-3 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
                 No archived demo forecasts logged for {stock.symbol} in this sample window.
               </p>
             ) : (
@@ -467,10 +550,10 @@ export const StockDetailPage: React.FC = () => {
                 {stockHistoryLogs.map((log) => (
                   <li
                     key={log.id}
-                    className="rounded-lg border border-slate-100 bg-slate-50/70 p-3 dark:border-white/8 dark:bg-[#161A22]"
+                    className="rounded-lg border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-3 dark:border-[rgba(155,177,215,0.1)] dark:bg-[#131E33]"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-mono-tabular text-slate-500 dark:text-slate-400">
+                      <span className="font-mono-tabular text-[#6E7D96] dark:text-[#A5B1C7]">
                         {log.predictionDate} · {log.horizon}
                       </span>
                       <span
@@ -483,7 +566,7 @@ export const StockDetailPage: React.FC = () => {
                         {log.outcome}
                       </span>
                     </div>
-                    <div className="mt-1 font-mono-tabular text-slate-800 dark:text-slate-200">
+                    <div className="mt-1 font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
                       Range {formatINR(log.predictedLow, 0)}–{formatINR(log.predictedHigh, 0)} · Actual{' '}
                       {formatINR(log.actualPrice)}
                     </div>

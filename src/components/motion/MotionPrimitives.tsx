@@ -49,10 +49,10 @@ export const ToggleSquash: React.FC<ToggleSquashProps> = ({
       aria-checked={checked}
       aria-label={label}
       onClick={handleToggle}
-      className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 ${
+      className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3478F6] ${
         checked
-          ? 'border-indigo-500/60 bg-indigo-600'
-          : 'border-slate-300 bg-slate-200 dark:border-white/15 dark:bg-slate-800'
+          ? 'border-[#4CA5FF]/60 bg-[#3478F6]'
+          : 'border-[rgba(11,16,32,0.14)] bg-slate-200 dark:border-[rgba(155,177,215,0.18)] dark:bg-[#131E33]'
       }`}
     >
       <motion.span
@@ -127,10 +127,10 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
 
   const variantClasses =
     variant === 'primary'
-      ? 'bg-indigo-600 text-white hover:bg-indigo-500 border border-indigo-500/50 shadow-sm'
+      ? 'bg-[#3478F6] text-white hover:bg-[#4CA5FF] border border-[#4CA5FF]/40 shadow-sm'
       : variant === 'secondary'
-        ? 'bg-white dark:bg-[#181C24] text-slate-900 dark:text-slate-100 border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-[#1f2430]'
-        : 'bg-transparent text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 border border-transparent';
+        ? 'bg-white dark:bg-[#131E33] text-[#0A1020] dark:text-[#F5F7FF] border border-[rgba(11,16,32,0.12)] dark:border-[rgba(155,177,215,0.16)] hover:bg-[#EDF2FA] dark:hover:bg-[#1A2942]'
+        : 'bg-transparent text-[#465570] dark:text-[#A5B1C7] hover:bg-slate-100 dark:hover:bg-[#131E33] border border-transparent';
 
   return (
     <motion.button
@@ -140,7 +140,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3478F6] disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses} ${className}`}
       {...(rest as Record<string, unknown>)}
     >
       <motion.span
@@ -154,7 +154,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
 };
 
 /* ============================================================================
- * 18.3 TAB PILL GUIDE (Leading edge moves faster, trailing edge catches up)
+ * 18.3 TAB PILL GUIDE
  * ========================================================================== */
 export interface TabOption<T extends string> {
   value: T;
@@ -186,7 +186,6 @@ export function TabPillGuide<T extends string>({
 
   const [ready, setReady] = useState(false);
 
-  // Independent springs allow leading edge to accelerate ahead of trailing edge
   const leftSpring = useSpring(leftVal, { stiffness: 460, damping: 32 });
   const rightSpring = useSpring(rightVal, { stiffness: 460, damping: 32 });
   const widthSpring = useTransform([leftSpring, rightSpring], ([l, r]) =>
@@ -213,12 +212,10 @@ export function TabPillGuide<T extends string>({
     }
 
     if (movingRight) {
-      // Leading edge (right) shoots ahead; trailing edge (left) catches up 55ms later
       rightVal.set(targetRight);
       const timer = setTimeout(() => leftVal.set(targetLeft), 55);
       return () => clearTimeout(timer);
     } else {
-      // Leading edge (left) shoots ahead; trailing edge (right) catches up 55ms later
       leftVal.set(targetLeft);
       const timer = setTimeout(() => rightVal.set(targetRight), 55);
       return () => clearTimeout(timer);
@@ -230,13 +227,13 @@ export function TabPillGuide<T extends string>({
       ref={containerRef}
       role="tablist"
       aria-label={ariaLabel}
-      className="relative inline-flex items-center rounded-lg border border-slate-200 bg-slate-100/90 p-1 dark:border-white/10 dark:bg-[#12151B]"
+      className="relative inline-flex items-center rounded-lg border border-[rgba(11,16,32,0.10)] bg-[#EDF2FA] p-1 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#0B1020]"
     >
       {ready && (
         <motion.div
           aria-hidden="true"
           style={{ left: leftSpring, width: widthSpring }}
-          className="pointer-events-none absolute top-1 bottom-1 rounded-md bg-white shadow-xs dark:bg-[#232836] dark:ring-1 dark:ring-white/10"
+          className="pointer-events-none absolute top-1 bottom-1 rounded-md bg-white shadow-xs dark:bg-[#1A2942] dark:ring-1 dark:ring-[#4CA5FF]/25"
         />
       )}
       {options.map((opt) => {
@@ -251,12 +248,12 @@ export function TabPillGuide<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(opt.value)}
-            className={`relative z-10 cursor-pointer rounded-md font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-indigo-500 ${
+            className={`relative z-10 cursor-pointer rounded-md font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#3478F6] ${
               size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-sm'
             } ${
               active
-                ? 'text-slate-900 dark:text-white'
-                : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200'
+                ? 'text-[#0A1020] dark:text-[#F5F7FF]'
+                : 'text-[#465570] hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:text-[#F5F7FF]'
             }`}
           >
             {opt.label}
@@ -265,10 +262,10 @@ export function TabPillGuide<T extends string>({
       })}
     </div>
   );
-}
+};
 
 /* ============================================================================
- * 18.4 SKELETON HANDOFF (Shimmer uncovers content via gradient mask + fade)
+ * 18.4 SKELETON HANDOFF
  * ========================================================================== */
 interface SkeletonHandoffProps {
   loading: boolean;
@@ -297,7 +294,7 @@ export const SkeletonHandoff: React.FC<SkeletonHandoffProps> = ({
                 ? {
                     opacity: 0,
                     filter: 'blur(2px)',
-                    transition: { duration: 0.25, ease: [0.16, 1, 0.3, 1] },
+                    transition: { duration: 0.22, ease: [0.16, 1, 0.3, 1] },
                   }
                 : { opacity: 0 }
             }
@@ -321,7 +318,7 @@ export const SkeletonHandoff: React.FC<SkeletonHandoffProps> = ({
               clipPath: 'inset(0 0% 0 0)',
             }}
             transition={{
-              duration: motionEnabled ? 0.42 : 0,
+              duration: motionEnabled ? 0.38 : 0,
               ease: [0.16, 1, 0.3, 1],
             }}
           >
@@ -348,11 +345,11 @@ interface ButtonToProgressProps {
 
 export const ButtonToProgress: React.FC<ButtonToProgressProps> = ({
   label,
-  runningLabel = 'Analyzing',
+  runningLabel = 'Evaluating',
   doneLabel = 'Updated',
   icon,
   onRun,
-  durationMs = 950,
+  durationMs = 880,
   className = '',
 }) => {
   const motionEnabled = useMotionEnabled();
@@ -394,18 +391,18 @@ export const ButtonToProgress: React.FC<ButtonToProgressProps> = ({
       onClick={handleClick}
       whileTap={motionEnabled && phase === 'idle' ? { scale: 0.96 } : undefined}
       aria-live="polite"
-      className={`relative inline-flex h-9 min-w-[164px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border px-4 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-indigo-500 ${
+      className={`relative inline-flex h-9 min-w-[156px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border px-4 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#3478F6] ${
         phase === 'done'
           ? 'border-emerald-500/40 bg-emerald-600 text-white'
           : phase === 'running'
-            ? 'border-indigo-500/40 bg-slate-100 text-slate-900 dark:bg-[#181C24] dark:text-slate-100'
-            : 'border-indigo-500/50 bg-indigo-600 text-white hover:bg-indigo-500'
+            ? 'border-[#3478F6]/50 bg-[#EDF2FA] text-[#0A1020] dark:bg-[#131E33] dark:text-[#F5F7FF]'
+            : 'border-[#4CA5FF]/40 bg-[#3478F6] text-white hover:bg-[#4CA5FF]'
       } ${className}`}
     >
       {phase === 'running' && (
         <motion.span
           aria-hidden="true"
-          className="absolute inset-y-0 left-0 bg-indigo-600/25 dark:bg-indigo-500/35"
+          className="absolute inset-y-0 left-0 bg-[#3478F6]/25 dark:bg-[#4CA5FF]/35"
           initial={{ width: '0%' }}
           animate={{ width: `${progress}%` }}
           transition={{ duration: 0.12, ease: 'linear' }}
@@ -508,12 +505,12 @@ export const OriginAwareMenu: React.FC<OriginAwareMenuProps> = ({
       {open && (
         <motion.div
           ref={menuRef}
-          initial={motionEnabled ? { opacity: 0, scale: 0.86, y: -4 } : { opacity: 1 }}
+          initial={motionEnabled ? { opacity: 0, scale: 0.88, y: -4 } : { opacity: 1 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={motionEnabled ? { opacity: 0, scale: 0.86, y: -4 } : { opacity: 0 }}
-          transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+          exit={motionEnabled ? { opacity: 0, scale: 0.88, y: -4 } : { opacity: 0 }}
+          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
           style={{ transformOrigin: originStyle[origin] }}
-          className={`absolute z-50 mt-2 rounded-xl border border-slate-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#161A22] ${
+          className={`absolute z-50 mt-2 rounded-xl border border-[rgba(11,16,32,0.12)] bg-white shadow-2xl dark:border-[rgba(155,177,215,0.16)] dark:bg-[#131E33] ${
             align === 'right' ? 'right-0' : 'left-0'
           } ${className}`}
         >
@@ -544,7 +541,7 @@ interface SearchExpandProps {
 }
 
 export const SearchExpand: React.FC<SearchExpandProps> = ({
-  placeholder = 'Search ticker, index, or page...',
+  placeholder = 'Search ticker, index, or view...',
   results,
   query,
   onQueryChange,
@@ -576,11 +573,11 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
     <div ref={wrapperRef} className="relative flex items-center">
       <motion.div
         layout={motionEnabled}
-        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
         className={`flex items-center overflow-hidden rounded-lg border transition-colors ${
           expanded
-            ? 'w-56 sm:w-72 border-indigo-500/50 bg-white dark:bg-[#161A22]'
-            : 'w-9 border-slate-200 bg-white hover:bg-slate-50 dark:border-white/10 dark:bg-[#161A22] dark:hover:bg-[#1E232E]'
+            ? 'w-56 sm:w-72 border-[#3478F6]/60 bg-white dark:bg-[#131E33]'
+            : 'w-9 border-[rgba(11,16,32,0.12)] bg-white hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#10182B] dark:hover:bg-[#1A2942]'
         }`}
       >
         <button
@@ -590,7 +587,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
             if (!expanded) setExpanded(true);
             else inputRef.current?.focus();
           }}
-          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center text-slate-500 dark:text-slate-400"
+          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center text-[#465570] dark:text-[#A5B1C7]"
         >
           <Search className="h-4 w-4" />
         </button>
@@ -614,7 +611,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
               }}
               placeholder={placeholder}
               aria-label="Quick search"
-              className="w-full bg-transparent pr-2 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
+              className="w-full bg-transparent pr-2 text-xs text-[#0A1020] placeholder:text-[#6E7D96] focus:outline-none dark:text-[#F5F7FF] dark:placeholder:text-[#697790]"
             />
             {query ? (
               <button
@@ -624,7 +621,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
                   onQueryChange('');
                   inputRef.current?.focus();
                 }}
-                className="mr-1.5 rounded p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                className="mr-1.5 rounded p-1 text-[#697790] hover:text-[#0A1020] dark:hover:text-[#F5F7FF]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -634,7 +631,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
                   type="button"
                   onClick={onOpenCommandPalette}
                   aria-label="Open command palette"
-                  className="mr-2 rounded border border-slate-200 px-1.5 py-0.5 font-mono-tabular text-[10px] text-slate-500 dark:border-white/10 dark:text-slate-400"
+                  className="mr-2 rounded border border-[rgba(11,16,32,0.12)] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[#465570] dark:border-[rgba(155,177,215,0.16)] dark:text-[#A5B1C7]"
                 >
                   ⌘K
                 </button>
@@ -651,14 +648,14 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.97 }}
             transition={{ duration: 0.16 }}
-            className="absolute top-11 right-0 z-50 w-72 sm:w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-white/10 dark:bg-[#161A22]"
+            className="absolute top-11 right-0 z-50 w-72 sm:w-80 overflow-hidden rounded-xl border border-[rgba(11,16,32,0.12)] bg-white shadow-2xl dark:border-[rgba(155,177,215,0.16)] dark:bg-[#131E33]"
           >
             {results.length === 0 ? (
-              <div className="px-4 py-3 text-xs text-slate-500 dark:text-slate-400">
+              <div className="px-4 py-3 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
                 No matches for "{query}"
               </div>
             ) : (
-              <ul className="max-h-64 divide-y divide-slate-100 overflow-y-auto dark:divide-white/5">
+              <ul className="max-h-64 divide-y divide-slate-100 overflow-y-auto dark:divide-[rgba(155,177,215,0.08)]">
                 {results.slice(0, 6).map((r) => (
                   <li key={r.id}>
                     <button
@@ -668,18 +665,18 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
                         onQueryChange('');
                         setExpanded(false);
                       }}
-                      className="flex w-full cursor-pointer items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-white/5"
+                      className="flex w-full cursor-pointer items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#EDF2FA] dark:hover:bg-[#1A2942]"
                     >
                       <div className="min-w-0">
-                        <div className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                        <div className="truncate text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                           {r.title}
                         </div>
-                        <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                        <div className="truncate text-[11px] text-[#465570] dark:text-[#A5B1C7]">
                           {r.subtitle}
                         </div>
                       </div>
                       {r.badge && (
-                        <span className="ml-2 shrink-0 font-mono-tabular text-[11px] text-indigo-600 dark:text-indigo-400">
+                        <span className="ml-2 shrink-0 font-mono-tabular text-[11px] text-[#3478F6] dark:text-[#4CA5FF]">
                           {r.badge}
                         </span>
                       )}
@@ -696,7 +693,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
 };
 
 /* ============================================================================
- * 18.8 VELOCITY TILT (Draggable interactive element reacting to drag velocity)
+ * 18.8 VELOCITY TILT
  * ========================================================================== */
 interface VelocityTiltProps {
   children: React.ReactNode;
@@ -710,8 +707,8 @@ export const VelocityTilt: React.FC<VelocityTiltProps> = ({ children, className 
   const vx = useVelocity(x);
   const vy = useVelocity(y);
 
-  const rotateZRaw = useTransform(vx, [-1200, 0, 1200], [-7, 0, 7]);
-  const rotateXRaw = useTransform(vy, [-1200, 0, 1200], [6, 0, -6]);
+  const rotateZRaw = useTransform(vx, [-1200, 0, 1200], [-6, 0, 6]);
+  const rotateXRaw = useTransform(vy, [-1200, 0, 1200], [5, 0, -5]);
   const rotateZ = useSpring(rotateZRaw, { stiffness: 220, damping: 18 });
   const rotateX = useSpring(rotateXRaw, { stiffness: 220, damping: 18 });
 
@@ -722,11 +719,11 @@ export const VelocityTilt: React.FC<VelocityTiltProps> = ({ children, className 
   return (
     <motion.div
       drag
-      dragConstraints={{ top: -18, bottom: 18, left: -24, right: 24 }}
-      dragElastic={0.28}
+      dragConstraints={{ top: -14, bottom: 14, left: -18, right: 18 }}
+      dragElastic={0.25}
       dragTransition={{ bounceStiffness: 260, bounceDamping: 18 }}
       style={{ x, y, rotateZ, rotateX, transformPerspective: 900 }}
-      whileDrag={{ scale: 1.015, cursor: 'grabbing' }}
+      whileDrag={{ scale: 1.01, cursor: 'grabbing' }}
       className={`cursor-grab touch-none ${className}`}
     >
       {children}
@@ -735,7 +732,7 @@ export const VelocityTilt: React.FC<VelocityTiltProps> = ({ children, className 
 };
 
 /* ============================================================================
- * 18.9 LIQUID HEART (SVG clipped rising liquid level + slosh wave)
+ * 18.9 LIQUID HEART (Pink AI Watchlist Accent)
  * ========================================================================== */
 interface LiquidHeartProps {
   active: boolean;
@@ -748,7 +745,7 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
   active,
   onToggle,
   symbol,
-  size = 20,
+  size = 19,
 }) => {
   const motionEnabled = useMotionEnabled();
   const clipId = useId();
@@ -767,7 +764,7 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
       onClick={handleClick}
       aria-label={active ? `Remove ${symbol} from watchlist` : `Add ${symbol} to watchlist`}
       aria-pressed={active}
-      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-indigo-500 dark:hover:bg-white/10"
+      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-[#EDF2FA] focus-visible:outline-2 focus-visible:outline-[#3478F6] dark:hover:bg-[#1A2942]"
     >
       <svg
         width={size}
@@ -783,7 +780,6 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
           </clipPath>
         </defs>
 
-        {/* Liquid fill clipped to heart silhouette */}
         <g clipPath={`url(#${clipId})`}>
           <motion.g
             initial={false}
@@ -797,11 +793,10 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
             }}
             style={{ originX: '12px', originY: '12px' }}
           >
-            {/* Wave crest + body */}
             <motion.path
               d="M-12 2 Q -6 -1 0 2 T 12 2 T 24 2 T 36 2 L 36 28 L -12 28 Z"
-              fill="#4F46E5"
-              className="dark:fill-indigo-500"
+              fill="#F16BC8"
+              className="dark:fill-[#F16BC8]"
               animate={
                 motionEnabled && sloshing
                   ? { x: [0, -10, 4, 0] }
@@ -812,13 +807,12 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
           </motion.g>
         </g>
 
-        {/* Crisp heart stroke */}
         <motion.path
           d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-          stroke={active ? '#4F46E5' : 'currentColor'}
+          stroke={active ? '#F16BC8' : 'currentColor'}
           strokeWidth={1.75}
           strokeLinejoin="round"
-          className={active ? 'dark:stroke-indigo-400' : 'text-slate-400 dark:text-slate-500'}
+          className={active ? 'dark:stroke-[#F16BC8]' : 'text-[#6E7D96] dark:text-[#697790]'}
           animate={motionEnabled && sloshing && active ? { scale: [1, 1.15, 1] } : { scale: 1 }}
           transition={{ duration: 0.35 }}
           style={{ originX: '12px', originY: '12px' }}
@@ -829,15 +823,63 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
 };
 
 /* ============================================================================
- * ADDITIONAL MOTION UTILITIES: PageTransition, AnimatedNumber, ToastViewport
+ * SIGNATURE MARKETMIND EFFECTS: SignalSweepPanel & IntelligencePulse
+ * ========================================================================== */
+export const SignalSweepPanel: React.FC<{
+  sweepKey: number | string;
+  children: React.ReactNode;
+  className?: string;
+}> = ({ sweepKey, children, className = '' }) => {
+  const motionEnabled = useMotionEnabled();
+  const [sweeping, setSweeping] = useState(false);
+
+  useEffect(() => {
+    if (!motionEnabled) return;
+    setSweeping(true);
+    const t = setTimeout(() => setSweeping(false), 920);
+    return () => clearTimeout(t);
+  }, [sweepKey, motionEnabled]);
+
+  return (
+    <div
+      className={`relative overflow-hidden ${sweeping ? 'signal-sweep-active' : ''} ${className}`}
+    >
+      {children}
+    </div>
+  );
+};
+
+export const IntelligencePulse: React.FC<{
+  triggerKey: number | string;
+  color?: 'pink' | 'blue';
+}> = ({ triggerKey, color = 'pink' }) => {
+  const motionEnabled = useMotionEnabled();
+  if (!motionEnabled) return null;
+
+  return (
+    <motion.span
+      key={triggerKey}
+      aria-hidden="true"
+      initial={{ scale: 0.85, opacity: 0.85 }}
+      animate={{ scale: 1.75, opacity: 0 }}
+      transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+      className={`pointer-events-none absolute inset-0 rounded-lg border ${
+        color === 'pink' ? 'border-[#F16BC8]' : 'border-[#4CA5FF]'
+      }`}
+    />
+  );
+};
+
+/* ============================================================================
+ * NAVIGATION & DATA TRANSITIONS
  * ========================================================================== */
 export const PageTransition: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const motionEnabled = useMotionEnabled();
   return (
     <motion.div
-      initial={motionEnabled ? { opacity: 0, y: 8 } : { opacity: 1 }}
+      initial={motionEnabled ? { opacity: 0, y: 6 } : { opacity: 1 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: motionEnabled ? 0.24 : 0, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: motionEnabled ? 0.22 : 0, ease: [0.16, 1, 0.3, 1] }}
     >
       {children}
     </motion.div>
@@ -865,9 +907,9 @@ export const AnimatedNumber: React.FC<AnimatedNumberProps> = ({
       return;
     }
     animatedOnceRef.current = true;
-    const startVal = value * 0.92;
+    const startVal = value * 0.94;
     const startTime = performance.now();
-    const duration = 520;
+    const duration = 480;
     let rafId = 0;
 
     const frame = (now: number) => {
@@ -904,14 +946,14 @@ export const ToastViewport: React.FC = () => {
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={motionEnabled ? { opacity: 0, x: 24, scale: 0.96 } : { opacity: 0 }}
             transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-            className="pointer-events-auto flex items-start justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-lg dark:border-white/10 dark:bg-[#161A22]"
+            className="pointer-events-auto flex items-start justify-between gap-3 rounded-xl border border-[rgba(11,16,32,0.12)] bg-white p-3.5 shadow-2xl dark:border-[rgba(155,177,215,0.16)] dark:bg-[#131E33]"
           >
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+              <div className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                 {toast.title}
               </div>
               {toast.description && (
-                <div className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="mt-0.5 text-[11px] text-[#465570] dark:text-[#A5B1C7]">
                   {toast.description}
                 </div>
               )}
@@ -920,7 +962,7 @@ export const ToastViewport: React.FC = () => {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded p-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              className="rounded p-0.5 text-[#697790] hover:text-[#0A1020] dark:hover:text-[#F5F7FF]"
             >
               <X className="h-3.5 w-3.5" />
             </button>

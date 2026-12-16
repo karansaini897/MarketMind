@@ -35,12 +35,10 @@ export const PortfolioLabPage: React.FC = () => {
     [activePortfolio, stockMap]
   );
 
-  // Add holding form state
   const [addSymbol, setAddSymbol] = useState(stocks[0].symbol);
   const [addQty, setAddQty] = useState('20');
   const [addPrice, setAddPrice] = useState(String(stocks[0].price));
 
-  // New portfolio form
   const [newPfName, setNewPfName] = useState('');
   const [newPfCash, setNewPfCash] = useState('100000');
   const [formError, setFormError] = useState('');
@@ -127,21 +125,20 @@ export const PortfolioLabPage: React.FC = () => {
   return (
     <PageTransition>
       <div className="space-y-6">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-[rgba(11,16,32,0.08)] pb-4 lg:flex-row lg:items-end dark:border-[rgba(155,177,215,0.12)]">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
               Portfolio Lab
             </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Simulated multi-portfolio builder, sector allocation analyzer, and diversification
-              lab.
+            <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
+              Simulated multi-portfolio builder, sector concentration analyzer, and diversification lab.
             </p>
           </div>
           <DemoDisclosure compact />
         </div>
 
         {/* Portfolio Switcher + Create */}
-        <section className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 lg:flex-row lg:items-center dark:border-white/8 dark:bg-[#12151B]">
+        <section className="flex flex-col justify-between gap-4 rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 lg:flex-row lg:items-center dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
           <div className="flex flex-wrap items-center gap-2">
             {portfolios.map((pf) => {
               const active = pf.id === activePortfolio.id;
@@ -150,10 +147,10 @@ export const PortfolioLabPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setActivePortfolioId(pf.id)}
-                    className={`cursor-pointer rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    className={`cursor-pointer whitespace-nowrap shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                       active
-                        ? 'border-indigo-500 bg-indigo-600 text-white'
-                        : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-white/10 dark:bg-[#181C24] dark:text-slate-300'
+                        ? 'border-[#3478F6] bg-[#3478F6] text-white'
+                        : 'border-[rgba(11,16,32,0.1)] bg-[#EDF2FA]/70 text-[#0A1020] hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#131E33] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942]'
                     }`}
                   >
                     {pf.name}
@@ -163,7 +160,7 @@ export const PortfolioLabPage: React.FC = () => {
                       type="button"
                       onClick={() => deletePortfolio(pf.id)}
                       aria-label={`Delete ${pf.name}`}
-                      className="ml-1 cursor-pointer rounded p-1 text-slate-400 hover:text-rose-500"
+                      className="ml-1 cursor-pointer rounded p-1 text-[#6E7D96] hover:text-rose-500 dark:text-[#697790] dark:hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -180,7 +177,7 @@ export const PortfolioLabPage: React.FC = () => {
               onChange={(e) => setNewPfName(e.target.value)}
               placeholder="New simulated portfolio..."
               aria-label="New portfolio name"
-              className="h-8 w-44 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs dark:border-white/10 dark:bg-[#181C24]"
+              className="h-8 w-44 rounded-lg border border-[rgba(11,16,32,0.12)] bg-[#EDF2FA]/60 px-2.5 text-xs text-[#0A1020] placeholder:text-[#6E7D96] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#131E33] dark:text-[#F5F7FF] dark:placeholder:text-[#697790]"
             />
             <input
               type="number"
@@ -188,11 +185,11 @@ export const PortfolioLabPage: React.FC = () => {
               value={newPfCash}
               onChange={(e) => setNewPfCash(e.target.value)}
               aria-label="Initial cash reserve"
-              className="h-8 w-28 rounded-lg border border-slate-200 bg-slate-50 px-2.5 font-mono-tabular text-xs dark:border-white/10 dark:bg-[#181C24]"
+              className="h-8 w-28 rounded-lg border border-[rgba(11,16,32,0.12)] bg-[#EDF2FA]/60 px-2.5 font-mono-tabular text-xs text-[#0A1020] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#131E33] dark:text-[#F5F7FF]"
             />
             <button
               type="submit"
-              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium hover:bg-slate-50 dark:border-white/10 dark:bg-[#181C24] dark:hover:bg-[#202632]"
+              className="inline-flex h-8 cursor-pointer whitespace-nowrap shrink-0 items-center gap-1 rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-3 text-xs font-medium text-[#0A1020] hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#131E33] dark:text-[#F5F7FF] dark:hover:bg-[#1A2942]"
             >
               <Plus className="h-3.5 w-3.5" />
               Create
@@ -201,64 +198,64 @@ export const PortfolioLabPage: React.FC = () => {
         </section>
 
         {formError && (
-          <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs text-rose-600 dark:text-rose-300">
+          <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-2 text-xs text-rose-700 dark:text-rose-300">
             {formError}
           </div>
         )}
 
         {/* Portfolio KPIs */}
         <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/8 dark:bg-[#12151B]">
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Total Value (Sim)</div>
-            <div className="mt-1 font-mono-tabular text-lg font-bold text-slate-900 dark:text-white">
+          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Total Value (Sim)</div>
+            <div className="mt-1 font-mono-tabular text-lg font-bold text-[#0A1020] dark:text-[#F5F7FF]">
               {formatINR(analytics.totalValue, 0)}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/8 dark:bg-[#12151B]">
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Daily Change</div>
+          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Daily Change</div>
             <div className="mt-1 text-base font-bold">
               <SignedDeltaText
                 value={analytics.dailyChangePct}
                 formatted={formatSignedPercent(analytics.dailyChangePct)}
               />
             </div>
-            <div className="mt-0.5 font-mono-tabular text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="mt-0.5 font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
               {analytics.dailyChangeAbs >= 0 ? '+' : ''}
               {formatINR(analytics.dailyChangeAbs, 0)}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/8 dark:bg-[#12151B]">
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Total Return</div>
+          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Total Return</div>
             <div className="mt-1 text-base font-bold">
               <SignedDeltaText
                 value={analytics.totalReturnPct}
                 formatted={formatSignedPercent(analytics.totalReturnPct)}
               />
             </div>
-            <div className="mt-0.5 font-mono-tabular text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="mt-0.5 font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
               {analytics.totalReturnAbs >= 0 ? '+' : ''}
               {formatINR(analytics.totalReturnAbs, 0)}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/8 dark:bg-[#12151B]">
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Diversification</div>
-            <div className="mt-1 font-mono-tabular text-lg font-bold text-indigo-600 dark:text-indigo-400">
+          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Diversification</div>
+            <div className="mt-1 font-mono-tabular text-lg font-bold text-[#3478F6] dark:text-[#4CA5FF]">
               {analytics.diversificationScore} / 100
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/8 dark:bg-[#12151B]">
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Portfolio Beta</div>
-            <div className="mt-1 font-mono-tabular text-lg font-bold text-slate-900 dark:text-white">
+          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Portfolio Beta</div>
+            <div className="mt-1 font-mono-tabular text-lg font-bold text-[#0A1020] dark:text-[#F5F7FF]">
               {analytics.weightedBeta.toFixed(2)}
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/8 dark:bg-[#12151B]">
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Cash Reserve</div>
+          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Cash Reserve</div>
             <input
               type="number"
               min="0"
@@ -270,15 +267,15 @@ export const PortfolioLabPage: React.FC = () => {
                   cashReserve: Math.max(0, Number(e.target.value) || 0),
                 })
               }
-              className="mt-1 h-7 w-full rounded border border-slate-200 bg-slate-50 px-2 font-mono-tabular text-xs font-semibold dark:border-white/10 dark:bg-[#181C24]"
+              className="mt-1 h-7 w-full rounded border border-[rgba(11,16,32,0.12)] bg-[#EDF2FA]/60 px-2 font-mono-tabular text-xs font-semibold text-[#0A1020] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#131E33] dark:text-[#F5F7FF]"
             />
           </div>
         </section>
 
         {/* Allocation Charts */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/8 dark:bg-[#12151B]">
-            <h2 className="mb-4 text-base font-semibold text-slate-900 dark:text-white">
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <h2 className="mb-4 font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
               Asset Allocation (Including Cash)
             </h2>
             <AllocationDonutChart
@@ -306,12 +303,12 @@ export const PortfolioLabPage: React.FC = () => {
             />
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/8 dark:bg-[#12151B]">
-            <h2 className="mb-4 text-base font-semibold text-slate-900 dark:text-white">
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <h2 className="mb-4 font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
               Equity Sector Exposure
             </h2>
             {analytics.sectorAllocations.length === 0 ? (
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
                 Add holdings below to inspect sector concentration.
               </p>
             ) : (
@@ -329,9 +326,9 @@ export const PortfolioLabPage: React.FC = () => {
         </div>
 
         {/* Add Holding + Holdings Table */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/8 dark:bg-[#12151B]">
-          <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-4 lg:flex-row lg:items-center dark:border-white/8">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+          <div className="flex flex-col justify-between gap-4 border-b border-[rgba(11,16,32,0.08)] pb-4 lg:flex-row lg:items-center dark:border-[rgba(155,177,215,0.1)]">
+            <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
               Simulated Holdings ({activePortfolio.holdings.length})
             </h2>
 
@@ -340,7 +337,7 @@ export const PortfolioLabPage: React.FC = () => {
                 aria-label="Stock to add"
                 value={addSymbol}
                 onChange={(e) => handleSelectAddSymbol(e.target.value)}
-                className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs dark:border-white/10 dark:bg-[#181C24]"
+                className="h-9 rounded-lg border border-[rgba(11,16,32,0.12)] bg-[#EDF2FA]/60 px-2.5 text-xs text-[#0A1020] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#131E33] dark:text-[#F5F7FF]"
               >
                 {stocks.map((s) => (
                   <option key={s.symbol} value={s.symbol}>
@@ -356,7 +353,7 @@ export const PortfolioLabPage: React.FC = () => {
                 onChange={(e) => setAddQty(e.target.value)}
                 placeholder="Qty"
                 aria-label="Quantity to add"
-                className="h-9 w-20 rounded-lg border border-slate-200 bg-slate-50 px-2.5 font-mono-tabular text-xs dark:border-white/10 dark:bg-[#181C24]"
+                className="h-9 w-20 rounded-lg border border-[rgba(11,16,32,0.12)] bg-[#EDF2FA]/60 px-2.5 font-mono-tabular text-xs text-[#0A1020] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#131E33] dark:text-[#F5F7FF]"
               />
 
               <input
@@ -367,12 +364,12 @@ export const PortfolioLabPage: React.FC = () => {
                 onChange={(e) => setAddPrice(e.target.value)}
                 placeholder="Avg Buy"
                 aria-label="Simulated buy price"
-                className="h-9 w-28 rounded-lg border border-slate-200 bg-slate-50 px-2.5 font-mono-tabular text-xs dark:border-white/10 dark:bg-[#181C24]"
+                className="h-9 w-28 rounded-lg border border-[rgba(11,16,32,0.12)] bg-[#EDF2FA]/60 px-2.5 font-mono-tabular text-xs text-[#0A1020] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#131E33] dark:text-[#F5F7FF]"
               />
 
               <button
                 type="submit"
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-medium text-white hover:bg-indigo-500"
+                className="inline-flex h-9 cursor-pointer whitespace-nowrap shrink-0 items-center gap-1.5 rounded-lg bg-[#3478F6] px-3.5 text-xs font-medium text-white transition-colors hover:bg-[#4CA5FF]"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Holding
@@ -381,14 +378,13 @@ export const PortfolioLabPage: React.FC = () => {
           </div>
 
           {activePortfolio.holdings.length === 0 ? (
-            <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
-              No equity holdings in this simulated portfolio yet. Use the form above to add a
-              position.
+            <div className="py-10 text-center text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+              No equity holdings in this simulated portfolio yet. Use the form above to add a position.
             </div>
           ) : (
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-slate-100 text-slate-500 dark:border-white/8 dark:text-slate-400">
+                <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
                   <tr>
                     <th className="pb-2.5 font-medium">Stock</th>
                     <th className="pb-2.5 text-right font-medium">Qty</th>
@@ -400,7 +396,7 @@ export const PortfolioLabPage: React.FC = () => {
                     <th className="pb-2.5 text-right font-medium">Remove</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.07)]">
                   {activePortfolio.holdings.map((h) => {
                     const stk = stockMap[h.symbol];
                     if (!stk) return null;
@@ -410,16 +406,19 @@ export const PortfolioLabPage: React.FC = () => {
                       analytics.totalValue > 0 ? (value / analytics.totalValue) * 100 : 0;
 
                     return (
-                      <tr key={h.symbol} className="hover:bg-slate-50 dark:hover:bg-white/[0.03]">
+                      <tr
+                        key={h.symbol}
+                        className="hover:bg-[#EDF2FA]/55 dark:hover:bg-[#1A2942]/45"
+                      >
                         <td className="py-2.5">
                           <button
                             type="button"
                             onClick={() => navigate(`/stocks/${stk.symbol}`)}
-                            className="cursor-pointer text-left font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                            className="cursor-pointer text-left font-semibold text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
                           >
                             {stk.symbol}
                           </button>
-                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                          <div className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
                             {stk.sector}
                           </div>
                         </td>
@@ -436,7 +435,7 @@ export const PortfolioLabPage: React.FC = () => {
                                 h.avgBuyPrice
                               )
                             }
-                            className="h-7 w-18 rounded border border-slate-200 bg-slate-50 px-2 text-right font-mono-tabular dark:border-white/10 dark:bg-[#181C24]"
+                            className="h-7 w-18 rounded border border-[rgba(11,16,32,0.12)] bg-[#EDF2FA]/60 px-2 text-right font-mono-tabular text-[#0A1020] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#131E33] dark:text-[#F5F7FF]"
                           />
                         </td>
                         <td className="py-2.5 text-right">
@@ -453,13 +452,13 @@ export const PortfolioLabPage: React.FC = () => {
                                 Math.max(1, Number(e.target.value) || 1)
                               )
                             }
-                            className="h-7 w-24 rounded border border-slate-200 bg-slate-50 px-2 text-right font-mono-tabular dark:border-white/10 dark:bg-[#181C24]"
+                            className="h-7 w-24 rounded border border-[rgba(11,16,32,0.12)] bg-[#EDF2FA]/60 px-2 text-right font-mono-tabular text-[#0A1020] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#131E33] dark:text-[#F5F7FF]"
                           />
                         </td>
-                        <td className="py-2.5 text-right font-mono-tabular">
+                        <td className="py-2.5 text-right font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
                           {formatINR(stk.price)}
                         </td>
-                        <td className="py-2.5 text-right font-mono-tabular font-semibold">
+                        <td className="py-2.5 text-right font-mono-tabular font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                           {formatINR(value, 0)}
                         </td>
                         <td className="py-2.5 text-right">
@@ -468,7 +467,7 @@ export const PortfolioLabPage: React.FC = () => {
                             formatted={formatSignedPercent(retPct)}
                           />
                         </td>
-                        <td className="py-2.5 text-right font-mono-tabular text-slate-600 dark:text-slate-300">
+                        <td className="py-2.5 text-right font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
                           {weightPct.toFixed(1)}%
                         </td>
                         <td className="py-2.5 text-right">
@@ -476,7 +475,7 @@ export const PortfolioLabPage: React.FC = () => {
                             type="button"
                             onClick={() => handleRemoveHolding(h.symbol)}
                             aria-label={`Remove ${h.symbol}`}
-                            className="cursor-pointer rounded p-1 text-slate-400 hover:text-rose-500"
+                            className="cursor-pointer rounded p-1 text-[#6E7D96] hover:text-rose-500 dark:text-[#697790] dark:hover:text-rose-400"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -491,16 +490,16 @@ export const PortfolioLabPage: React.FC = () => {
         </section>
 
         {/* Portfolio Comparison */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/8 dark:bg-[#12151B]">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+          <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
             Saved Portfolio Comparison (Local State)
           </h2>
-          <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
             Simulated portfolios only — no real brokerage links or order execution.
           </p>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-100 text-slate-500 dark:border-white/8 dark:text-slate-400">
+              <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
                 <tr>
                   <th className="pb-2.5 font-medium">Portfolio Name</th>
                   <th className="pb-2.5 text-right font-medium">Total Value</th>
@@ -510,17 +509,19 @@ export const PortfolioLabPage: React.FC = () => {
                   <th className="pb-2.5 text-right font-medium">Diversification</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+              <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.07)]">
                 {allComparisons.map(({ pf, metrics }) => (
                   <tr
                     key={pf.id}
                     onClick={() => setActivePortfolioId(pf.id)}
-                    className="cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.03]"
+                    className={`cursor-pointer transition-colors hover:bg-[#EDF2FA]/60 dark:hover:bg-[#1A2942]/50 ${
+                      pf.id === activePortfolio.id ? 'bg-[#3478F6]/6 dark:bg-[#4CA5FF]/8' : ''
+                    }`}
                   >
-                    <td className="py-2.5 font-semibold text-slate-900 dark:text-white">
+                    <td className="py-2.5 font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                       {pf.name}
                     </td>
-                    <td className="py-2.5 text-right font-mono-tabular">
+                    <td className="py-2.5 text-right font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
                       {formatINR(metrics.totalValue, 0)}
                     </td>
                     <td className="py-2.5 text-right">
@@ -529,13 +530,13 @@ export const PortfolioLabPage: React.FC = () => {
                         formatted={formatSignedPercent(metrics.totalReturnPct)}
                       />
                     </td>
-                    <td className="py-2.5 text-right font-mono-tabular">
+                    <td className="py-2.5 text-right font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
                       {metrics.estimatedAnnualVol.toFixed(1)}%
                     </td>
-                    <td className="py-2.5 text-right font-mono-tabular">
+                    <td className="py-2.5 text-right font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
                       {metrics.weightedBeta.toFixed(2)}
                     </td>
-                    <td className="py-2.5 text-right font-mono-tabular text-indigo-600 dark:text-indigo-400">
+                    <td className="py-2.5 text-right font-mono-tabular font-semibold text-[#3478F6] dark:text-[#4CA5FF]">
                       {metrics.diversificationScore}/100
                     </td>
                   </tr>

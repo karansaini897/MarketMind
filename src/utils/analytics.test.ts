@@ -8,10 +8,12 @@ import {
 } from './indicators';
 import {
   analyzePortfolio,
+  buildNormalizedSeries,
+  buildWhatIfTrajectory,
   detectModelDisagreement,
   runHypotheticalScenario,
 } from './analytics';
-import type { ModelForecast, SimulatedPortfolio, StockSummary } from '../types/market';
+import type { CandlePoint, ModelForecast, SimulatedPortfolio, StockSummary } from '../types/market';
 
 test('calculateSMA computes rolling mean accurately', () => {
   const sma = calculateSMA([10, 20, 30, 40, 50], 3);
@@ -229,4 +231,26 @@ test('runHypotheticalScenario reflects rate hike pressure on Banking vs IT FX ta
 
   assert.ok(out.simulatedPortfolioValue < out.baselinePortfolioValue);
   assert.ok(out.stockImpacts[0].deltaPct < 0);
+});
+
+test('buildNormalizedSeries indexes starting close to 100 and computes return', () => {
+  const candles: CandlePoint[] = [
+    { time: '2026-12-01', open: 200, high: 205, low: 198, close: 200, volume: 1000 },
+    { time: '2026-12-02', open: 200, high: 222, low: 200, close: 220, volume: 1200 },
+  ];
+  const res = buildNormalizedSeries([{ id: 'TEST', label: 'TEST', candles }], 10);
+  assert.equal(res[0].points[0].value, 100);
+  assert.equal(res[0].points[1].value, 110);
+  assert.equal(res[0].totalReturnPct, 10);
+});
+
+test('buildWhatIfTrajectory keeps bull > base > bear across steps', () => {
+  const traj = buildWhatIfTrajectory(100000, 20, -6, 90);
+  assert.equal(traj[0].base, 100000);
+  assert.equal(traj[0].bull, 100000);
+  assert.equal(traj[0].bear, 100000);
+  const last = traj[traj.length - 1];
+  assert.ok(last.bull > last.base);
+  assert.ok(last.base > last.bear);
+  assert.equal(last.shocked, 94000);
 });

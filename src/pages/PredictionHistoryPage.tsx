@@ -4,7 +4,8 @@ import { getPredictionHistory } from '../services/marketService';
 import type { PredictionHorizon } from '../types/market';
 import { formatINR } from '../utils/formatters';
 import { PageTransition, TabPillGuide } from '../components/motion/MotionPrimitives';
-import { DemoDisclosure, DirectionIndicator } from '../components/ui/SignalBadges';
+import { ModelPerformanceTimelineChart } from '../components/charts/DataVisuals';
+import { AISignalTag, DemoDisclosure, DirectionIndicator } from '../components/ui/SignalBadges';
 
 export const PredictionHistoryPage: React.FC = () => {
   const navigate = useNavigate();
@@ -48,12 +49,15 @@ export const PredictionHistoryPage: React.FC = () => {
   return (
     <PageTransition>
       <div className="space-y-6">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-[rgba(11,16,32,0.08)] pb-4 sm:flex-row sm:items-end dark:border-[rgba(155,177,215,0.12)]">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Prediction History & Accountability
-            </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            <div className="flex items-center gap-2.5">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
+                Prediction History & Accountability
+              </h1>
+              <AISignalTag label="Model Audit Log" compact />
+            </div>
+            <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
               Audited log of simulated forecasts compared against subsequent simulated outcomes.
             </p>
           </div>
@@ -65,68 +69,88 @@ export const PredictionHistoryPage: React.FC = () => {
           {[
             { label: 'Total Forecasts', value: String(metrics.total) },
             { label: 'Directional Hits', value: `${metrics.dirHits} / ${metrics.total}` },
-            { label: 'Directional Accuracy', value: `${metrics.dirAccuracy}%` },
+            { label: 'Directional Accuracy', value: `${metrics.dirAccuracy}%`, highlight: true },
             { label: 'Interval Coverage', value: `${metrics.intervalCoverage}%` },
             { label: 'Mean Abs Error (MAE)', value: `₹${metrics.mae}` },
             { label: 'Root Mean Sq (RMSE)', value: `₹${metrics.rmse}` },
           ].map((kpi) => (
             <div
               key={kpi.label}
-              className="rounded-xl border border-slate-200 bg-white p-4 dark:border-white/8 dark:bg-[#12151B]"
+              className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]"
             >
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">{kpi.label}</div>
-              <div className="mt-1 font-mono-tabular text-lg font-bold text-slate-900 dark:text-white">
+              <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">{kpi.label}</div>
+              <div
+                className={`mt-1 font-mono-tabular text-lg font-bold ${
+                  kpi.highlight
+                    ? 'text-[#3478F6] dark:text-[#4CA5FF]'
+                    : 'text-[#0A1020] dark:text-[#F5F7FF]'
+                }`}
+              >
                 {kpi.value}
               </div>
             </div>
           ))}
         </section>
 
-        {/* Error Distribution Bar */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/8 dark:bg-[#12151B]">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        {/* Chronological Error Timeline + Error Magnitude Bars */}
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-7 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  Chronological Forecast Error Timeline
+                </h2>
+                <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                  Tracking forecast error dispersion over archived dates · Green Hit / Cyan Dir. Hit / Red Missed
+                </p>
+              </div>
+            </div>
+            <ModelPerformanceTimelineChart records={records} />
+          </section>
+
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                Error Magnitude by Archived Forecast (%)
+              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                Error Magnitude by Ticker (%)
               </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
                 Historical simulated accuracy does not guarantee future performance.
               </p>
             </div>
-          </div>
 
-          <div className="mt-4 flex h-36 items-end gap-2">
-            {records.map((rec) => {
-              const hPct = Math.min(100, Math.max(8, rec.errorPct * 15));
-              return (
-                <div key={rec.id} className="flex flex-1 flex-col items-center gap-1">
-                  <span className="font-mono-tabular text-[10px] text-slate-500 dark:text-slate-400">
-                    {rec.errorPct.toFixed(1)}%
-                  </span>
-                  <div className="flex h-24 w-full items-end">
-                    <div
-                      style={{ height: `${hPct}%` }}
-                      className={`w-full rounded-t ${
-                        rec.outcome === 'Missed'
-                          ? 'bg-rose-500/80'
-                          : rec.outcome === 'Directional Hit'
-                            ? 'bg-amber-500/80'
-                            : 'bg-emerald-500/80'
-                      }`}
-                    />
+            <div className="mt-5 flex h-40 items-end gap-2">
+              {records.map((rec) => {
+                const hPct = Math.min(100, Math.max(8, rec.errorPct * 15));
+                return (
+                  <div key={rec.id} className="flex flex-1 flex-col items-center gap-1">
+                    <span className="font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                      {rec.errorPct.toFixed(1)}%
+                    </span>
+                    <div className="flex h-26 w-full items-end">
+                      <div
+                        style={{ height: `${hPct}%` }}
+                        className={`w-full rounded-t ${
+                          rec.outcome === 'Missed'
+                            ? 'bg-rose-500/85'
+                            : rec.outcome === 'Directional Hit'
+                              ? 'bg-[#48D9E8]/85'
+                              : 'bg-emerald-500/85'
+                        }`}
+                      />
+                    </div>
+                    <span className="font-mono-tabular text-[9px] text-[#6E7D96] dark:text-[#697790]">
+                      {rec.symbol.slice(0, 5)}
+                    </span>
                   </div>
-                  <span className="font-mono-tabular text-[9px] text-slate-500 dark:text-slate-400">
-                    {rec.symbol.slice(0, 5)}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                );
+              })}
+            </div>
+          </section>
+        </div>
 
         {/* Filter Bar + Log Table */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/8 dark:bg-[#12151B]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4 dark:border-white/8">
+        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 dark:border-[rgba(155,177,215,0.1)]">
             <TabPillGuide
               ariaLabel="Filter by forecast outcome"
               value={outcomeFilter}
@@ -156,7 +180,7 @@ export const PredictionHistoryPage: React.FC = () => {
 
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-100 text-slate-500 dark:border-white/8 dark:text-slate-400">
+              <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
                 <tr>
                   <th className="pb-2.5 font-medium">Stock</th>
                   <th className="pb-2.5 font-medium">Date</th>
@@ -165,36 +189,41 @@ export const PredictionHistoryPage: React.FC = () => {
                   <th className="pb-2.5 font-medium">Actual</th>
                   <th className="pb-2.5 text-right font-medium">Predicted Range</th>
                   <th className="pb-2.5 text-right font-medium">Actual Price</th>
-                  <th className="pb-2.5 font-medium pl-4">Outcome</th>
+                  <th className="pb-2.5 pl-4 font-medium">Outcome</th>
                   <th className="pb-2.5 text-right font-medium">Abs Error</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+              <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.07)]">
                 {filtered.map((r) => (
-                  <tr key={r.id} className="hover:bg-slate-50 dark:hover:bg-white/[0.03]">
+                  <tr
+                    key={r.id}
+                    className="hover:bg-[#EDF2FA]/55 dark:hover:bg-[#1A2942]/45"
+                  >
                     <td className="py-2.5">
                       <button
                         type="button"
                         onClick={() => navigate(`/stocks/${r.symbol}`)}
-                        className="cursor-pointer font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                        className="cursor-pointer font-semibold text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
                       >
                         {r.symbol}
                       </button>
                     </td>
-                    <td className="py-2.5 font-mono-tabular text-slate-600 dark:text-slate-300">
+                    <td className="py-2.5 font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
                       {r.predictionDate}
                     </td>
-                    <td className="py-2.5 font-mono-tabular">{r.horizon}</td>
+                    <td className="py-2.5 font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
+                      {r.horizon}
+                    </td>
                     <td className="py-2.5">
                       <DirectionIndicator direction={r.predictedDirection} compact />
                     </td>
                     <td className="py-2.5">
                       <DirectionIndicator direction={r.actualDirection} compact />
                     </td>
-                    <td className="py-2.5 text-right font-mono-tabular text-slate-600 dark:text-slate-300">
+                    <td className="py-2.5 text-right font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
                       {formatINR(r.predictedLow, 0)} – {formatINR(r.predictedHigh, 0)}
                     </td>
-                    <td className="py-2.5 text-right font-mono-tabular font-semibold">
+                    <td className="py-2.5 text-right font-mono-tabular font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                       {formatINR(r.actualPrice)}
                     </td>
                     <td
@@ -202,13 +231,13 @@ export const PredictionHistoryPage: React.FC = () => {
                         r.outcome === 'Missed'
                           ? 'text-rose-600 dark:text-rose-400'
                           : r.outcome === 'Directional Hit'
-                            ? 'text-amber-600 dark:text-amber-400'
+                            ? 'text-teal-700 dark:text-[#48D9E8]'
                             : 'text-emerald-600 dark:text-emerald-400'
                       }`}
                     >
                       {r.outcome}
                     </td>
-                    <td className="py-2.5 text-right font-mono-tabular">
+                    <td className="py-2.5 text-right font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
                       {r.errorPct.toFixed(2)}%
                     </td>
                   </tr>

@@ -1,11 +1,11 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, HelpCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, HelpCircle, Newspaper } from 'lucide-react';
 import { getMarketOverview, getNewsFeed } from '../services/marketService';
 import type { Direction, NewsArticle } from '../types/market';
 import { PageTransition, TabPillGuide } from '../components/motion/MotionPrimitives';
 import { EventImpactMap, SentimentTimelineChart } from '../components/charts/DataVisuals';
-import { DemoDisclosure, DirectionIndicator } from '../components/ui/SignalBadges';
+import { AISignalTag, DemoDisclosure, DirectionIndicator } from '../components/ui/SignalBadges';
 
 const CATEGORIES: ('All' | NewsArticle['category'])[] = [
   'All',
@@ -58,57 +58,63 @@ export const NewsPage: React.FC = () => {
   return (
     <PageTransition>
       <div className="space-y-6">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+        {/* Editorial Masthead */}
+        <div className="flex flex-col justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 sm:flex-row sm:items-end dark:border-[rgba(155,177,215,0.12)]">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              News Intelligence
-            </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Simulated financial headlines, sentiment trajectories, and cross-sector event mapping.
+            <div className="flex items-center gap-2.5">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
+                News & Event Intelligence
+              </h1>
+              <AISignalTag label="Editorial Synthesis" compact />
+            </div>
+            <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
+              Curated simulated headlines mapped across sector exposure, market expectations, and causal uncertainty.
             </p>
           </div>
           <DemoDisclosure compact />
         </div>
 
-        {/* Sentiment Summary + Timeline */}
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-4 dark:border-white/8 dark:bg-[#12151B]">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Sample News Sentiment Balance
-            </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Across {articles.length} illustrative demo briefings
-            </p>
+        {/* Editorial Sentiment Ribbon + Macro Trend */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="flex items-center justify-between">
+              <h2 className="font-display text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                Briefing Sentiment Balance
+              </h2>
+              <span className="font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                {articles.length} sample items
+              </span>
+            </div>
 
             <div className="mt-4 grid grid-cols-3 gap-2.5 text-center">
               <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3">
                 <div className="font-mono-tabular text-lg font-bold text-emerald-600 dark:text-emerald-400">
                   {sentimentCounts.bull}
                 </div>
-                <div className="text-[11px] text-slate-600 dark:text-slate-300">Positive</div>
+                <div className="text-[11px] text-[#465570] dark:text-[#A5B1C7]">Constructive</div>
               </div>
               <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-3">
                 <div className="font-mono-tabular text-lg font-bold text-amber-600 dark:text-amber-400">
                   {sentimentCounts.neut}
                 </div>
-                <div className="text-[11px] text-slate-600 dark:text-slate-300">Neutral</div>
+                <div className="text-[11px] text-[#465570] dark:text-[#A5B1C7]">Mixed / Neutral</div>
               </div>
               <div className="rounded-lg border border-rose-500/20 bg-rose-500/10 p-3">
                 <div className="font-mono-tabular text-lg font-bold text-rose-600 dark:text-rose-400">
                   {sentimentCounts.bear}
                 </div>
-                <div className="text-[11px] text-slate-600 dark:text-slate-300">Negative</div>
+                <div className="text-[11px] text-[#465570] dark:text-[#A5B1C7]">Cautious</div>
               </div>
             </div>
 
-            <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-slate-500 dark:border-white/8 dark:text-slate-400">
-              All articles are simulated sample items created solely for interface demonstration.
-            </div>
+            <p className="mt-4 border-t border-[rgba(11,16,32,0.08)] pt-3 text-xs leading-relaxed text-[#6E7D96] dark:border-[rgba(155,177,215,0.1)] dark:text-[#A5B1C7]">
+              Headlines in this demo are illustrative sample briefings designed to demonstrate event-to-sector attribution.
+            </p>
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-8 dark:border-white/8 dark:bg-[#12151B]">
-            <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-              Simulated Sentiment Trend Over Time
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-8 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <h2 className="font-display text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+              Simulated Sentiment Trajectory Over Time
             </h2>
             <div className="mt-2">
               <SentimentTimelineChart data={overview.sentiment.timeline} />
@@ -116,8 +122,8 @@ export const NewsPage: React.FC = () => {
           </section>
         </div>
 
-        {/* Category & Sentiment Filters */}
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-white/8 dark:bg-[#12151B]">
+        {/* Category & Sentiment Filter Bar */}
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-3.5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
           <div className="flex flex-wrap items-center gap-1.5">
             {CATEGORIES.map((cat) => {
               const active = category === cat;
@@ -128,8 +134,8 @@ export const NewsPage: React.FC = () => {
                   onClick={() => setCategory(cat)}
                   className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                     active
-                      ? 'bg-indigo-600 text-white'
-                      : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-white/5'
+                      ? 'bg-[#3478F6] text-white'
+                      : 'text-[#465570] hover:bg-[#EDF2FA] dark:text-[#A5B1C7] dark:hover:bg-[#131E33]'
                   }`}
                 >
                   {cat}
@@ -151,16 +157,16 @@ export const NewsPage: React.FC = () => {
           />
         </section>
 
-        {/* Feed + Analysis Inspector */}
+        {/* Chronological Timeline Stream + Editorial Deep Analysis */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Feed */}
+          {/* Chronological Timeline Feed */}
           <section className="space-y-2.5 lg:col-span-5">
             {filtered.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-xs text-slate-500 dark:border-white/10 dark:bg-[#12151B]">
+              <div className="rounded-xl border border-dashed border-[rgba(11,16,32,0.16)] bg-white p-8 text-center text-xs text-[#6E7D96] dark:border-[rgba(155,177,215,0.18)] dark:bg-[#10182B] dark:text-[#A5B1C7]">
                 No simulated articles match this filter combination.
               </div>
             ) : (
-              filtered.map((art) => {
+              filtered.map((art, idx) => {
                 const active = art.id === activeArticle.id;
                 return (
                   <button
@@ -169,19 +175,22 @@ export const NewsPage: React.FC = () => {
                     onClick={() => setSelectedId(art.id)}
                     className={`w-full cursor-pointer rounded-xl border p-4 text-left transition-colors ${
                       active
-                        ? 'border-indigo-500/60 bg-indigo-50/40 dark:border-indigo-400/50 dark:bg-indigo-500/10'
-                        : 'border-slate-200 bg-white hover:bg-slate-50 dark:border-white/8 dark:bg-[#12151B] dark:hover:bg-[#171B23]'
+                        ? 'border-[#3478F6]/60 bg-[#3478F6]/[0.07] dark:border-[#4CA5FF]/60 dark:bg-[#131E33]'
+                        : 'border-[rgba(11,16,32,0.09)] bg-white hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B] dark:hover:bg-[#131E33]'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-                      <span>{art.category}</span>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                      <span className="font-mono-tabular">
+                        {idx === 0 ? 'LEAD BRIEF · ' : ''}
+                        {art.category}
+                      </span>
                       <span>Impact: {art.impactLevel}</span>
                     </div>
-                    <h3 className="mt-1.5 text-sm font-semibold leading-snug text-slate-900 dark:text-white">
+                    <h3 className="mt-1.5 text-sm font-semibold leading-snug text-[#0A1020] dark:text-[#F5F7FF]">
                       {art.headline}
                     </h3>
                     <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                      <span className="text-slate-500 dark:text-slate-400">
+                      <span className="text-[#6E7D96] dark:text-[#A5B1C7]">
                         {art.source} · {art.timestamp}
                       </span>
                       <DirectionIndicator direction={art.sentiment} compact />
@@ -192,41 +201,44 @@ export const NewsPage: React.FC = () => {
             )}
           </section>
 
-          {/* News Analysis Panel */}
-          <section className="rounded-xl border border-slate-200 bg-white p-6 lg:col-span-7 dark:border-white/8 dark:bg-[#12151B]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4 dark:border-white/8">
-              <div className="text-xs text-slate-500 dark:text-slate-400">
-                {activeArticle.category} · {activeArticle.source} · {activeArticle.timestamp}
+          {/* Editorial Deep Analysis Panel */}
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-6 lg:col-span-7 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(11,16,32,0.08)] pb-4 dark:border-[rgba(155,177,215,0.12)]">
+              <div className="flex items-center gap-2 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                <Newspaper className="h-3.5 w-3.5 text-[#4CA5FF]" />
+                <span>
+                  {activeArticle.category} · {activeArticle.source} · {activeArticle.timestamp}
+                </span>
               </div>
               <DirectionIndicator direction={activeArticle.sentiment} />
             </div>
 
-            <h2 className="mt-4 text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            <h2 className="mt-4 font-display text-xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
               {activeArticle.headline}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+            <p className="mt-2.5 text-sm leading-relaxed text-[#465570] dark:text-[#A5B1C7]">
               {activeArticle.summary}
             </p>
 
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3.5">
+              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/8 p-4">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-400">
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  Possible Positive Implications
+                  Constructive Market Channels
                 </div>
-                <ul className="mt-2 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                <ul className="mt-2 space-y-1.5 text-xs text-[#465570] dark:text-[#A5B1C7]">
                   {activeArticle.positiveImplications.map((item) => (
                     <li key={item}>· {item}</li>
                   ))}
                 </ul>
               </div>
 
-              <div className="rounded-lg border border-rose-500/20 bg-rose-500/5 p-3.5">
+              <div className="rounded-xl border border-rose-500/25 bg-rose-500/8 p-4">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-400">
                   <AlertTriangle className="h-3.5 w-3.5" />
-                  Possible Negative Implications
+                  Counter-Risks & Priced-In Caveats
                 </div>
-                <ul className="mt-2 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+                <ul className="mt-2 space-y-1.5 text-xs text-[#465570] dark:text-[#A5B1C7]">
                   {activeArticle.negativeImplications.map((item) => (
                     <li key={item}>· {item}</li>
                   ))}
@@ -235,19 +247,25 @@ export const NewsPage: React.FC = () => {
             </div>
 
             <div className="mt-6">
-              <h3 className="mb-3 text-xs font-semibold text-slate-900 dark:text-white">
-                Interactive Event Impact Map
-              </h3>
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  Interactive Event Impact Map
+                </h3>
+                <AISignalTag label="Sector Transmission" compact />
+              </div>
               <EventImpactMap
                 article={activeArticle}
                 onSelectSymbol={(sym) => navigate(`/stocks/${sym}`)}
               />
             </div>
 
-            <div className="mt-5 flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50/70 p-3 text-xs text-slate-600 dark:border-white/8 dark:bg-[#161A22] dark:text-slate-400">
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-3.5 text-xs text-[#465570] dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33] dark:text-[#A5B1C7]">
               <HelpCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
               <span>
-                <strong>Uncertainty & Limitations:</strong> {activeArticle.uncertaintyNote}
+                <strong className="text-[#0A1020] dark:text-[#F5F7FF]">
+                  Market Expectation & Uncertainty Note:
+                </strong>{' '}
+                {activeArticle.uncertaintyNote} Price reactions depend on whether outcomes beat or miss existing consensus pricing.
               </span>
             </div>
           </section>

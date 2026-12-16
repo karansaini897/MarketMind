@@ -3,9 +3,16 @@ import { RotateCcw, Sliders } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getMarketOverview, runScenarioSimulation } from '../services/marketService';
 import type { ScenarioInputs } from '../types/market';
+import { analyzePortfolio, buildWhatIfTrajectory } from '../utils/analytics';
+import { getStockList } from '../services/marketService';
 import { formatINR, formatSignedPercent } from '../utils/formatters';
-import { ButtonToProgress, PageTransition } from '../components/motion/MotionPrimitives';
-import { DemoDisclosure, SignedDeltaText } from '../components/ui/SignalBadges';
+import {
+  ButtonToProgress,
+  PageTransition,
+  TabPillGuide,
+} from '../components/motion/MotionPrimitives';
+import { ScenarioTrajectoryChart } from '../components/charts/DataVisuals';
+import { AISignalTag, DemoDisclosure, SignedDeltaText } from '../components/ui/SignalBadges';
 
 const BASELINE_INPUTS: ScenarioInputs = {
   interestRateBpsDelta: 0,
@@ -20,9 +27,15 @@ const BASELINE_INPUTS: ScenarioInputs = {
 export const SimulatorPage: React.FC = () => {
   const { portfolios, activePortfolioId, pushToast } = useApp();
   const overview = getMarketOverview();
+  const stocks = getStockList();
+  const stockMap = useMemo(
+    () => Object.fromEntries(stocks.map((s) => [s.symbol, s])),
+    [stocks]
+  );
   const activePortfolio =
     portfolios.find((p) => p.id === activePortfolioId) ?? portfolios[0];
 
+  const [horizonDays, setHorizonDays] = useState<30 | 90 | 180>(90);
   const [inputs, setInputs] = useState<ScenarioInputs>({
     ...BASELINE_INPUTS,
     interestRateBpsDelta: 50,
@@ -33,6 +46,25 @@ export const SimulatorPage: React.FC = () => {
   const output = useMemo(
     () => runScenarioSimulation(inputs, activePortfolio),
     [inputs, activePortfolio]
+  );
+  const portfolioMetrics = useMemo(
+    () => analyzePortfolio(activePortfolio, stockMap),
+    [activePortfolio, stockMap]
+  );
+  const trajectoryPoints = useMemo(
+    () =>
+      buildWhatIfTrajectory(
+        output.baselinePortfolioValue,
+        Math.max(12, portfolioMetrics.estimatedAnnualVol),
+        output.portfolioDeltaPct,
+        horizonDays
+      ),
+    [
+      output.baselinePortfolioValue,
+      portfolioMetrics.estimatedAnnualVol,
+      output.portfolioDeltaPct,
+      horizonDays,
+    ]
   );
 
   const deltaValue = output.simulatedPortfolioValue - output.baselinePortfolioValue;
@@ -76,14 +108,16 @@ export const SimulatorPage: React.FC = () => {
   return (
     <PageTransition>
       <div className="space-y-6">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-[rgba(11,16,32,0.08)] pb-4 lg:flex-row lg:items-end dark:border-[rgba(155,177,215,0.12)]">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              Scenario Simulator
-            </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Hypothetical macro stress-testing across sectors, stocks, and your active simulated
-              portfolio.
+            <div className="flex items-center gap-2.5">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
+                What-If Scenario Simulator
+              </h1>
+              <AISignalTag label="Hypothetical Stress" compact />
+            </div>
+            <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
+              Model interest rate, crude oil, inflation, and FX shocks against your simulated portfolio trajectory.
             </p>
           </div>
 
@@ -91,28 +125,28 @@ export const SimulatorPage: React.FC = () => {
             <button
               type="button"
               onClick={() => applyPreset('hike')}
-              className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium hover:bg-slate-50 dark:border-white/10 dark:bg-[#12151B] dark:hover:bg-[#181C24]"
+              className="cursor-pointer rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-3 py-1.5 text-xs font-medium hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.15)] dark:bg-[#10182B] dark:hover:bg-[#1A2942]"
             >
               Rate Hike Stress
             </button>
             <button
               type="button"
               onClick={() => applyPreset('oil')}
-              className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium hover:bg-slate-50 dark:border-white/10 dark:bg-[#12151B] dark:hover:bg-[#181C24]"
+              className="cursor-pointer rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-3 py-1.5 text-xs font-medium hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.15)] dark:bg-[#10182B] dark:hover:bg-[#1A2942]"
             >
               Crude Supply Shock
             </button>
             <button
               type="button"
               onClick={() => applyPreset('rally')}
-              className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium hover:bg-slate-50 dark:border-white/10 dark:bg-[#12151B] dark:hover:bg-[#181C24]"
+              className="cursor-pointer rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-3 py-1.5 text-xs font-medium hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.15)] dark:bg-[#10182B] dark:hover:bg-[#1A2942]"
             >
               Soft-Landing Rally
             </button>
             <button
               type="button"
               onClick={() => applyPreset('reset')}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-white/10 dark:bg-[#12151B] dark:text-slate-300"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-3 py-1.5 text-xs font-medium text-[#465570] hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.15)] dark:bg-[#10182B] dark:text-[#A5B1C7]"
             >
               <RotateCcw className="h-3 w-3" />
               Reset
@@ -122,12 +156,12 @@ export const SimulatorPage: React.FC = () => {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Macro Sliders */}
-          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5 dark:border-white/8 dark:bg-[#12151B]">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-white/8">
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="flex items-center justify-between border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
               <div className="flex items-center gap-2">
-                <Sliders className="h-4 w-4 text-indigo-500" />
-                <h2 className="text-sm font-semibold text-slate-900 dark:text-white">
-                  Hypothetical Macro Inputs
+                <Sliders className="h-4 w-4 text-[#3478F6] dark:text-[#4CA5FF]" />
+                <h2 className="font-display text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  Hypothetical Macro Levers
                 </h2>
               </div>
               <ButtonToProgress
@@ -202,11 +236,11 @@ export const SimulatorPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor={`slider-${ctrl.key}`}
-                      className="font-medium text-slate-700 dark:text-slate-300"
+                      className="font-medium text-[#465570] dark:text-[#A5B1C7]"
                     >
                       {ctrl.label}
                     </label>
-                    <span className="font-mono-tabular font-semibold text-indigo-600 dark:text-indigo-400">
+                    <span className="font-mono-tabular font-semibold text-[#3478F6] dark:text-[#4CA5FF]">
                       {ctrl.fmt(inputs[ctrl.key])}
                     </span>
                   </div>
@@ -223,7 +257,7 @@ export const SimulatorPage: React.FC = () => {
                         [ctrl.key]: Number(e.target.value),
                       }))
                     }
-                    className="mt-1.5 w-full accent-indigo-600"
+                    className="mt-1.5 w-full accent-[#3478F6]"
                   />
                 </div>
               ))}
@@ -231,7 +265,7 @@ export const SimulatorPage: React.FC = () => {
               <div>
                 <label
                   htmlFor="sector-tilt-select"
-                  className="block font-medium text-slate-700 dark:text-slate-300"
+                  className="block font-medium text-[#465570] dark:text-[#A5B1C7]"
                 >
                   Hypothetical Sector Rotation Tailwind
                 </label>
@@ -241,7 +275,7 @@ export const SimulatorPage: React.FC = () => {
                   onChange={(e) =>
                     setInputs((prev) => ({ ...prev, sectorTilt: e.target.value }))
                   }
-                  className="mt-1.5 h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-900 dark:border-white/10 dark:bg-[#181C24] dark:text-slate-100"
+                  className="mt-1.5 h-9 w-full rounded-lg border border-[rgba(11,16,32,0.12)] bg-[#EDF2FA]/60 px-3 text-xs text-[#0A1020] dark:border-[rgba(155,177,215,0.15)] dark:bg-[#131E33] dark:text-[#F5F7FF]"
                 >
                   <option value="None">None (Neutral Sector Weights)</option>
                   {overview.sectors.map((s) => (
@@ -254,64 +288,84 @@ export const SimulatorPage: React.FC = () => {
             </div>
           </section>
 
-          {/* Outputs: Baseline vs Modified + Sector Difference */}
+          {/* Outputs: What-If Trajectory Cone + Baseline vs Modified + Sector Difference */}
           <div className="flex flex-col gap-6 lg:col-span-7">
-            <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/8 dark:bg-[#12151B]">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                  Baseline vs Modified Portfolio ({activePortfolio.name})
-                </h2>
-                <DemoDisclosure compact />
+            <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
+                <div>
+                  <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    Simulated What-If Trajectory ({activePortfolio.name})
+                  </h2>
+                  <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                    Baseline Bull/Bear volatility cone vs custom macro shock trajectory
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <TabPillGuide
+                    ariaLabel="Scenario horizon days"
+                    value={String(horizonDays)}
+                    onChange={(v) => setHorizonDays(Number(v) as 30 | 90 | 180)}
+                    options={[
+                      { value: '30', label: '30D' },
+                      { value: '90', label: '90D' },
+                      { value: '180', label: '180D' },
+                    ]}
+                  />
+                  <DemoDisclosure compact />
+                </div>
               </div>
 
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-white/8 dark:bg-[#161A22]">
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              <div className="mt-4">
+                <ScenarioTrajectoryChart points={trajectoryPoints} />
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-3.5 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]">
+                  <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
                     Baseline Value
                   </div>
-                  <div className="mt-1 font-mono-tabular text-lg font-bold text-slate-900 dark:text-white">
+                  <div className="mt-1 font-mono-tabular text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
                     {formatINR(output.baselinePortfolioValue, 0)}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-indigo-500/35 bg-indigo-500/8 p-4">
-                  <div className="text-[11px] text-indigo-600 dark:text-indigo-300">
-                    Simulated Scenario Value
+                <div className="rounded-xl border border-[#F16BC8]/35 bg-[#F16BC8]/10 p-3.5">
+                  <div className="text-[11px] text-[#C83D9A] dark:text-[#F16BC8]">
+                    Shocked Scenario Value
                   </div>
-                  <div className="mt-1 font-mono-tabular text-lg font-bold text-slate-900 dark:text-white">
+                  <div className="mt-1 font-mono-tabular text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
                     {formatINR(output.simulatedPortfolioValue, 0)}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-white/8 dark:bg-[#161A22]">
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                <div className="rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-3.5 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]">
+                  <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
                     Net Scenario Impact
                   </div>
-                  <div className="mt-1 flex items-center gap-2 font-mono-tabular text-lg font-bold">
+                  <div className="mt-1 flex items-center gap-2 font-mono-tabular text-base font-bold">
                     <SignedDeltaText
                       value={output.portfolioDeltaPct}
                       formatted={formatSignedPercent(output.portfolioDeltaPct)}
                     />
                   </div>
-                  <div className="mt-0.5 font-mono-tabular text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="mt-0.5 font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
                     {deltaValue >= 0 ? '+' : ''}
                     {formatINR(deltaValue, 0)} vs baseline
                   </div>
                 </div>
               </div>
 
-              <p className="mt-4 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+              <p className="mt-4 text-xs leading-relaxed text-[#465570] dark:text-[#A5B1C7]">
                 {output.narrative}
               </p>
               <p className="mt-2 text-[11px] text-amber-600 dark:text-amber-400">
-                Notice: This is a hypothetical sensitivity simulation using illustrative factor
-                betas, not a market forecast.
+                Notice: Hypothetical sensitivity model using illustrative factor betas, not a market forecast.
               </p>
             </section>
 
             {/* Sector Difference Chart */}
-            <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/8 dark:bg-[#12151B]">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                 Sector Sensitivity Impact
               </h2>
               <div className="mt-4 space-y-2.5">
@@ -320,10 +374,10 @@ export const SimulatorPage: React.FC = () => {
                   const barW = Math.min(100, Math.abs(sec.deltaPct) * 5);
                   return (
                     <div key={sec.sector} className="grid grid-cols-12 items-center gap-3 text-xs">
-                      <span className="col-span-3 font-medium text-slate-800 dark:text-slate-200">
+                      <span className="col-span-3 font-medium text-[#0A1020] dark:text-[#F5F7FF]">
                         {sec.sector}
                       </span>
-                      <div className="col-span-7 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-white/10">
+                      <div className="col-span-7 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-[#0B1020]">
                         <div
                           style={{ width: `${barW}%` }}
                           className={`h-full rounded-full transition-all duration-200 ${
@@ -347,13 +401,13 @@ export const SimulatorPage: React.FC = () => {
         </div>
 
         {/* Stock Level Breakdown */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-white/8 dark:bg-[#12151B]">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+          <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
             Simulated Stock-by-Stock Price Impact
           </h2>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-slate-100 text-slate-500 dark:border-white/8 dark:text-slate-400">
+              <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.12)] dark:text-[#697790]">
                 <tr>
                   <th className="pb-2.5 font-medium">Stock</th>
                   <th className="pb-2.5 font-medium">Sector</th>
@@ -362,20 +416,20 @@ export const SimulatorPage: React.FC = () => {
                   <th className="pb-2.5 text-right font-medium">Difference</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+              <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.08)]">
                 {output.stockImpacts.map((s) => (
-                  <tr key={s.symbol} className="hover:bg-slate-50 dark:hover:bg-white/[0.03]">
-                    <td className="py-2.5 font-semibold text-slate-900 dark:text-white">
+                  <tr key={s.symbol} className="hover:bg-[#EDF2FA]/70 dark:hover:bg-[#131E33]">
+                    <td className="py-2.5 font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                       {s.symbol}{' '}
-                      <span className="font-normal text-slate-500 dark:text-slate-400">
+                      <span className="font-normal text-[#6E7D96] dark:text-[#A5B1C7]">
                         · {s.name}
                       </span>
                     </td>
-                    <td className="py-2.5 text-slate-600 dark:text-slate-300">{s.sector}</td>
-                    <td className="py-2.5 text-right font-mono-tabular text-slate-700 dark:text-slate-300">
+                    <td className="py-2.5 text-[#465570] dark:text-[#A5B1C7]">{s.sector}</td>
+                    <td className="py-2.5 text-right font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
                       {formatINR(s.baselinePrice)}
                     </td>
-                    <td className="py-2.5 text-right font-mono-tabular font-semibold text-slate-900 dark:text-white">
+                    <td className="py-2.5 text-right font-mono-tabular font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                       {formatINR(s.simulatedPrice)}
                     </td>
                     <td className="py-2.5 text-right">

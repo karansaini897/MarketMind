@@ -7,8 +7,10 @@ import {
   Compass,
   Newspaper,
   Search,
+  Sparkles,
   TrendingUp,
   X,
+  Zap,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
@@ -18,11 +20,12 @@ import { useMotionEnabled } from '../motion/MotionPrimitives';
 
 interface PaletteItem {
   id: string;
-  group: 'Stocks' | 'Indices' | 'Sections' | 'News Topics';
+  group: 'Quick Actions' | 'Stocks' | 'Indices' | 'Sections' | 'News Topics';
   title: string;
   subtitle: string;
   meta?: string;
-  route: string;
+  route?: string;
+  action?: () => void;
   searchKey: string;
 }
 
@@ -31,7 +34,7 @@ const DASHBOARD_SECTIONS: PaletteItem[] = [
     id: 'sec-overview',
     group: 'Sections',
     title: 'Market Overview',
-    subtitle: 'Indices, breadth, sector heatmap, and AI summary',
+    subtitle: 'Command center, indices, breadth, sector heatmap, and signals',
     route: '/overview',
     searchKey: 'overview dashboard nifty sensex summary',
   },
@@ -39,23 +42,23 @@ const DASHBOARD_SECTIONS: PaletteItem[] = [
     id: 'sec-markets',
     group: 'Sections',
     title: 'Markets & Sectors',
-    subtitle: 'Index deep dive and sector rotation',
+    subtitle: 'Normalized index comparison and sector rotation',
     route: '/markets',
-    searchKey: 'markets sectors indices breadth',
+    searchKey: 'markets sectors indices breadth normalized',
   },
   {
     id: 'sec-explorer',
     group: 'Sections',
     title: 'Stock Explorer',
-    subtitle: 'Filter and sort NSE/BSE equities',
+    subtitle: 'Filter, sort, and compare NSE equities',
     route: '/explorer',
-    searchKey: 'stock explorer screener table',
+    searchKey: 'stock explorer screener table compare',
   },
   {
     id: 'sec-predictions',
     group: 'Sections',
     title: 'AI Predictions',
-    subtitle: 'Multi-horizon forecasts, uncertainty cones, and XAI attribution',
+    subtitle: 'Stock & index forecasts, uncertainty cones, and attribution',
     route: '/predictions',
     searchKey: 'ai predictions forecast horizon confidence explainable',
   },
@@ -63,7 +66,7 @@ const DASHBOARD_SECTIONS: PaletteItem[] = [
     id: 'sec-news',
     group: 'Sections',
     title: 'News Intelligence',
-    subtitle: 'Simulated headlines, sentiment timeline, and event impact map',
+    subtitle: 'Editorial briefs, sentiment timeline, and event impact map',
     route: '/news',
     searchKey: 'news intelligence sentiment rbi macro',
   },
@@ -79,7 +82,7 @@ const DASHBOARD_SECTIONS: PaletteItem[] = [
     id: 'sec-risk',
     group: 'Sections',
     title: 'Risk Intelligence',
-    subtitle: 'VaR, CVaR, drawdown, Sharpe, Sortino, and correlations',
+    subtitle: 'Stock or portfolio VaR, CVaR, drawdown, Sharpe, and alerts',
     route: '/risk',
     searchKey: 'risk intelligence volatility var drawdown sharpe correlation',
   },
@@ -103,7 +106,7 @@ const DASHBOARD_SECTIONS: PaletteItem[] = [
     id: 'sec-history',
     group: 'Sections',
     title: 'Prediction History',
-    subtitle: 'Historical forecast calibration, MAE, RMSE, and audit log',
+    subtitle: 'Historical forecast error timeline, MAE, RMSE, and audit log',
     route: '/history',
     searchKey: 'prediction history accountability mae rmse accuracy',
   },
@@ -111,14 +114,15 @@ const DASHBOARD_SECTIONS: PaletteItem[] = [
     id: 'sec-settings',
     group: 'Sections',
     title: 'Settings & Documentation',
-    subtitle: 'Theme, motion preferences, watchlist, and data mode',
+    subtitle: 'Theme, motion preferences, watchlist, and architecture',
     route: '/settings',
     searchKey: 'settings theme preferences watchlist help docs',
   },
 ];
 
 export const CommandPalette: React.FC = () => {
-  const { commandOpen, setCommandOpen, recentSearches, addRecentSearch } = useApp();
+  const { commandOpen, setCommandOpen, recentSearches, addRecentSearch, toggleTheme, preferences } =
+    useApp();
   const motionEnabled = useMotionEnabled();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -126,7 +130,52 @@ export const CommandPalette: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const allItems = useMemo<PaletteItem[]>(() => {
-    const stocks: PaletteItem[] = getStockList().map((s) => ({
+    const stockList = getStockList();
+    const topMover = [...stockList].sort(
+      (a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent)
+    )[0];
+
+    const quickActions: PaletteItem[] = [
+      {
+        id: 'act-theme',
+        group: 'Quick Actions',
+        title: `Switch to ${preferences.theme === 'dark' ? 'Architectural Light' : 'Midnight Dark'} Theme`,
+        subtitle: 'Instant workspace theme contrast switch',
+        action: () => toggleTheme(),
+        searchKey: 'toggle dark light theme appearance mode switch',
+      },
+      {
+        id: 'act-stress',
+        group: 'Quick Actions',
+        title: 'Run Macro Stress Test',
+        subtitle: 'Open Scenario Simulator with live interest rate & crude shocks',
+        route: '/simulator',
+        searchKey: 'run scenario stress test macro shock',
+      },
+      {
+        id: 'act-predict-nifty',
+        group: 'Quick Actions',
+        title: 'Inspect NIFTY 50 AI Forecast Cone',
+        subtitle: 'Jump to simulated index forecast and attribution',
+        route: '/predictions?symbol=NIFTY+50',
+        searchKey: 'nifty 50 ai prediction forecast cone',
+      },
+      ...(topMover
+        ? [
+            {
+              id: 'act-top-mover',
+              group: 'Quick Actions' as const,
+              title: `Jump to Top Mover (${topMover.symbol})`,
+              subtitle: `${topMover.name} · ${formatSignedPercent(topMover.changePercent)}`,
+              meta: formatINR(topMover.price),
+              route: `/stocks/${topMover.symbol}`,
+              searchKey: `top mover ${topMover.symbol} ${topMover.name}`.toLowerCase(),
+            },
+          ]
+        : []),
+    ];
+
+    const stocks: PaletteItem[] = stockList.map((s) => ({
       id: `stk-${s.symbol}`,
       group: 'Stocks',
       title: `${s.symbol} — ${s.name}`,
@@ -155,18 +204,18 @@ export const CommandPalette: React.FC = () => {
       searchKey: `${n.headline} ${n.category} ${n.relatedSymbols.join(' ')}`.toLowerCase(),
     }));
 
-    return [...stocks, ...indices, ...DASHBOARD_SECTIONS, ...newsTopics];
-  }, []);
+    return [...quickActions, ...stocks, ...indices, ...DASHBOARD_SECTIONS, ...newsTopics];
+  }, [preferences.theme, toggleTheme]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) {
-      // Suggested items + recent searches prioritized
       const recentMatched = recentSearches
         .map((r) => allItems.find((item) => item.title.startsWith(r)))
         .filter((x): x is PaletteItem => Boolean(x));
       const suggested = [
         ...recentMatched,
+        ...allItems.filter((i) => i.group === 'Quick Actions'),
         ...DASHBOARD_SECTIONS.slice(0, 4),
         ...allItems.filter((i) => i.group === 'Stocks').slice(0, 4),
       ];
@@ -177,7 +226,7 @@ export const CommandPalette: React.FC = () => {
         return true;
       });
     }
-    return allItems.filter((item) => item.searchKey.includes(q)).slice(0, 12);
+    return allItems.filter((item) => item.searchKey.includes(q)).slice(0, 14);
   }, [query, allItems, recentSearches]);
 
   useEffect(() => {
@@ -216,19 +265,25 @@ export const CommandPalette: React.FC = () => {
       addRecentSearch(sym);
     }
     setCommandOpen(false);
-    navigate(item.route);
+    if (item.action) {
+      item.action();
+    } else if (item.route) {
+      navigate(item.route);
+    }
   };
 
   const groupIcon = (group: PaletteItem['group']) => {
     switch (group) {
+      case 'Quick Actions':
+        return <Zap className="h-3.5 w-3.5 text-[#F16BC8]" />;
       case 'Stocks':
-        return <TrendingUp className="h-3.5 w-3.5 text-indigo-500" />;
+        return <TrendingUp className="h-3.5 w-3.5 text-[#4CA5FF]" />;
       case 'Indices':
-        return <Activity className="h-3.5 w-3.5 text-emerald-500" />;
+        return <Activity className="h-3.5 w-3.5 text-[#48D9E8]" />;
       case 'News Topics':
         return <Newspaper className="h-3.5 w-3.5 text-amber-500" />;
       default:
-        return <Compass className="h-3.5 w-3.5 text-slate-400" />;
+        return <Compass className="h-3.5 w-3.5 text-[#697790]" />;
     }
   };
 
@@ -246,7 +301,7 @@ export const CommandPalette: React.FC = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setCommandOpen(false)}
-            className="fixed inset-0 bg-black/55 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#070A12]/70 backdrop-blur-xs"
           />
 
           <motion.div
@@ -254,10 +309,10 @@ export const CommandPalette: React.FC = () => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={motionEnabled ? { opacity: 0, scale: 0.96, y: -10 } : { opacity: 0 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-white/12 dark:bg-[#141820]"
+            className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-[rgba(11,16,32,0.12)] bg-white shadow-2xl dark:border-[rgba(155,177,215,0.16)] dark:bg-[#10182B]"
           >
-            <div className="flex items-center border-b border-slate-200 px-4 dark:border-white/10">
-              <Search className="h-4 w-4 shrink-0 text-slate-400" />
+            <div className="flex items-center border-b border-[rgba(11,16,32,0.09)] px-4 dark:border-[rgba(155,177,215,0.12)]">
+              <Search className="h-4 w-4 shrink-0 text-[#6E7D96] dark:text-[#697790]" />
               <input
                 ref={inputRef}
                 type="text"
@@ -280,29 +335,29 @@ export const CommandPalette: React.FC = () => {
                     selectItem(filtered[activeIndex]);
                   }
                 }}
-                placeholder="Search stocks, NIFTY indices, pages, or news topics..."
+                placeholder="Search stocks, NIFTY indices, quick actions, or news..."
                 aria-label="Search commands"
-                className="h-12 w-full bg-transparent px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none dark:text-slate-100"
+                className="h-12 w-full bg-transparent px-3 text-sm text-[#0A1020] placeholder:text-[#6E7D96] focus:outline-none dark:text-[#F5F7FF] dark:placeholder:text-[#697790]"
               />
               <button
                 type="button"
                 onClick={() => setCommandOpen(false)}
                 aria-label="Close command palette"
-                className="rounded-md p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                className="rounded-md p-1 text-[#6E7D96] hover:text-[#0A1020] dark:text-[#697790] dark:hover:text-[#F5F7FF]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {!query && recentSearches.length > 0 && (
-              <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-2 text-[11px] text-slate-500 dark:border-white/5 dark:text-slate-400">
+              <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-2 text-[11px] text-[#6E7D96] dark:border-[rgba(155,177,215,0.08)] dark:text-[#A5B1C7]">
                 <span>Recent:</span>
                 {recentSearches.map((term) => (
                   <button
                     key={term}
                     type="button"
                     onClick={() => setQuery(term)}
-                    className="cursor-pointer font-mono-tabular text-indigo-600 hover:underline dark:text-indigo-400"
+                    className="cursor-pointer font-mono-tabular text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
                   >
                     {term}
                   </button>
@@ -310,9 +365,9 @@ export const CommandPalette: React.FC = () => {
               </div>
             )}
 
-            <div className="max-h-80 overflow-y-auto py-1.5">
+            <div className="max-h-84 overflow-y-auto py-1.5">
               {filtered.length === 0 ? (
-                <div className="px-4 py-8 text-center text-xs text-slate-500 dark:text-slate-400">
+                <div className="px-4 py-8 text-center text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
                   <BarChart3 className="mx-auto mb-2 h-5 w-5 opacity-50" />
                   No matching tickers, indices, or intelligence views for "{query}".
                 </div>
@@ -327,28 +382,30 @@ export const CommandPalette: React.FC = () => {
                       onClick={() => selectItem(item)}
                       className={`flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors ${
                         active
-                          ? 'bg-indigo-600/10 text-slate-900 dark:bg-indigo-500/15 dark:text-white'
-                          : 'text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5'
+                          ? 'bg-[#3478F6]/10 text-[#0A1020] dark:bg-[#1A2942] dark:text-[#F5F7FF]'
+                          : 'text-[#465570] hover:bg-[#EDF2FA] dark:text-[#A5B1C7] dark:hover:bg-[#131E33]'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-white/10 dark:bg-[#1B202B]">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[rgba(11,16,32,0.1)] bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#131E33]">
                           {groupIcon(item.group)}
                         </span>
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold">{item.title}</div>
-                          <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">
+                          <div className="truncate text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                            {item.title}
+                          </div>
+                          <div className="truncate text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
                             {item.group} · {item.subtitle}
                           </div>
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
                         {item.meta && (
-                          <span className="font-mono-tabular text-[11px] text-slate-600 dark:text-slate-300">
+                          <span className="font-mono-tabular text-[11px] text-[#465570] dark:text-[#A5B1C7]">
                             {item.meta}
                           </span>
                         )}
-                        <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
+                        <ArrowRight className="h-3.5 w-3.5 text-[#697790]" />
                       </div>
                     </button>
                   );
@@ -356,8 +413,11 @@ export const CommandPalette: React.FC = () => {
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-slate-200 bg-slate-50/80 px-4 py-2 text-[11px] text-slate-500 dark:border-white/10 dark:bg-[#10131A] dark:text-slate-400">
-              <span>Navigate with ↑ ↓ and Enter · Esc to close</span>
+            <div className="flex items-center justify-between border-t border-[rgba(11,16,32,0.09)] bg-[#EDF2FA]/70 px-4 py-2 text-[11px] text-[#6E7D96] dark:border-[rgba(155,177,215,0.12)] dark:bg-[#0B1020] dark:text-[#A5B1C7]">
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-3 w-3 text-[#F16BC8]" />
+                <span>Navigate with ↑ ↓ and Enter · Esc to close</span>
+              </span>
               <span className="font-mono-tabular">Simulated Demo Dataset</span>
             </div>
           </motion.div>

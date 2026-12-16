@@ -4,35 +4,48 @@
 @layer base {
   :root {
     --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-display: 'Manrope', 'Plus Jakarta Sans', system-ui, sans-serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-    --bg-canvas: #f7f8fa;
-    --bg-surface: #ffffff;
-    --bg-surface-secondary: #eff2f6;
-    --border-hairline: rgba(15, 23, 42, 0.09);
-    --text-primary: #0f172a;
-    --text-secondary: #525f73;
-    --text-muted: #7c8799;
-    --accent-primary: #4338ca;
-    --accent-hover: #3730a3;
-    --positive: #059669;
-    --negative: #dc2626;
-    --warning: #d97706;
+    /* Light Mode Architectural Tokens */
+    --bg-canvas: #F4F6FB;
+    --bg-rail: #FFFFFF;
+    --bg-surface: #FFFFFF;
+    --bg-elevated: #EDF2FA;
+    --bg-hover: #E4ECF7;
+    --border-hairline: rgba(11, 16, 32, 0.10);
+    --text-primary: #0A1020;
+    --text-secondary: #465570;
+    --text-muted: #6E7D96;
+
+    --brand-blue: #3478F6;
+    --brand-electric: #2563EB;
+    --brand-cyan: #0891B2;
+    --brand-pink: #C82688;
+    --brand-bright-pink: #DB2777;
+    --blue-glow: rgba(52, 120, 246, 0.12);
+    --pink-glow: rgba(200, 38, 136, 0.10);
   }
 
   .dark {
-    --bg-canvas: #0b0d11;
-    --bg-surface: #12151b;
-    --bg-surface-secondary: #181c24;
-    --border-hairline: rgba(255, 255, 255, 0.08);
-    --text-primary: #f1f5f9;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
-    --accent-primary: #6366f1;
-    --accent-hover: #818cf8;
-    --positive: #10b981;
-    --negative: #ef4444;
-    --warning: #f59e0b;
+    /* Midnight Black & Deep Navy System */
+    --bg-canvas: #070A12;
+    --bg-rail: #0B1020;
+    --bg-surface: #10182B;
+    --bg-elevated: #131E33;
+    --bg-hover: #1A2942;
+    --border-hairline: rgba(155, 177, 215, 0.13);
+    --text-primary: #F5F7FF;
+    --text-secondary: #A5B1C7;
+    --text-muted: #697790;
+
+    --brand-blue: #3478F6;
+    --brand-electric: #4CA5FF;
+    --brand-cyan: #48D9E8;
+    --brand-pink: #F16BC8;
+    --brand-bright-pink: #FF4FA8;
+    --blue-glow: rgba(52, 120, 246, 0.16);
+    --pink-glow: rgba(241, 107, 200, 0.12);
   }
 
   html {
@@ -47,6 +60,10 @@
     color: var(--text-primary);
     overflow-x: hidden;
   }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
+  }
 }
 
 .font-mono-tabular {
@@ -58,7 +75,28 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Refined skeleton shimmer wave */
+/* Semantic surface utility classes backed by CSS variables */
+.mm-canvas {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+.mm-rail {
+  background-color: var(--bg-rail);
+  border-color: var(--border-hairline);
+}
+.mm-surface {
+  background-color: var(--bg-surface);
+  border-color: var(--border-hairline);
+}
+.mm-elevated {
+  background-color: var(--bg-elevated);
+  border-color: var(--border-hairline);
+}
+.mm-border {
+  border-color: var(--border-hairline);
+}
+
+/* Skeleton shimmer sweep */
 @keyframes shimmer-sweep {
   0% {
     transform: translateX(-100%);
@@ -81,15 +119,47 @@
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(99, 102, 241, 0.12) 45%,
-    rgba(255, 255, 255, 0.14) 50%,
-    rgba(99, 102, 241, 0.08) 55%,
+    rgba(52, 120, 246, 0.14) 44%,
+    rgba(241, 107, 200, 0.12) 52%,
     transparent 100%
   );
-  animation: shimmer-sweep 1.35s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation: shimmer-sweep 1.3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
 }
 
-/* Subtle scrollbar polish */
+/* Signature Signal Sweep scanning highlight */
+@keyframes signal-sweep-pass {
+  0% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+}
+
+.signal-sweep-active::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    95deg,
+    transparent 0%,
+    rgba(76, 165, 255, 0.14) 48%,
+    rgba(241, 107, 200, 0.12) 54%,
+    transparent 100%
+  );
+  animation: signal-sweep-pass 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
+}
+
+/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -100,16 +170,17 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(148, 163, 184, 0.28);
+  background: rgba(155, 177, 215, 0.22);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(148, 163, 184, 0.48);
+  background: rgba(155, 177, 215, 0.40);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shimmer-wave::after {
+  .shimmer-wave::after,
+  .signal-sweep-active::after {
     animation: none;
   }
 }

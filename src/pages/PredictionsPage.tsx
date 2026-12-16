@@ -1,41 +1,78 @@
 import React, { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { AlertCircle, Sparkles } from 'lucide-react';
-import { getPredictions, getStockList } from '../services/marketService';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { AlertCircle, ArrowRight, Sparkles } from 'lucide-react';
+import {
+  getMarketIndices,
+  getModelComparison,
+  getPredictions,
+  getStockList,
+  getTechnicalSnapshot,
+} from '../services/marketService';
 import type { PredictionHorizon } from '../types/market';
-import { formatINR, formatSignedPercent } from '../utils/formatters';
+import { detectModelDisagreement } from '../utils/analytics';
+import { formatINR, formatIndexValue, formatSignedPercent } from '../utils/formatters';
 import {
   ButtonToProgress,
   PageTransition,
+  SignalSweepPanel,
   SkeletonHandoff,
   TabPillGuide,
 } from '../components/motion/MotionPrimitives';
-import { PredictionFanChart } from '../components/charts/DataVisuals';
-import { DemoDisclosure, DirectionIndicator, SignedDeltaText } from '../components/ui/SignalBadges';
+import { PredictionFanChart, SignedAttributionChart } from '../components/charts/DataVisuals';
+import {
+  AISignalTag,
+  DemoDisclosure,
+  DirectionIndicator,
+  SignedDeltaText,
+} from '../components/ui/SignalBadges';
 import { useApp } from '../context/AppContext';
 
 export const PredictionsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
   const { preferences, pushToast } = useApp();
   const stocks = getStockList();
+  const indices = getMarketIndices();
 
-  const initialSymbol = searchParams.get('symbol')?.toUpperCase() || 'RELIANCE';
+  const initialParam = searchParams.get('symbol') || 'RELIANCE';
+  const validInstruments = useMemo(
+    () => new Set([...stocks.map((s) => s.symbol), ...indices.map((i) => i.symbol)]),
+    [stocks, indices]
+  );
+
   const [symbol, setSymbol] = useState(
-    stocks.some((s) => s.symbol === initialSymbol) ? initialSymbol : 'RELIANCE'
+    validInstruments.has(initialParam.toUpperCase())
+      ? initialParam.toUpperCase()
+      : validInstruments.has(initialParam)
+        ? initialParam
+        : 'RELIANCE'
   );
   const [horizon, setHorizon] = useState<PredictionHorizon>(preferences.defaultHorizon);
   const [loading, setLoading] = useState(false);
   const [evalCount, setEvalCount] = useState(0);
 
-  const stock = useMemo(
-    () => stocks.find((s) => s.symbol === symbol) ?? stocks[0],
+  const matchedIndex = useMemo(
+    () => indices.find((i) => i.symbol === symbol || i.id === symbol),
+    [indices, symbol]
+  );
+  const matchedStock = useMemo(
+    () => stocks.find((s) => s.symbol === symbol),
     [stocks, symbol]
   );
 
   const prediction = useMemo(() => getPredictions(symbol, horizon), [symbol, horizon]);
+  const models = useMemo(() => getModelComparison(symbol, horizon), [symbol, horizon]);
+  const disagreement = useMemo(() => detectModelDisagreement(models), [models]);
+  const techSnap = useMemo(
+    () => (matchedStock ? getTechnicalSnapshot(matchedStock.symbol) : null),
+    [matchedStock]
+  );
 
   const expectedDeltaPct =
     ((prediction.centralTarget - prediction.currentPrice) / prediction.currentPrice) * 100;
+
+  const formatTarget = (val: number, decimals = 2) =>
+    matchedIndex ? formatIndexValue(val) : formatINR(val, decimals);
 
   const handleSymbolChange = (next: string) => {
     setLoading(true);
@@ -54,28 +91,40 @@ export const PredictionsPage: React.FC = () => {
     <PageTransition>
       <div className="space-y-6">
         {/* Header & Controls */}
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-4 border-b border-[rgba(11,16,32,0.08)] pb-4 lg:flex-row lg:items-end dark:border-[rgba(155,177,215,0.12)]">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-              AI Predictions & Reasoning
-            </h1>
-            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Probabilistic forecast intervals, model-attributed factor drivers, and scenario bounds.
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
+                AI Predictions & Reasoning
+              </h1>
+              <AISignalTag label="Simulated Forecast Engine" compact />
+            </div>
+            <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
+              Probabilistic forecast intervals, illustrative model factor drivers, and conditional scenario bands for stocks or indices.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 lg:flex-nowrap">
             <select
-              aria-label="Select stock for prediction"
+              aria-label="Select stock or index for prediction"
               value={symbol}
               onChange={(e) => handleSymbolChange(e.target.value)}
-              className="h-9 max-w-[230px] rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-white/10 dark:bg-[#12151B] dark:text-slate-100"
+              className="h-9 w-full sm:w-64 rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-3 text-xs font-medium text-[#0A1020] focus:border-[#3478F6] focus:outline-none dark:border-[rgba(155,177,215,0.15)] dark:bg-[#10182B] dark:text-[#F5F7FF]"
             >
-              {stocks.map((s) => (
-                <option key={s.symbol} value={s.symbol}>
-                  {s.symbol} — {s.name}
-                </option>
-              ))}
+              <optgroup label="Benchmark Indices">
+                {indices.map((idx) => (
+                  <option key={idx.id} value={idx.symbol}>
+                    {idx.symbol} — {idx.name}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="NSE Equities">
+                {stocks.map((s) => (
+                  <option key={s.symbol} value={s.symbol}>
+                    {s.symbol} — {s.name}
+                  </option>
+                ))}
+              </optgroup>
             </select>
 
             <TabPillGuide
@@ -108,27 +157,32 @@ export const PredictionsPage: React.FC = () => {
         </div>
 
         {/* Prediction Overview Strip */}
-        <section className="grid grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-3 lg:grid-cols-6 dark:border-white/8 dark:bg-[#12151B]">
+        <SignalSweepPanel
+          sweepKey={evalCount}
+          className="grid grid-cols-2 gap-4 rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 sm:grid-cols-3 lg:grid-cols-6 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]"
+        >
           <div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Stock · Current</div>
-            <div className="mt-1 font-mono-tabular text-sm font-bold text-slate-900 dark:text-white">
-              {stock.symbol} · {formatINR(prediction.currentPrice)}
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+              {matchedIndex ? 'Index · Current' : 'Stock · Current'}
+            </div>
+            <div className="mt-1 font-mono-tabular text-sm font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+              {prediction.symbol} · {formatTarget(prediction.currentPrice)}
             </div>
           </div>
 
           <div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">Predicted Direction</div>
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Predicted Direction</div>
             <div className="mt-1 text-sm">
               <DirectionIndicator direction={prediction.predictedDirection} />
             </div>
           </div>
 
           <div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Central Estimate ({horizon})
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+              AI Central ({horizon})
             </div>
-            <div className="mt-1 flex items-center gap-2 font-mono-tabular text-sm font-bold text-slate-900 dark:text-white">
-              <span>{formatINR(prediction.centralTarget)}</span>
+            <div className="mt-1 flex items-center gap-2 font-mono-tabular text-sm font-bold text-[#C83D9A] dark:text-[#F16BC8]">
+              <span>{formatTarget(prediction.centralTarget)}</span>
               <SignedDeltaText
                 value={expectedDeltaPct}
                 formatted={formatSignedPercent(expectedDeltaPct)}
@@ -138,76 +192,78 @@ export const PredictionsPage: React.FC = () => {
           </div>
 
           <div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Expected Interval
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+              Uncertainty Cone
             </div>
-            <div className="mt-1 font-mono-tabular text-sm font-semibold text-slate-800 dark:text-slate-200">
-              {formatINR(prediction.expectedLow, 0)} – {formatINR(prediction.expectedHigh, 0)}
+            <div className="mt-1 font-mono-tabular text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+              {formatTarget(prediction.expectedLow, 0)} – {formatTarget(prediction.expectedHigh, 0)}
             </div>
           </div>
 
           <div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
               Model Confidence
             </div>
-            <div className="mt-1 text-sm font-semibold text-indigo-600 dark:text-indigo-400">
-              {prediction.confidenceTier} ({prediction.directionalProbability}% dir. agreement)
+            <div className="mt-1 text-sm font-semibold text-[#3478F6] dark:text-[#4CA5FF]">
+              {prediction.confidenceTier} ({prediction.directionalProbability}%)
             </div>
           </div>
 
           <div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400">
-              Risk · Updated
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+              Risk · Model Spread
             </div>
-            <div className="mt-1 text-xs font-medium text-slate-700 dark:text-slate-300">
-              {prediction.riskClass} Risk · Run #{evalCount + 1}
+            <div className="mt-1 text-xs font-medium text-[#465570] dark:text-[#A5B1C7]">
+              {prediction.riskClass} · {disagreement.spreadPct}% spread
             </div>
           </div>
-        </section>
+        </SignalSweepPanel>
 
-        {/* Chart + Confidence Breakdown */}
+        {/* Chart + Confidence & Cross-Model Agreement */}
         <SkeletonHandoff
           loading={loading}
           skeleton={
-            <div className="h-[380px] rounded-xl border border-slate-200 bg-white dark:border-white/8 dark:bg-[#12151B]" />
+            <div className="h-[380px] rounded-xl border border-[rgba(11,16,32,0.09)] bg-white dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]" />
           }
         >
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-8 dark:border-white/8 dark:bg-[#12151B]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-white/8">
+            <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-8 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                    Historical Trajectory vs Projected Uncertainty Band
+                  <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    Historical Price (Blue) vs Projected AI Uncertainty Cone (Pink)
                   </h2>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Solid line shows historical closes; shaded cone illustrates modeled dispersion
-                    (not guaranteed outcomes).
+                  <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                    Illustrative dispersion envelope — never a guaranteed future path.
                   </p>
                 </div>
                 <DemoDisclosure compact />
               </div>
 
               <div className="mt-4">
-                <PredictionFanChart series={prediction.series} height={310} />
+                <PredictionFanChart
+                  series={prediction.series}
+                  technicalReference={techSnap?.sma20}
+                  height={320}
+                />
               </div>
             </section>
 
-            {/* Confidence Visualization */}
-            <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-4 dark:border-white/8 dark:bg-[#12151B]">
-              <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                Confidence Calibration
+            {/* Confidence & Model Agreement Matrix */}
+            <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                Confidence & Model Alignment
               </h2>
-              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Measures cross-feature signal alignment in simulated data — never a probability of
-                profit.
+              <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                Measures cross-feature & cross-architecture alignment — never profit probability.
               </p>
 
-              <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-white/8 dark:bg-[#161A22]">
+              <div className="mt-4 rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-4 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                    Directional Signal Confidence
+                  <span className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                    Directional Alignment
                   </span>
-                  <span className="font-mono-tabular text-2xl font-bold text-slate-900 dark:text-white">
+                  <span className="font-mono-tabular text-2xl font-bold text-[#C83D9A] dark:text-[#F16BC8]">
                     {prediction.directionalProbability}%
                   </span>
                 </div>
@@ -220,8 +276,8 @@ export const PredictionsPage: React.FC = () => {
                         key={tier}
                         className={`rounded-md py-1.5 text-center text-[11px] font-medium ${
                           active
-                            ? 'bg-indigo-600 text-white'
-                            : 'bg-slate-200/70 text-slate-500 dark:bg-white/8 dark:text-slate-400'
+                            ? 'bg-[#3478F6] text-white'
+                            : 'bg-white/70 text-[#6E7D96] dark:bg-[#0B1020] dark:text-[#697790]'
                         }`}
                       >
                         {tier}
@@ -231,104 +287,93 @@ export const PredictionsPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-4 space-y-2 text-xs text-slate-600 dark:text-slate-300">
-                <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Generation Anchor</span>
+              {/* 7-Model Mini Consensus */}
+              <div className="mt-4 space-y-2 border-t border-[rgba(11,16,32,0.08)] pt-4 dark:border-[rgba(155,177,215,0.12)]">
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    7-Architecture Votes
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/models?symbol=${encodeURIComponent(symbol)}`)}
+                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+                  >
+                    Model Arena
+                    <ArrowRight className="h-3 w-3" />
+                  </button>
+                </div>
+                <div className="flex items-center justify-between font-mono-tabular text-xs text-[#465570] dark:text-[#A5B1C7]">
+                  <span className="text-emerald-600 dark:text-emerald-400">
+                    Bull: {disagreement.bullishCount}
+                  </span>
+                  <span>Neutral: {disagreement.neutralCount}</span>
+                  <span className="text-rose-600 dark:text-rose-400">
+                    Bear: {disagreement.bearishCount}
+                  </span>
+                </div>
+                <div className="flex justify-between text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                  <span>Generation Anchor</span>
                   <span className="font-mono-tabular">{prediction.generationDate}</span>
                 </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Risk Classification</span>
-                  <span className="font-semibold">{prediction.riskClass} Volatility</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-500 dark:text-slate-400">Last Updated</span>
-                  <span className="font-mono-tabular">{prediction.lastUpdated}</span>
+                <div className="flex justify-between text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                  <span>Evaluation Run</span>
+                  <span className="font-mono-tabular">#{evalCount + 1} · {prediction.lastUpdated}</span>
                 </div>
               </div>
             </section>
           </div>
         </SkeletonHandoff>
 
-        {/* "Why is the model predicting this?" + Prediction Scenarios */}
+        {/* "Why this forecast?" Signed Attribution + Prediction Scenarios */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-7 dark:border-white/8 dark:bg-[#12151B]">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Why is the model predicting this?
-            </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Model-attributed feature contributions (associative feature importance, not proven
-              causal drivers).
-            </p>
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-7 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  Why is the model predicting this?
+                </h2>
+                <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                  Illustrative signed factor weights (associative feature importance, not causal SHAP).
+                </p>
+              </div>
+              <AISignalTag label="Attribution" compact />
+            </div>
 
-            <div className="mt-4 space-y-3.5">
-              {prediction.contributions.map((item) => {
-                const pos = item.contribution >= 0;
-                const widthPct = Math.min(100, Math.abs(item.contribution) * 2.2);
-                return (
-                  <div
-                    key={item.category}
-                    className="rounded-lg border border-slate-100 bg-slate-50/60 p-3 dark:border-white/6 dark:bg-[#161A22]"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold text-slate-900 dark:text-white">
-                        {item.category} · {item.factor}
-                      </span>
-                      <span
-                        className={`font-mono-tabular font-semibold ${
-                          pos
-                            ? 'text-emerald-600 dark:text-emerald-400'
-                            : 'text-rose-600 dark:text-rose-400'
-                        }`}
-                      >
-                        {pos ? '+' : ''}
-                        {item.contribution} weight
-                      </span>
-                    </div>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-white/10">
-                      <div
-                        style={{ width: `${widthPct}%` }}
-                        className={`h-full rounded-full ${pos ? 'bg-emerald-500' : 'bg-rose-500'}`}
-                      />
-                    </div>
-                    <p className="mt-1.5 text-[11px] text-slate-600 dark:text-slate-400">
-                      {item.explanation}
-                    </p>
-                  </div>
-                );
-              })}
+            <div className="mt-4">
+              <SignedAttributionChart contributions={prediction.contributions} />
             </div>
           </section>
 
-          <section className="rounded-xl border border-slate-200 bg-white p-5 lg:col-span-5 dark:border-white/8 dark:bg-[#12151B]">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-              Prediction Scenarios ({horizon})
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+              Conditional Scenario Paths ({horizon})
             </h2>
-            <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-              Conditional paths under differing simulated macro & volatility assumptions.
+            <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+              Divergent outcomes under differing simulated macro & volatility conditions.
             </p>
 
             <div className="mt-4 space-y-3">
               {prediction.scenarios.map((sc) => (
                 <div
                   key={sc.name}
-                  className="rounded-xl border border-slate-200 p-4 dark:border-white/8 dark:bg-[#161A22]"
+                  className="rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/50 p-4 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-slate-900 dark:text-white">
+                    <span className="text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                       {sc.name} Case
                     </span>
                     <div className="flex items-center gap-2 font-mono-tabular text-sm font-bold">
-                      <span>{formatINR(sc.targetPrice)}</span>
+                      <span>{formatTarget(sc.targetPrice)}</span>
                       <SignedDeltaText
                         value={sc.changePercent}
                         formatted={formatSignedPercent(sc.changePercent)}
                       />
                     </div>
                   </div>
-                  <div className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="mt-1 text-[11px] text-[#6E7D96] dark:text-[#697790]">
                     {sc.probabilityNote}
                   </div>
-                  <ul className="mt-2.5 space-y-1 text-xs text-slate-600 dark:text-slate-300">
+                  <ul className="mt-2.5 space-y-1 text-xs text-[#465570] dark:text-[#A5B1C7]">
                     {sc.assumptions.map((a) => (
                       <li key={a}>· {a}</li>
                     ))}
@@ -339,12 +384,11 @@ export const PredictionsPage: React.FC = () => {
           </section>
         </div>
 
-        {/* Unobtrusive Disclaimer */}
-        <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600 dark:border-white/8 dark:bg-[#12151B] dark:text-slate-400">
+        {/* Disclaimer */}
+        <div className="flex items-center gap-2.5 rounded-xl border border-[rgba(11,16,32,0.09)] bg-white px-4 py-3 text-xs text-[#465570] dark:border-[rgba(155,177,215,0.12)] dark:bg-[#10182B] dark:text-[#A5B1C7]">
           <AlertCircle className="h-4 w-4 shrink-0 text-amber-500" />
           <span>
-            AI-generated forecasts are estimates, not guarantees. Market conditions can change
-            rapidly. Demo predictions are simulated.
+            AI-generated forecasts are illustrative simulated estimates, not guarantees or investment advice. Market conditions can shift rapidly.
           </span>
         </div>
       </div>

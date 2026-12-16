@@ -25,22 +25,50 @@ import {
 import { useApp } from '../../context/AppContext';
 import { getMarketIndices, getMarketOverview, getStockList } from '../../services/marketService';
 import { formatINR } from '../../utils/formatters';
-import { OriginAwareMenu, SearchExpand, ToastViewport, useMotionEnabled } from '../motion/MotionPrimitives';
+import {
+  IntelligencePulse,
+  OriginAwareMenu,
+  SearchExpand,
+  ToastViewport,
+  useMotionEnabled,
+} from '../motion/MotionPrimitives';
 import { BrandLogo } from '../ui/BrandLogo';
 import { CommandPalette } from './CommandPalette';
 
-const NAV_ITEMS = [
-  { to: '/overview', label: 'Overview', icon: LayoutDashboard },
-  { to: '/markets', label: 'Markets', icon: Activity },
-  { to: '/explorer', label: 'Stock Explorer', icon: Compass },
-  { to: '/predictions', label: 'AI Predictions', icon: Sparkles },
-  { to: '/news', label: 'News Intelligence', icon: Newspaper },
-  { to: '/models', label: 'Model Arena', icon: Cpu },
-  { to: '/risk', label: 'Risk Intelligence', icon: ShieldAlert },
-  { to: '/simulator', label: 'Scenario Simulator', icon: Sliders },
-  { to: '/portfolio', label: 'Portfolio Lab', icon: Briefcase },
-  { to: '/history', label: 'Prediction History', icon: History },
+interface NavGroup {
+  group: string;
+  items: { to: string; label: string; icon: React.ComponentType<{ className?: string }> }[];
+}
+
+const NAV_GROUPS: NavGroup[] = [
+  {
+    group: 'MARKET',
+    items: [
+      { to: '/overview', label: 'Overview', icon: LayoutDashboard },
+      { to: '/markets', label: 'Markets', icon: Activity },
+      { to: '/explorer', label: 'Stock Explorer', icon: Compass },
+    ],
+  },
+  {
+    group: 'INTELLIGENCE',
+    items: [
+      { to: '/predictions', label: 'AI Predictions', icon: Sparkles },
+      { to: '/news', label: 'News Intelligence', icon: Newspaper },
+      { to: '/models', label: 'Model Arena', icon: Cpu },
+    ],
+  },
+  {
+    group: 'ANALYSIS',
+    items: [
+      { to: '/risk', label: 'Risk Intelligence', icon: ShieldAlert },
+      { to: '/simulator', label: 'Scenario Simulator', icon: Sliders },
+      { to: '/portfolio', label: 'Portfolio Lab', icon: Briefcase },
+      { to: '/history', label: 'Prediction History', icon: History },
+    ],
+  },
 ];
+
+const ALL_NAV_ITEMS = NAV_GROUPS.flatMap((g) => g.items);
 
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
@@ -83,10 +111,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         title: idx.symbol,
         subtitle: idx.name,
       }));
-    const pages = NAV_ITEMS.filter((p) => p.label.toLowerCase().includes(q)).map((p) => ({
+    const pages = ALL_NAV_ITEMS.filter((p) => p.label.toLowerCase().includes(q)).map((p) => ({
       id: p.to,
       title: p.label,
-      subtitle: 'Dashboard section',
+      subtitle: 'Workspace section',
     }));
     return [...stocks, ...indices, ...pages];
   }, [quickQuery]);
@@ -95,15 +123,15 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     if (location.pathname.startsWith('/stocks/')) {
       return `Stock Intelligence · ${location.pathname.replace('/stocks/', '')}`;
     }
-    if (location.pathname.startsWith('/settings')) return 'Settings & Documentation';
-    const found = NAV_ITEMS.find((n) => location.pathname.startsWith(n.to));
+    if (location.pathname.startsWith('/settings')) return 'Settings & Architecture';
+    const found = ALL_NAV_ITEMS.find((n) => location.pathname.startsWith(n.to));
     return found ? found.label : 'Market Overview';
   }, [location.pathname]);
 
   const SidebarContent = (
     <div className="flex h-full flex-col justify-between">
-      <div>
-        <div className="flex h-14 items-center justify-between border-b border-slate-200 px-3.5 dark:border-white/8">
+      <div className="flex flex-col overflow-y-auto">
+        <div className="flex h-13 shrink-0 items-center justify-between border-b border-[rgba(11,16,32,0.08)] px-3.5 dark:border-[rgba(155,177,215,0.12)]">
           <button
             type="button"
             onClick={() => {
@@ -111,7 +139,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               setMobileNavOpen(false);
             }}
             aria-label="MARKETMIND Home"
-            className="cursor-pointer rounded-md p-1 focus-visible:outline-2 focus-visible:outline-indigo-500"
+            className="cursor-pointer rounded-md p-1 focus-visible:outline-2 focus-visible:outline-[#3478F6]"
           >
             <BrandLogo collapsed={sidebarCollapsed} />
           </button>
@@ -120,7 +148,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             type="button"
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 lg:inline-flex dark:hover:bg-white/8 dark:hover:text-slate-200"
+            className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#6E7D96] transition-colors hover:bg-[#EDF2FA] hover:text-[#0A1020] lg:inline-flex dark:text-[#697790] dark:hover:bg-[#1A2942] dark:hover:text-[#F5F7FF]"
           >
             {sidebarCollapsed ? (
               <ChevronRight className="h-4 w-4" />
@@ -133,58 +161,82 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             type="button"
             onClick={() => setMobileNavOpen(false)}
             aria-label="Close navigation menu"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-slate-500 lg:hidden"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#465570] lg:hidden dark:text-[#A5B1C7]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <nav aria-label="Primary application navigation" className="space-y-0.5 p-2.5">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                onClick={() => setMobileNavOpen(false)}
-                title={sidebarCollapsed ? item.label : undefined}
-                className={({ isActive }) =>
-                  `group relative flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors whitespace-nowrap ${
-                    isActive
-                      ? 'text-indigo-600 dark:text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-100'
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <motion.span
-                        layoutId={motionEnabled ? 'sidebar-active-bg' : undefined}
-                        transition={{ type: 'spring', stiffness: 440, damping: 34 }}
-                        className="absolute inset-0 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 dark:ring-1 dark:ring-indigo-400/25"
-                      />
+        <nav aria-label="Primary application navigation" className="space-y-4 px-2.5 py-3">
+          {NAV_GROUPS.map((section) => (
+            <div key={section.group} className="space-y-0.5">
+              {!sidebarCollapsed && (
+                <div className="px-2.5 pb-1 text-[10px] font-semibold tracking-[0.12em] text-[#6E7D96] dark:text-[#697790]">
+                  {section.group}
+                </div>
+              )}
+              {section.items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setMobileNavOpen(false)}
+                    title={sidebarCollapsed ? item.label : undefined}
+                    className={({ isActive }) =>
+                      `group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors whitespace-nowrap ${
+                        isActive
+                          ? 'text-[#3478F6] dark:text-[#F5F7FF]'
+                          : 'text-[#465570] hover:bg-[#EDF2FA] hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:bg-[#131E33] dark:hover:text-[#F5F7FF]'
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        {isActive && (
+                          <motion.span
+                            layoutId={motionEnabled ? 'sidebar-active-bg' : undefined}
+                            transition={{ type: 'spring', stiffness: 440, damping: 34 }}
+                            className="absolute inset-0 rounded-lg bg-[#3478F6]/10 ring-1 ring-[#3478F6]/20 dark:bg-[#131E33] dark:ring-[#4CA5FF]/30"
+                          />
+                        )}
+                        {isActive && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-[#3478F6] dark:bg-[#4CA5FF]"
+                          />
+                        )}
+                        <Icon
+                          className={`relative z-10 h-4 w-4 shrink-0 ${
+                            isActive ? 'text-[#3478F6] dark:text-[#4CA5FF]' : ''
+                          }`}
+                        />
+                        {!sidebarCollapsed && <span className="relative z-10 truncate">{item.label}</span>}
+                      </>
                     )}
-                    <Icon className="relative z-10 h-4 w-4 shrink-0" />
-                    {!sidebarCollapsed && <span className="relative z-10 truncate">{item.label}</span>}
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
         </nav>
       </div>
 
-      <div className="space-y-1 border-t border-slate-200 p-2.5 dark:border-white/8">
+      <div className="space-y-1 border-t border-[rgba(11,16,32,0.08)] p-2.5 dark:border-[rgba(155,177,215,0.12)]">
+        {!sidebarCollapsed && (
+          <div className="px-2.5 pb-0.5 text-[10px] font-semibold tracking-[0.12em] text-[#6E7D96] dark:text-[#697790]">
+            WORKSPACE
+          </div>
+        )}
         <NavLink
           to="/settings"
           onClick={() => setMobileNavOpen(false)}
           title={sidebarCollapsed ? 'Settings' : undefined}
           className={({ isActive }) =>
-            `flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors whitespace-nowrap ${
+            `flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap ${
               isActive
-                ? 'bg-indigo-50 text-indigo-600 dark:bg-indigo-500/15 dark:text-white'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-100'
+                ? 'bg-[#3478F6]/10 text-[#3478F6] dark:bg-[#131E33] dark:text-[#F5F7FF]'
+                : 'text-[#465570] hover:bg-[#EDF2FA] hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:bg-[#131E33] dark:hover:text-[#F5F7FF]'
             }`
           }
         >
@@ -196,27 +248,27 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           to="/settings?tab=help"
           onClick={() => setMobileNavOpen(false)}
           title={sidebarCollapsed ? 'Help & Docs' : undefined}
-          className="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 whitespace-nowrap dark:text-slate-400 dark:hover:bg-white/5 dark:hover:text-slate-100"
+          className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[#465570] transition-colors hover:bg-[#EDF2FA] hover:text-[#0A1020] whitespace-nowrap dark:text-[#A5B1C7] dark:hover:bg-[#131E33] dark:hover:text-[#F5F7FF]"
         >
           <HelpCircle className="h-4 w-4 shrink-0" />
           {!sidebarCollapsed && <span>Help & Docs</span>}
         </NavLink>
 
-        <div className="mt-2 flex items-center justify-between rounded-lg border border-slate-200/80 bg-slate-50/70 p-2 dark:border-white/8 dark:bg-[#161A22]">
+        <div className="mt-2 flex items-center justify-between rounded-lg border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-2 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#10182B]">
           <div className="flex min-w-0 items-center gap-2.5">
             <img
               src="/src/assets/images/avatar_analyst_user_1797457774853.jpg"
               alt="Research Analyst profile"
               referrerPolicy="no-referrer"
-              className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-slate-200 dark:ring-white/15"
+              className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[rgba(155,177,215,0.22)]"
             />
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <div className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
+                <div className="truncate text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                   Aarav Mehta
                 </div>
-                <div className="truncate text-[10px] text-slate-500 dark:text-slate-400">
-                  Demo Workspace
+                <div className="truncate text-[10px] text-[#6E7D96] dark:text-[#697790]">
+                  Simulated Demo
                 </div>
               </div>
             )}
@@ -226,7 +278,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${preferences.theme === 'dark' ? 'light' : 'dark'} theme`}
-              className="cursor-pointer rounded-md p-1.5 text-slate-500 transition-colors hover:bg-slate-200/70 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-white/10 dark:hover:text-white"
+              className="cursor-pointer rounded-md p-1.5 text-[#465570] transition-colors hover:bg-white hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942] dark:hover:text-[#F5F7FF]"
             >
               {preferences.theme === 'dark' ? (
                 <Sun className="h-3.5 w-3.5" />
@@ -241,11 +293,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F7F8FA] text-slate-900 dark:bg-[#0B0D11] dark:text-slate-100">
-      {/* Desktop Sidebar */}
+    <div className="flex min-h-screen bg-[#F4F6FB] text-[#0A1020] dark:bg-[#070A12] dark:text-[#F5F7FF]">
+      {/* Desktop Deep Navy Rail */}
       <aside
-        className={`hidden shrink-0 border-r border-slate-200 bg-white transition-[width] duration-200 lg:sticky lg:top-0 lg:block lg:h-screen dark:border-white/8 dark:bg-[#0F1218] ${
-          sidebarCollapsed ? 'w-[68px]' : 'w-60'
+        className={`hidden shrink-0 border-r border-[rgba(11,16,32,0.09)] bg-white transition-[width] duration-200 lg:sticky lg:top-0 lg:block lg:h-screen dark:border-[rgba(155,177,215,0.12)] dark:bg-[#0B1020] ${
+          sidebarCollapsed ? 'w-[64px]' : 'w-56'
         }`}
       >
         {SidebarContent}
@@ -260,14 +312,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileNavOpen(false)}
-              className="fixed inset-0 bg-black/55"
+              className="fixed inset-0 bg-[#070A12]/70 backdrop-blur-xs"
             />
             <motion.aside
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-              className="relative z-10 h-full w-64 border-r border-slate-200 bg-white dark:border-white/10 dark:bg-[#0F1218]"
+              className="relative z-10 h-full w-60 border-r border-[rgba(11,16,32,0.1)] bg-white dark:border-[rgba(155,177,215,0.14)] dark:bg-[#0B1020]"
             >
               {SidebarContent}
             </motion.aside>
@@ -277,31 +329,31 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-slate-200 bg-white/90 px-4 backdrop-blur-md sm:px-6 dark:border-white/8 dark:bg-[#0B0D11]/90">
+        <header className="sticky top-0 z-30 flex h-13 items-center justify-between gap-4 border-b border-[rgba(11,16,32,0.09)] bg-white/90 px-4 backdrop-blur-md sm:px-6 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#070A12]/90">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-600 lg:hidden dark:border-white/10 dark:text-slate-300"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[rgba(11,16,32,0.12)] text-[#465570] lg:hidden dark:border-[rgba(155,177,215,0.14)] dark:text-[#A5B1C7]"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <span className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
+            <span className="truncate font-display text-sm font-semibold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
               {currentTitle}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="hidden md:flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-              <span>Market: {overview.sessionStatus} (Simulated)</span>
-              <span aria-hidden="true">·</span>
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <div className="hidden md:flex items-center gap-2 text-xs text-[#6E7D96] dark:text-[#697790] whitespace-nowrap">
+              <span>NSE {overview.sessionStatus} · Simulated Demo</span>
+              <span aria-hidden="true">/</span>
               <button
                 type="button"
                 onClick={() => setCommandOpen(true)}
-                className="cursor-pointer font-mono-tabular text-[11px] text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                className="cursor-pointer font-mono-tabular text-[11px] text-[#465570] hover:text-[#3478F6] dark:text-[#A5B1C7] dark:hover:text-[#4CA5FF]"
               >
-                Press / or ⌘K
+                ⌘K
               </button>
             </div>
 
@@ -313,18 +365,25 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               onOpenCommandPalette={() => setCommandOpen(true)}
             />
 
-            {/* Notifications with OriginAwareMenu */}
+            {/* Notifications with IntelligencePulse & OriginAwareMenu */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setNotifOpen((v) => !v)}
                 aria-label="Open notifications"
                 aria-expanded={notifOpen}
-                className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-white/10 dark:bg-[#161A22] dark:text-slate-300 dark:hover:bg-[#1E232E]"
+                className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[rgba(11,16,32,0.12)] bg-white text-[#465570] transition-colors hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#10182B] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942]"
               >
+                {unreadCount > 0 && <IntelligencePulse triggerKey={unreadCount} color="pink" />}
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
-                  <span className="sr-only">{unreadCount} unread notifications</span>
+                  <>
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#F16BC8]"
+                    />
+                    <span className="sr-only">{unreadCount} unread notifications</span>
+                  </>
                 )}
               </button>
 
@@ -334,19 +393,19 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 origin="top-right"
                 className="w-80 p-2"
               >
-                <div className="flex items-center justify-between border-b border-slate-100 px-2.5 py-2 dark:border-white/8">
-                  <span className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                <div className="flex items-center justify-between border-b border-slate-100 px-2.5 py-2 dark:border-[rgba(155,177,215,0.1)]">
+                  <span className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                     Intelligence Alerts (Demo)
                   </span>
                   <button
                     type="button"
                     onClick={markAllNotificationsRead}
-                    className="cursor-pointer text-[11px] text-indigo-600 hover:underline dark:text-indigo-400"
+                    className="cursor-pointer text-[11px] text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
                   >
                     Mark all read
                   </button>
                 </div>
-                <ul className="divide-y divide-slate-100 dark:divide-white/5">
+                <ul className="divide-y divide-slate-100 dark:divide-[rgba(155,177,215,0.08)]">
                   {notifications.map((n) => (
                     <li key={n.id}>
                       <button
@@ -355,23 +414,26 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                           setNotifOpen(false);
                           navigate(n.route);
                         }}
-                        className="w-full cursor-pointer rounded-lg p-2.5 text-left transition-colors hover:bg-slate-50 dark:hover:bg-white/5"
+                        className="w-full cursor-pointer rounded-lg p-2.5 text-left transition-colors hover:bg-[#EDF2FA] dark:hover:bg-[#1A2942]"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span
                             className={`text-xs font-medium ${
                               n.read
-                                ? 'text-slate-600 dark:text-slate-400'
-                                : 'text-slate-900 dark:text-white'
+                                ? 'text-[#465570] dark:text-[#A5B1C7]'
+                                : 'text-[#0A1020] dark:text-[#F5F7FF]'
                             }`}
                           >
                             {n.title}
                           </span>
+                          {!n.read && (
+                            <span className="text-[10px] font-medium text-[#F16BC8]">New</span>
+                          )}
                         </div>
-                        <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                        <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
                           {n.detail}
                         </p>
-                        <span className="mt-1 block font-mono-tabular text-[10px] text-slate-400">
+                        <span className="mt-1 block font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#697790]">
                           {n.timestamp}
                         </span>
                       </button>
@@ -385,7 +447,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               type="button"
               onClick={toggleTheme}
               aria-label={`Toggle ${preferences.theme === 'dark' ? 'light' : 'dark'} mode`}
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 transition-colors hover:bg-slate-50 dark:border-white/10 dark:bg-[#161A22] dark:text-slate-300 dark:hover:bg-[#1E232E]"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[rgba(11,16,32,0.12)] bg-white text-[#465570] transition-colors hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#10182B] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942]"
             >
               {preferences.theme === 'dark' ? (
                 <Sun className="h-4 w-4" />
@@ -401,7 +463,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 onClick={() => setUserMenuOpen((v) => !v)}
                 aria-label="Open workspace profile menu"
                 aria-expanded={userMenuOpen}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-slate-200 dark:border-white/10"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-[rgba(11,16,32,0.12)] dark:border-[rgba(155,177,215,0.18)]"
               >
                 <img
                   src="/src/assets/images/avatar_analyst_user_1797457774853.jpg"
@@ -417,11 +479,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 origin="top-right"
                 className="w-56 p-1.5"
               >
-                <div className="border-b border-slate-100 px-3 py-2 dark:border-white/8">
-                  <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
+                <div className="border-b border-slate-100 px-3 py-2 dark:border-[rgba(155,177,215,0.1)]">
+                  <div className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                     Aarav Mehta
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
                     Simulated Research Session
                   </div>
                 </div>
@@ -431,7 +493,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     setUserMenuOpen(false);
                     navigate('/portfolio');
                   }}
-                  className="mt-1 flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                  className="mt-1 flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs text-[#465570] hover:bg-[#EDF2FA] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942] dark:hover:text-[#F5F7FF]"
                 >
                   Portfolio Lab
                 </button>
@@ -441,7 +503,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     setUserMenuOpen(false);
                     navigate('/settings');
                   }}
-                  className="flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                  className="flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs text-[#465570] hover:bg-[#EDF2FA] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942] dark:hover:text-[#F5F7FF]"
                 >
                   Preferences & Watchlist
                 </button>
@@ -451,16 +513,16 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     setUserMenuOpen(false);
                     navigate('/');
                   }}
-                  className="flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-white/5"
+                  className="flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs text-[#465570] hover:bg-[#EDF2FA] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942] dark:hover:text-[#F5F7FF]"
                 >
-                  Product Landing Page
+                  Landing Page
                 </button>
               </OriginAwareMenu>
             </div>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>
