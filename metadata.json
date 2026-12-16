@@ -1,0 +1,8 @@
+{
+  "name": "MARKETMIND",
+  "description": "Intelligence beyond the ticker. AI-powered stock market intelligence, multi-model predictions, explainable signals, and portfolio risk analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

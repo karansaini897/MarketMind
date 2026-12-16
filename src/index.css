@@ -1,0 +1,115 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --bg-canvas: #f7f8fa;
+    --bg-surface: #ffffff;
+    --bg-surface-secondary: #eff2f6;
+    --border-hairline: rgba(15, 23, 42, 0.09);
+    --text-primary: #0f172a;
+    --text-secondary: #525f73;
+    --text-muted: #7c8799;
+    --accent-primary: #4338ca;
+    --accent-hover: #3730a3;
+    --positive: #059669;
+    --negative: #dc2626;
+    --warning: #d97706;
+  }
+
+  .dark {
+    --bg-canvas: #0b0d11;
+    --bg-surface: #12151b;
+    --bg-surface-secondary: #181c24;
+    --border-hairline: rgba(255, 255, 255, 0.08);
+    --text-primary: #f1f5f9;
+    --text-secondary: #94a3b8;
+    --text-muted: #64748b;
+    --accent-primary: #6366f1;
+    --accent-hover: #818cf8;
+    --positive: #10b981;
+    --negative: #ef4444;
+    --warning: #f59e0b;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    overflow-x: hidden;
+  }
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Refined skeleton shimmer wave */
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.shimmer-wave {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer-wave::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(99, 102, 241, 0.12) 45%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(99, 102, 241, 0.08) 55%,
+    transparent 100%
+  );
+  animation: shimmer-sweep 1.35s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+/* Subtle scrollbar polish */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.28);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.48);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer-wave::after {
+    animation: none;
+  }
+}
