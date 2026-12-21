@@ -696,7 +696,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
   {
     id: 'n1',
     headline: 'Simulated Macro Brief: RBI liquidity commentary reinforces steady private credit growth outlook',
-    source: 'MARKETMIND Simulated Desk',
+    source: 'MarketPulse AI Simulated Desk',
     timestamp: '16 Dec 2026 · 14:40 IST',
     category: 'RBI & Monetary Policy',
     relatedSymbols: ['HDFCBANK', 'ICICIBANK', 'AXISBANK', 'SBIN'],
@@ -722,7 +722,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
   {
     id: 'n2',
     headline: 'Sample Sector Note: Enterprise cloud and GenAI modernization budgets lift large-cap IT deal pipeline',
-    source: 'MARKETMIND Demo Research',
+    source: 'MarketPulse AI Demo Research',
     timestamp: '16 Dec 2026 · 13:15 IST',
     category: 'Technology',
     relatedSymbols: ['INFY', 'TCS'],
@@ -748,7 +748,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
   {
     id: 'n3',
     headline: 'Simulated Auto Watch: European luxury wholesales softness weighs on passenger and EV sentiment',
-    source: 'MARKETMIND Simulated Desk',
+    source: 'MarketPulse AI Simulated Desk',
     timestamp: '16 Dec 2026 · 11:50 IST',
     category: 'Indian Markets',
     relatedSymbols: ['TATAMOTORS', 'MARUTI'],
@@ -799,7 +799,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
   {
     id: 'n5',
     headline: 'Simulated Earnings Preview: Telecom subscriber upgrades point to steady ARPU trajectory',
-    source: 'MARKETMIND Demo Research',
+    source: 'MarketPulse AI Demo Research',
     timestamp: '15 Dec 2026 · 17:45 IST',
     category: 'Company Earnings',
     relatedSymbols: ['BHARTIARTL'],
@@ -818,7 +818,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
   {
     id: 'n6',
     headline: 'Demo Consumer Note: Urban staples volume recovery lags rural normalization',
-    source: 'MARKETMIND Simulated Desk',
+    source: 'MarketPulse AI Simulated Desk',
     timestamp: '15 Dec 2026 · 15:10 IST',
     category: 'Economy',
     relatedSymbols: ['HINDUNILVR', 'ITC'],
@@ -856,7 +856,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
   {
     id: 'n8',
     headline: 'Sample Corporate Update: Specialty pharma launches bolster US dermatology portfolio outlook',
-    source: 'MARKETMIND Demo Research',
+    source: 'MarketPulse AI Demo Research',
     timestamp: '14 Dec 2026 · 16:20 IST',
     category: 'Corporate Announcements',
     relatedSymbols: ['SUNPHARMA'],
@@ -875,7 +875,7 @@ export const NEWS_ARTICLES: NewsArticle[] = [
   {
     id: 'n9',
     headline: 'Simulated Infra Brief: Public capex execution remains healthy despite selective profit taking',
-    source: 'MARKETMIND Simulated Desk',
+    source: 'MarketPulse AI Simulated Desk',
     timestamp: '14 Dec 2026 · 12:30 IST',
     category: 'Indian Markets',
     relatedSymbols: ['LT'],

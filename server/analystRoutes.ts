@@ -29,6 +29,7 @@ const analystCache = new TTLCache<{ data: unknown; sources?: GroundedSource[]; g
 
 const AI_TIMEOUT_MS = 22_000;
 const GROUNDED_TIMEOUT_MS = 8_000;
+const BRIEF_GROUNDED_TIMEOUT_MS = 14_000;
 
 function sendAiError(res: Response, err: unknown): void {
   const maybe = err as { code?: string; status?: number; message?: string };
@@ -68,7 +69,7 @@ const COMMAND_TOOLS = [
   {
     type: 'function' as const,
     name: 'navigate',
-    description: 'Navigate the user to one of the MARKETMIND workspace sections.',
+    description: 'Navigate the user to one of the MarketPulse AI workspace sections.',
     parameters: {
       type: 'object',
       properties: {
@@ -379,7 +380,7 @@ export function createAnalystRouter(): Router {
               },
             },
           }),
-          useSearch ? GROUNDED_TIMEOUT_MS : AI_TIMEOUT_MS,
+          useSearch ? BRIEF_GROUNDED_TIMEOUT_MS : AI_TIMEOUT_MS,
           useSearch ? 'Market Brief (Search)' : 'Market Brief'
         );
 
@@ -619,9 +620,9 @@ export function createAnalystRouter(): Router {
       const interaction = await withTimeout(
         ai.interactions.create({
           model: GEMINI_MODEL,
-          input: `Translate this user request for the MARKETMIND NSE research workspace into the single best tool call:\n"${query}"`,
+          input: `Translate this user request for the MarketPulse AI NSE research workspace into the single best tool call:\n"${query}"`,
           system_instruction:
-            'You are a command router for MARKETMIND. Always invoke exactly one of the provided function tools matching the user intent. Never give investment advice.',
+            'You are a command router for MarketPulse AI. Always invoke exactly one of the provided function tools matching the user intent. Never give investment advice.',
           tools: COMMAND_TOOLS,
           generation_config: { thinking_level: 'low' },
           store: false,

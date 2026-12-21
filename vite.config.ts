@@ -46,6 +46,8 @@ export default defineConfig(() => {
             if (id.includes('lightweight-charts')) return 'charts-lw';
             if (id.includes('motion') || id.includes('framer-motion')) return 'motion-vendor';
             if (id.includes('lucide-react')) return 'icons-vendor';
+            if (id.includes('/node_modules/zod/')) return 'zod-vendor';
+            if (id.includes('/node_modules/react-router')) return 'router-vendor';
           },
         },
       },

@@ -56,11 +56,11 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       {!collapsed && (
         <span className="inline-flex flex-col leading-none">
           <span className="font-display text-[14.5px] font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
-            MARKETMIND
+            MarketPulse AI
           </span>
           {showTagline && (
-            <span className="mt-0.5 text-[9.5px] font-medium tracking-[0.14em] text-[#697790] dark:text-[#A5B1C7]">
-              THE INTELLIGENCE EXCHANGE
+            <span className="mt-0.5 text-[9.5px] font-medium tracking-[0.06em] text-[#52627C] dark:text-[#A5B1C7]">
+              See the signal. Understand the market.
             </span>
           )}
         </span>

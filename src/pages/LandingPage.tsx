@@ -190,9 +190,9 @@ export const LandingPage: React.FC = () => {
             className="lg:col-span-6"
           >
             <div className="flex flex-wrap items-center gap-2.5 text-xs font-medium tracking-wide">
-              <span className="text-[#4CA5FF]">MARKETMIND</span>
-              <span className="text-[#697790]">·</span>
-              <span className="text-[#A5B1C7]">THE INTELLIGENCE EXCHANGE</span>
+              <span className="text-[#4CA5FF]">MarketPulse AI</span>
+              <span className="text-[#8A99B3]">·</span>
+              <span className="text-[#A5B1C7]">See the signal. Understand the market.</span>
               <span className="text-[#697790]">·</span>
               <AISignalTag label="Simulated Research Platform" compact />
             </div>
@@ -427,7 +427,7 @@ export const LandingPage: React.FC = () => {
               <p className="mt-3 text-sm leading-relaxed text-[#A5B1C7]">
                 {demoConsensus.available
                   ? `Showing calibrated ${demoConsensus.mlHorizon} directional probabilities loaded from static Colab artifacts. Models are benchmarked against naive baselines and Buy & Hold.`
-                  : 'When trained ML artifacts are not loaded in /models/, MARKETMIND falls back strictly to five deterministic candle-based rules rather than random noise.'}
+                  : 'When trained ML artifacts are not loaded in /models/, MarketPulse AI falls back strictly to five deterministic candle-based rules rather than random noise.'}
               </p>
               <div className="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
                 <div className="font-semibold">
@@ -710,7 +710,7 @@ export const LandingPage: React.FC = () => {
               Every historical forecast logged, scored, and auditable.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-[#A5B1C7]">
-              Instead of hiding misses, MARKETMIND evaluates simulated historical forecasts by
+              Instead of hiding misses, MarketPulse AI evaluates simulated historical forecasts by
               directional hit rate, MAE, RMSE, and error timelines. Past demo performance never
               guarantees future outcomes.
             </p>
@@ -742,7 +742,7 @@ export const LandingPage: React.FC = () => {
         <div className="mx-auto max-w-[1280px] px-4 text-center sm:px-6 lg:px-8">
           <Sparkles className="mx-auto h-6 w-6 text-[#F16BC8]" />
           <h2 className="mx-auto mt-4 max-w-2xl font-display text-balance text-2xl font-bold tracking-tight text-[#F5F7FF] sm:text-3xl">
-            Step into MARKETMIND: The Intelligence Exchange.
+            Step into MarketPulse AI.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-[#A5B1C7]">
             All prices, predictions, and news briefs in this build run on deterministic simulated
@@ -764,7 +764,7 @@ export const LandingPage: React.FC = () => {
       {/* Quiet Footer */}
       <footer className="border-t border-[rgba(155,177,215,0.12)] py-8">
         <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 px-4 text-xs text-[#697790] sm:flex-row sm:px-6 lg:px-8">
-          <span>MARKETMIND: THE INTELLIGENCE EXCHANGE · See the signal. Understand the market.</span>
+          <span>MarketPulse AI · See the signal. Understand the market.</span>
           <span>Simulated Demo Environment · Not investment advice</span>
         </div>
       </footer>

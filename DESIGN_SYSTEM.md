@@ -1,7 +1,7 @@
-# MARKETMIND — Design System Specification
+# MarketPulse AI: Design System Specification
 
 ## Brand Identity
-- **Name**: MARKETMIND — *THE INTELLIGENCE EXCHANGE*
+- **Name**: MarketPulse AI
 - **Tagline**: *See the signal. Understand the market.*
 
 ## Colour Tokens

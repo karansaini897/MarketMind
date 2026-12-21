@@ -1,6 +1,6 @@
-# MARKETMIND ML Training Pipeline
+# MarketPulse AI ML Training Pipeline
 
-This directory holds the leak-free training code used to generate real out-of-sample model artifacts for **MARKETMIND**. AI Studio does not run training; you run it in Google Colab (or locally) and commit the generated JSON files to `public/models/`.
+This directory holds the leak-free training code used to generate real out-of-sample model artifacts for **MarketPulse AI**. AI Studio does not run training; you run it in Google Colab (or locally) and commit the generated JSON files to `public/models/`.
 
 ## Files
 

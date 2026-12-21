@@ -105,7 +105,7 @@ async function fetchYahooChart(
 
   const response = await fetch(url.toString(), {
     headers: {
-      'User-Agent': 'Mozilla/5.0 (compatible; MarketMindResearch/1.0)',
+      'User-Agent': 'Mozilla/5.0 (compatible; MarketPulseAIResearch/1.0)',
       Accept: 'application/json',
     },
     signal: AbortSignal.timeout(6500),

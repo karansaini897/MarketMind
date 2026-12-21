@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MARKETMIND ML Training Pipeline (Colab-ready, leak-free).
+MarketPulse AI ML Training Pipeline (Colab-ready, leak-free).
 
 Downloads 8 years of daily NSE OHLCV history via yfinance for all 50 NIFTY 50
 constituents (matching src/data/seed.ts + src/data/nifty50.ts, normalizing
@@ -895,7 +895,7 @@ def run_sanity_assertions(metrics_payload: Dict[str, Any], predictions_payload: 
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Train MARKETMIND ML models on NIFTY 50 daily history.")
+    parser = argparse.ArgumentParser(description="Train MarketPulse AI ML models on NIFTY 50 daily history.")
     parser.add_argument("--years", type=int, default=8, help="Years of daily yfinance history to fetch.")
     parser.add_argument("--out-dir", type=str, default="public/models", help="Output folder for JSON artifacts.")
     parser.add_argument("--skip-lstm", action="store_true", help="Skip PyTorch LSTM even if torch is installed.")
@@ -915,7 +915,7 @@ def main() -> None:
         return
 
     set_seeds(SEED)
-    print(f"Starting MARKETMIND ML pipeline {MODEL_VERSION} (SHAP={HAS_SHAP}, PyTorch={HAS_TORCH and not args.skip_lstm})")
+    print(f"Starting MarketPulse AI ML pipeline {MODEL_VERSION} (SHAP={HAS_SHAP}, PyTorch={HAS_TORCH and not args.skip_lstm})")
 
     frames, bench_ret = download_history(NIFTY50_SYMBOLS, years=args.years)
     panel, latest_by_symbol = build_panel(frames, bench_ret)

@@ -32,7 +32,7 @@ async function bootstrap() {
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({
       ok: true,
-      app: 'marketmind',
+      app: 'marketpulse-ai',
       mode: IS_PROD ? 'production' : 'development',
       geminiConfigured: isGeminiConfigured(),
       geminiModel: GEMINI_MODEL,
@@ -107,12 +107,12 @@ async function bootstrap() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(
-      `[marketmind] server running on http://0.0.0.0:${PORT} (${IS_PROD ? 'prod' : 'dev'}, gemini=${isGeminiConfigured() ? 'ready' : 'unconfigured'})`
+      `[marketpulse-ai] server running on http://0.0.0.0:${PORT} (${IS_PROD ? 'prod' : 'dev'}, gemini=${isGeminiConfigured() ? 'ready' : 'unconfigured'})`
     );
   });
 }
 
 bootstrap().catch((err) => {
-  console.error('[marketmind] fatal boot error:', err);
+  console.error('[marketpulse-ai] fatal boot error:', err);
   process.exit(1);
 });

@@ -102,7 +102,7 @@ export const SettingsPage: React.FC = () => {
                 What is real vs simulated
               </h2>
               <p className="mt-0.5 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-                Transparent provenance for every dataset, metric, and AI surface inside MARKETMIND.
+                Transparent provenance for every dataset, metric, and AI surface inside MarketPulse AI.
               </p>
             </div>
             <span className="font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#697790]">
@@ -348,7 +348,7 @@ export const SettingsPage: React.FC = () => {
             <div className="flex items-center gap-2">
               <Info className="h-4 w-4 text-[#3478F6] dark:text-[#4CA5FF]" />
               <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
-                About MARKETMIND, Methodology & Limitations
+                About MarketPulse AI, Methodology & Limitations
               </h2>
             </div>
 

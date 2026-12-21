@@ -1,6 +1,6 @@
 import { GoogleGenAI } from '@google/genai';
 
-export const GEMINI_MODEL = 'gemini-helium';
+export const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-helium';
 
 let cachedClient: GoogleGenAI | null = null;
 
@@ -29,7 +29,7 @@ export function getGeminiClient(): GoogleGenAI {
 }
 
 export const ANALYST_BASE_SYSTEM_INSTRUCTION = [
-  'You are a disciplined Indian equity market research analyst for MARKETMIND.',
+  'You are a disciplined Indian equity market research analyst for MarketPulse AI.',
   'STRICT COMPLIANCE RULES:',
   '1. Never give buy, sell, hold, or price-target investment advice.',
   '2. Never fabricate, guess, or invent market prices, percentages, earnings figures, dates, or URLs.',

@@ -1,4 +1,4 @@
-# MARKETMIND — Transformation Status
+# MarketPulse AI: Transformation Status
 
 - **Current Stage**: Stages 1–6 Complete -> Running Stage 8/9 Verification (Unit Tests, TypeScript/Lint, Build, Live Browser Audit)
 - **Preserved Routes (13)**:

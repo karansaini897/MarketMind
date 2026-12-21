@@ -823,7 +823,7 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
 };
 
 /* ============================================================================
- * SIGNATURE MARKETMIND EFFECTS: SignalSweepPanel & IntelligencePulse
+ * SIGNATURE MarketPulse AI EFFECTS: SignalSweepPanel & IntelligencePulse
  * ========================================================================== */
 export const SignalSweepPanel: React.FC<{
   sweepKey: number | string;

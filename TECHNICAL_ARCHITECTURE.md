@@ -1,4 +1,4 @@
-# MARKETMIND — Technical Architecture
+# MarketPulse AI: Technical Architecture
 
 ## Stack
 - React 19 + TypeScript + Vite
@@ -14,4 +14,4 @@
 3. **Pure Financial Math (`src/utils/indicators.ts`, `src/utils/analytics.ts`, `src/utils/formatters.ts`)**: Decoupled calculations tested directly via `node:test` (`src/utils/analytics.test.ts`).
 4. **Service Boundary (`src/services/marketService.ts`)**: Single `DEMO_MODE = true` abstraction ready to swap to a Python FastAPI + PostgreSQL backend without rewriting UI components.
 5. **State (`src/context/AppContext.tsx`)**: Theme, reduced motion, default market/horizon, watchlist, saved simulated portfolios (`localStorage`), notifications, and command palette state.
-6. **Motion System (`src/components/motion/MotionPrimitives.tsx`)**: Centralized reduced-motion-aware primitives plus MARKETMIND signature effects (`SignalSweep`, `ForecastReveal`, `IntelligencePulse`, `ToggleSquash`, `MagneticButton`, `TabPillGuide`, `SkeletonHandoff`, `ButtonToProgress`, `OriginAwareMenu`, `SearchExpand`, `VelocityTilt`, `LiquidHeart`).
+6. **Motion System (`src/components/motion/MotionPrimitives.tsx`)**: Centralized reduced-motion-aware primitives plus MarketPulse AI signature effects (`SignalSweep`, `ForecastReveal`, `IntelligencePulse`, `ToggleSquash`, `MagneticButton`, `TabPillGuide`, `SkeletonHandoff`, `ButtonToProgress`, `OriginAwareMenu`, `SearchExpand`, `VelocityTilt`, `LiquidHeart`).

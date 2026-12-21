@@ -73,7 +73,7 @@ export const PortfolioLabPage: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'marketmind-sample-portfolio.csv';
+    a.download = 'marketpulse-ai-sample-portfolio.csv';
     a.click();
     URL.revokeObjectURL(url);
   };

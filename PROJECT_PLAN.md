@@ -1,7 +1,7 @@
-# MARKETMIND — THE INTELLIGENCE EXCHANGE: Project Plan
+# MarketPulse AI: Project Plan
 
 ## Objective
-Transform the foundational MARKETMIND React + TypeScript + Vite prototype into an institutional-grade financial intelligence workspace with a cohesive Midnight Navy / Electric Blue / Neon Pink / Cyan design system, bespoke page compositions, enhanced quantitative visualizations, and restrained signature motion.
+Transform the foundational MarketPulse AI React + TypeScript + Vite prototype into an institutional-grade financial intelligence workspace with a cohesive Midnight Navy / Electric Blue / Neon Pink / Cyan design system, bespoke page compositions, enhanced quantitative visualizations, and restrained signature motion.
 
 ## Transformation Stages
 - **Stage 0 — Audit & Architecture Documentation**: Establish `PROJECT_PLAN.md`, `PROJECT_STATUS.md`, `DESIGN_SYSTEM.md`, and `TECHNICAL_ARCHITECTURE.md`; verify baseline unit tests and route inventory.
