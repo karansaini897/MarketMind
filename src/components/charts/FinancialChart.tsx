@@ -58,30 +58,30 @@ const ChartCanvas: React.FC<{
       height,
       layout: {
         background: { type: ColorType.Solid, color: 'transparent' },
-        textColor: isDark ? '#A5B1C7' : '#4A566E',
+        textColor: isDark ? '#C6BEB0' : '#4E473E',
         fontFamily: "'IBM Plex Mono', monospace",
         fontSize: 11,
       },
       grid: {
-        vertLines: { color: isDark ? 'rgba(155,177,215,0.06)' : 'rgba(15,23,42,0.05)' },
-        horzLines: { color: isDark ? 'rgba(155,177,215,0.07)' : 'rgba(15,23,42,0.06)' },
+        vertLines: { color: isDark ? 'rgba(244,239,229,0.06)' : 'rgba(28,25,21,0.05)' },
+        horzLines: { color: isDark ? 'rgba(244,239,229,0.07)' : 'rgba(28,25,21,0.06)' },
       },
       crosshair: {
         mode: CrosshairMode.Normal,
         vertLine: {
           color: isDark ? 'rgba(76, 165, 255, 0.5)' : 'rgba(37, 99, 235, 0.45)',
-          labelBackgroundColor: isDark ? '#131E33' : '#1E3A8A',
+          labelBackgroundColor: isDark ? '#282520' : '#1E3A8A',
         },
         horzLine: {
           color: isDark ? 'rgba(76, 165, 255, 0.5)' : 'rgba(37, 99, 235, 0.45)',
-          labelBackgroundColor: isDark ? '#131E33' : '#1E3A8A',
+          labelBackgroundColor: isDark ? '#282520' : '#1E3A8A',
         },
       },
       rightPriceScale: {
-        borderColor: isDark ? 'rgba(155,177,215,0.12)' : 'rgba(15,23,42,0.09)',
+        borderColor: isDark ? 'rgba(244,239,229,0.12)' : 'rgba(28,25,21,0.09)',
       },
       timeScale: {
-        borderColor: isDark ? 'rgba(155,177,215,0.12)' : 'rgba(15,23,42,0.09)',
+        borderColor: isDark ? 'rgba(244,239,229,0.12)' : 'rgba(28,25,21,0.09)',
         timeVisible: false,
       },
       handleScale: {
@@ -93,7 +93,7 @@ const ChartCanvas: React.FC<{
 
     const positiveColor = isDark ? '#10B981' : '#059669';
     const negativeColor = isDark ? '#F43F5E' : '#DC2626';
-    const electricBlue = isDark ? '#4CA5FF' : '#2563EB';
+    const electricBlue = isDark ? '#60A5FA' : '#2563EB';
 
     if (chartStyle === 'candlestick') {
       const candleSeries = chart.addSeries(CandlestickSeries, {
@@ -175,7 +175,7 @@ const ChartCanvas: React.FC<{
     if (indicators.ema50) {
       const ema50 = calculateEMA(closes, Math.min(50, Math.max(10, Math.floor(closes.length / 2))));
       const emaSeries = chart.addSeries(LineSeries, {
-        color: '#48D9E8',
+        color: '#4CC9D6',
         lineWidth: 1,
         priceLineVisible: false,
       });
@@ -285,9 +285,9 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
     return (
       <div
         style={{ height }}
-        className="shimmer-wave flex items-center justify-center rounded-xl border border-slate-200 bg-slate-100/60 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#131E33]"
+        className="shimmer-wave flex items-center justify-center rounded-md border border-slate-200 bg-[#EBE6DA]/60 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#282520]"
       >
-        <span className="text-xs text-slate-500 dark:text-[#A5B1C7]">Loading chart series...</span>
+        <span className="text-xs text-slate-500 dark:text-[#C6BEB0]">Loading chart series...</span>
       </div>
     );
   }
@@ -296,13 +296,13 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
     return (
       <div
         style={{ height }}
-        className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center dark:border-[rgba(155,177,215,0.15)] dark:bg-[#10182B]"
+        className="flex flex-col items-center justify-center rounded-md border border-dashed border-slate-300 bg-[#F6F3EC] text-center dark:border-[rgba(244,239,229,0.15)] dark:bg-[#201E1A]"
       >
-        <p className="text-sm font-medium text-slate-700 dark:text-[#F5F7FF]">
-          No historical points available
+        <p className="text-sm font-medium text-[#1C1915] dark:text-[#F4EFE5]">
+          0 OHLCV bars returned for this range
         </p>
-        <p className="mt-1 text-xs text-slate-500 dark:text-[#A5B1C7]">
-          Select a different range or symbol to inspect price action.
+        <p className="mt-1 text-xs text-[#635B50] dark:text-[#C6BEB0]">
+          Switch timeframe or ticker to load daily history.
         </p>
       </div>
     );
@@ -313,8 +313,8 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
 
   const ohlcvBar = activePoint && (
     <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono-tabular text-slate-500 dark:text-[#A5B1C7]">
-        <span className="font-medium text-slate-800 dark:text-[#F5F7FF]">{activePoint.time}</span>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono-tabular text-slate-500 dark:text-[#C6BEB0]">
+        <span className="font-medium text-slate-800 dark:text-[#F4EFE5]">{activePoint.time}</span>
         <span>O {fmt(activePoint.open)}</span>
         <span>H {fmt(activePoint.high)}</span>
         <span>L {fmt(activePoint.low)}</span>
@@ -326,7 +326,7 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
           type="button"
           onClick={() => setExpanded((v) => !v)}
           aria-label={expanded ? 'Exit expanded chart' : 'Expand chart'}
-          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 px-2 py-0.5 text-[11px] text-slate-600 transition-colors hover:border-blue-400/40 hover:text-blue-600 dark:border-[rgba(155,177,215,0.15)] dark:text-[#A5B1C7] dark:hover:border-[#4CA5FF]/40 dark:hover:text-[#F5F7FF]"
+          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-slate-200 px-2 py-0.5 text-[11px] text-slate-600 transition-colors hover:border-blue-400/40 hover:text-blue-600 dark:border-[rgba(244,239,229,0.15)] dark:text-[#C6BEB0] dark:hover:border-[#60A5FA]/40 dark:hover:text-[#F4EFE5]"
         >
           {expanded ? (
             <>
@@ -361,7 +361,7 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
 
       {expanded && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#070A12]/80 p-4 backdrop-blur-sm sm:p-8"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141311]/80 p-4 sm:p-8"
           role="dialog"
           aria-modal="true"
           aria-label={`${label} expanded view`}
@@ -372,21 +372,21 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
           <div
             ref={expandedTrapRef}
             tabIndex={-1}
-            className="w-full max-w-6xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl focus:outline-none dark:border-[rgba(155,177,215,0.16)] dark:bg-[#10182B]"
+            className="w-full max-w-6xl rounded-lg border border-slate-200 bg-[#FCFBF7] p-5 focus:outline-none dark:border-[rgba(244,239,229,0.16)] dark:bg-[#201E1A]"
           >
-            <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-[rgba(155,177,215,0.12)]">
+            <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-[rgba(244,239,229,0.12)]">
               <div>
-                <h3 className="font-display text-base font-semibold text-slate-900 dark:text-[#F5F7FF]">
+                <h3 className="font-display text-base font-semibold text-slate-900 dark:text-[#F4EFE5]">
                   {label}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-[#A5B1C7]">
+                <p className="text-xs text-slate-500 dark:text-[#C6BEB0]">
                   Interactive OHLCV inspection {onCandleClick ? '· Click any candle to explain the move' : ''}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setExpanded(false)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-[rgba(155,177,215,0.16)] dark:text-[#F5F7FF] dark:hover:bg-[#1A2942]"
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.16)] dark:text-[#F4EFE5] dark:hover:bg-[#312D27]"
               >
                 <Minimize2 className="h-3.5 w-3.5" />
                 Exit Full View

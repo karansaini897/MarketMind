@@ -3,37 +3,44 @@
 ## Brand Identity
 - **Name**: MarketPulse AI
 - **Tagline**: *See the signal. Understand the market.*
+- **Direction**: Financial terminal meets financial newspaper. Flat surfaces, 1px hairline rules, tight 4 to 8px radii, strong serif/mono size contrast, generous whitespace, and a visible 12-column grid rhythm. Zero glass blur, zero glow shadows, zero gradient borders or gradient text.
 
 ## Colour Tokens
-### Dark Theme (Default)
-- Canvas (`--bg-canvas`): `#070A12` (Midnight Black)
-- Navigation Rail (`--bg-rail`): `#0B1020` (Deep Navy)
-- Panel Surface (`--bg-surface`): `#10182B` (Secondary Navy)
-- Elevated Surface (`--bg-elevated`): `#131E33`
-- Hover Surface (`--bg-hover`): `#1A2942`
-- Subtle Hairline Border (`--border-hairline`): `rgba(155, 177, 215, 0.13)`
-- Primary Text: `#F5F7FF`
-- Secondary Text: `#A5B1C7`
-- Muted Text: `#697790`
+### Dark Theme (Default: Warm Charcoal)
+- Canvas (`--bg-canvas`): `#141311`
+- Navigation Rail / Alternate Band (`--bg-rail`): `#1A1815`
+- Panel Surface (`--bg-surface`): `#201E1A`
+- Elevated Surface (`--bg-elevated`): `#282520`
+- Hover Surface (`--bg-hover`): `#312D27`
+- Subtle Hairline Border (`--border-hairline`): `rgba(244, 239, 229, 0.12)`
+- Primary Text (`--text-primary`): `#F4EFE5`
+- Secondary Text (`--text-secondary`): `#C6BEB0`
+- Muted Text (`--text-muted`): `#9D9587` (AA contrast on dark surfaces)
 
-### Light Theme (Daylight Architectural Parity)
-- Canvas (`--bg-canvas`): `#F4F6FB`
-- Navigation Rail (`--bg-rail`): `#FFFFFF`
-- Panel Surface (`--bg-surface`): `#FFFFFF`
-- Elevated Surface (`--bg-elevated`): `#EDF2FA`
-- Hover Surface (`--bg-hover`): `#E4ECF7`
-- Subtle Hairline Border (`--border-hairline`): `rgba(11, 16, 32, 0.10)`
-- Primary Text: `#0A1020`
-- Secondary Text: `#465570`
-- Muted Text: `#6E7D96`
+### Light Theme (Warm Off-White Paper)
+- Canvas (`--bg-canvas`): `#F6F3EC`
+- Navigation Rail / Alternate Band (`--bg-rail`): `#EFECE3`
+- Panel Surface (`--bg-surface`): `#FCFBF7`
+- Elevated Surface (`--bg-elevated`): `#EBE6DA`
+- Hover Surface (`--bg-hover`): `#E2DCCE`
+- Subtle Hairline Border (`--border-hairline`): `rgba(28, 25, 21, 0.14)`
+- Primary Text (`--text-primary`): `#1C1915`
+- Secondary Text (`--text-secondary`): `#474139`
+- Muted Text (`--text-muted`): `#635B50` (AA contrast on paper surfaces)
 
 ### Semantic Accents
-- **Blue (`#3478F6` / `#4CA5FF`)**: Navigation active bar, interactive controls, selected instruments, primary historical price series.
-- **Neon Pink (`#F16BC8` / `#FF4FA8`; `#C82688` in Light Mode)**: Strictly reserved for AI forecast layers, model insight annotations, divergence markers, and Signal Sweep / Intelligence Pulse highlights. Never used for ordinary market up/down returns.
-- **Cyan (`#48D9E8`; `#0891B2` in Light Mode)**: Secondary analytical overlays and technical levels.
-- **Market Movement (Always paired with directional icon/sign)**: Emerald Green (`#10B981`) for gains, Crimson Red (`#EF4444`) for declines, Amber (`#F59E0B`) for elevated risk and model disagreement.
+- **Blue (`#1D4ED8` / `#2563EB` light; `#3B82F6` / `#60A5FA` dark)**: Navigation active rule, interactive controls, selected instruments, and primary historical price series.
+- **Pink (`#A91E73` light; `#EC72C5` dark)**: Strictly reserved for AI forecast layers, model insight annotations, divergence markers, and Signal Sweep highlights. Never used for ordinary market up/down returns.
+- **Cyan (`#0E7490` light; `#4CC9D6` dark)**: Secondary analytical overlays and technical levels.
+- **Market Movement (Always paired with directional icon or sign)**: Emerald Green (`#047857` light / `#10B981` dark) for gains, Crimson Red (`#B91C1C` light / `#EF4444` dark) for declines, Amber (`#B45309` light / `#F59E0B` dark) for elevated risk and model disagreement.
 
 ## Typography
-- Display Headlines: `'Manrope'` / `'Plus Jakarta Sans'`
-- UI & Editorial Body: `'Plus Jakarta Sans'`
-- Financial Numbers & Telemetry: `'IBM Plex Mono'` (`tabular-nums`)
+- Display Headlines: `'Fraunces'`, Georgia, `'Times New Roman'`, serif (`opsz`, weights 400 to 700)
+- UI & Body Prose: `'Hanken Grotesk'`, system-ui, `-apple-system`, sans-serif (weights 400 to 700)
+- Financial Numbers, Tickers & Editorial Indexes: `'IBM Plex Mono'`, ui-monospace, monospace (`tabular-nums`)
+
+## Layout & Surface Rules
+- Radii: 4px (`rounded`), 6px (`rounded-md`), 8px (`rounded-lg`) maximum for panels and controls.
+- Elevation: Flat surfaces separated by 1px hairline borders and surface tone shifts; no `backdrop-blur`, no `shadow-2xl`, no glow effects.
+- Metadata: Unboxed inline text with typographic separators (`·`, `/`), not stacked pill capsules above headings.
+- Copy: Plain, specific, verifiable numbers (counts, horizons, data sources). No em dashes.

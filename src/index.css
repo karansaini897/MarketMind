@@ -3,49 +3,49 @@
 
 @layer base {
   :root {
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-display: 'Manrope', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-sans: 'Hanken Grotesk', system-ui, -apple-system, sans-serif;
+    --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
     --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
 
-    /* Light Mode Architectural Tokens */
-    --bg-canvas: #F4F6FB;
-    --bg-rail: #FFFFFF;
-    --bg-surface: #FFFFFF;
-    --bg-elevated: #EDF2FA;
-    --bg-hover: #E4ECF7;
-    --border-hairline: rgba(11, 16, 32, 0.10);
-    --text-primary: #0A1020;
-    --text-secondary: #465570;
-    --text-muted: #52627C;
+    /* Light Mode: Warm Newsprint Paper */
+    --bg-canvas: #F6F3EC;
+    --bg-rail: #EFECE3;
+    --bg-surface: #FCFBF7;
+    --bg-elevated: #EBE6DA;
+    --bg-hover: #E2DCCE;
+    --border-hairline: rgba(28, 25, 21, 0.14);
+    --text-primary: #1C1915;
+    --text-secondary: #474139;
+    --text-muted: #635B50;
 
-    --brand-blue: #3478F6;
+    --brand-blue: #1D4ED8;
     --brand-electric: #2563EB;
-    --brand-cyan: #0891B2;
-    --brand-pink: #C82688;
-    --brand-bright-pink: #DB2777;
-    --blue-glow: rgba(52, 120, 246, 0.12);
-    --pink-glow: rgba(200, 38, 136, 0.10);
+    --brand-cyan: #0E7490;
+    --brand-pink: #A91E73;
+    --brand-bright-pink: #BE185D;
+    --blue-glow: rgba(29, 78, 216, 0.08);
+    --pink-glow: rgba(169, 30, 115, 0.08);
   }
 
   .dark {
-    /* Midnight Black & Deep Navy System */
-    --bg-canvas: #070A12;
-    --bg-rail: #0B1020;
-    --bg-surface: #10182B;
-    --bg-elevated: #131E33;
-    --bg-hover: #1A2942;
-    --border-hairline: rgba(155, 177, 215, 0.13);
-    --text-primary: #F5F7FF;
-    --text-secondary: #A5B1C7;
-    --text-muted: #8A99B3;
+    /* Dark Mode: Warm Charcoal Terminal */
+    --bg-canvas: #141311;
+    --bg-rail: #1A1815;
+    --bg-surface: #201E1A;
+    --bg-elevated: #282520;
+    --bg-hover: #312D27;
+    --border-hairline: rgba(244, 239, 229, 0.12);
+    --text-primary: #F4EFE5;
+    --text-secondary: #C6BEB0;
+    --text-muted: #9D9587;
 
-    --brand-blue: #3478F6;
-    --brand-electric: #4CA5FF;
-    --brand-cyan: #48D9E8;
-    --brand-pink: #F16BC8;
-    --brand-bright-pink: #FF4FA8;
-    --blue-glow: rgba(52, 120, 246, 0.16);
-    --pink-glow: rgba(241, 107, 200, 0.12);
+    --brand-blue: #3B82F6;
+    --brand-electric: #60A5FA;
+    --brand-cyan: #4CC9D6;
+    --brand-pink: #EC72C5;
+    --brand-bright-pink: #F472B6;
+    --blue-glow: rgba(59, 130, 246, 0.10);
+    --pink-glow: rgba(236, 114, 197, 0.08);
   }
 
   html {
@@ -66,12 +66,12 @@
   }
 
   :focus-visible {
-    outline: 2px solid #3478F6;
+    outline: 2px solid #2563EB;
     outline-offset: 2px;
   }
 
   .dark :focus-visible {
-    outline-color: #4CA5FF;
+    outline-color: #60A5FA;
   }
 }
 
@@ -125,30 +125,24 @@
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(52, 120, 246, 0.14) 44%,
-    rgba(241, 107, 200, 0.12) 52%,
-    transparent 100%
-  );
-  animation: shimmer-sweep 1.3s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  background: rgba(157, 149, 135, 0.12);
+  animation: shimmer-sweep 1.4s ease-in-out infinite;
 }
 
 /* Signature Signal Sweep scanning highlight */
 @keyframes signal-sweep-pass {
   0% {
-    transform: translateX(-120%);
+    transform: translateX(-100%);
     opacity: 0;
   }
-  20% {
+  25% {
     opacity: 1;
   }
   80% {
     opacity: 1;
   }
   100% {
-    transform: translateX(120%);
+    transform: translateX(100%);
     opacity: 0;
   }
 }
@@ -156,16 +150,13 @@
 .signal-sweep-active::after {
   content: '';
   position: absolute;
-  inset: 0;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 1px;
   pointer-events: none;
-  background: linear-gradient(
-    95deg,
-    transparent 0%,
-    rgba(76, 165, 255, 0.14) 48%,
-    rgba(241, 107, 200, 0.12) 54%,
-    transparent 100%
-  );
-  animation: signal-sweep-pass 0.9s cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
+  background: var(--brand-pink);
+  animation: signal-sweep-pass 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
 }
 
 /* Custom subtle scrollbars */
@@ -179,8 +170,8 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(155, 177, 215, 0.22);
-  border-radius: 3px;
+  background: rgba(157, 149, 135, 0.28);
+  border-radius: 2px;
 }
 
 ::-webkit-scrollbar-thumb:hover {

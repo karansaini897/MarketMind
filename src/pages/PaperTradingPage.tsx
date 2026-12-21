@@ -38,7 +38,7 @@ function sourcePillClass(src: PaperQuoteSource): string {
   if (src === 'delayed') {
     return 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300';
   }
-  return 'border-slate-300 bg-slate-100 text-slate-700 dark:border-[rgba(155,177,215,0.2)] dark:bg-[#131E33] dark:text-[#A5B1C7]';
+  return 'border-slate-300 bg-[#EBE6DA] text-slate-700 dark:border-[rgba(244,239,229,0.2)] dark:bg-[#282520] dark:text-[#C6BEB0]';
 }
 
 const EquityComparisonChart: React.FC<{
@@ -49,7 +49,7 @@ const EquityComparisonChart: React.FC<{
 
   if (series.length < 2) {
     return (
-      <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-[rgba(11,16,32,0.14)] text-xs text-[#6E7D96] dark:border-[rgba(155,177,215,0.16)] dark:text-[#A5B1C7]">
+      <div className="flex h-56 items-center justify-center rounded-lg border border-dashed border-[rgba(28,25,21,0.14)] text-xs text-[#635B50] dark:border-[rgba(244,239,229,0.16)] dark:text-[#C6BEB0]">
         Place a paper order to begin tracking equity against NIFTY 50.
       </div>
     );
@@ -90,28 +90,28 @@ const EquityComparisonChart: React.FC<{
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
         <div className="flex flex-wrap items-center gap-4">
-          <span className="inline-flex items-center gap-1.5 font-semibold text-[#1D5AD1] dark:text-[#4CA5FF]">
-            <span className="h-0.5 w-4 rounded-full bg-[#3478F6] dark:bg-[#4CA5FF]" />
+          <span className="inline-flex items-center gap-1.5 font-semibold text-[#1D5AD1] dark:text-[#60A5FA]">
+            <span className="h-0.5 w-4 rounded-full bg-[#2563EB] dark:bg-[#60A5FA]" />
             Paper Equity
           </span>
-          <span className="inline-flex items-center gap-1.5 font-medium text-[#0E7490] dark:text-[#48D9E8]">
-            <span className="h-0.5 w-4 border-t-2 border-dashed border-[#0E7490] dark:border-[#48D9E8]" />
+          <span className="inline-flex items-center gap-1.5 font-medium text-[#0E7490] dark:text-[#4CC9D6]">
+            <span className="h-0.5 w-4 border-t-2 border-dashed border-[#0E7490] dark:border-[#4CC9D6]" />
             NIFTY 50 Buy & Hold
           </span>
         </div>
-        <div className="font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
+        <div className="font-mono-tabular text-[#474139] dark:text-[#C6BEB0]">
           {activePt.date}:{' '}
-          <strong className="text-[#1D5AD1] dark:text-[#4CA5FF]">
+          <strong className="text-[#1D5AD1] dark:text-[#60A5FA]">
             {formatINR(activePt.equity, 0)}
           </strong>{' '}
           vs{' '}
-          <strong className="text-[#0E7490] dark:text-[#48D9E8]">
+          <strong className="text-[#0E7490] dark:text-[#4CC9D6]">
             {formatINR(activePt.benchmark, 0)}
           </strong>
         </div>
       </div>
 
-      <div className="w-full overflow-hidden rounded-lg border border-[rgba(11,16,32,0.07)] bg-[#F7F9FC] p-2 dark:border-[rgba(155,177,215,0.1)] dark:bg-[#0D1424]">
+      <div className="w-full overflow-hidden rounded-lg border border-[rgba(28,25,21,0.07)] bg-[#F7F9FC] p-2 dark:border-[rgba(244,239,229,0.1)] dark:bg-[#0D1424]">
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="h-auto w-full select-none"
@@ -128,14 +128,14 @@ const EquityComparisonChart: React.FC<{
                   y1={y}
                   x2={width - padR}
                   y2={y}
-                  className="stroke-slate-200 dark:stroke-[rgba(155,177,215,0.12)]"
+                  className="stroke-slate-200 dark:stroke-[rgba(244,239,229,0.12)]"
                   strokeWidth={1}
                 />
                 <text
                   x={padL - 8}
                   y={y + 3.5}
                   textAnchor="end"
-                  className="fill-[#6E7D96] font-mono text-[9.5px] dark:fill-[#697790]"
+                  className="fill-[#635B50] font-mono text-[9.5px] dark:fill-[#9D9587]"
                 >
                   ₹{(val / 100_000).toFixed(2)}L
                 </text>
@@ -148,13 +148,13 @@ const EquityComparisonChart: React.FC<{
             fill="none"
             strokeWidth={2}
             strokeDasharray="5 4"
-            className="stroke-[#0E7490] dark:stroke-[#48D9E8]"
+            className="stroke-[#0E7490] dark:stroke-[#4CC9D6]"
           />
           <path
             d={equityPath}
             fill="none"
             strokeWidth={2.5}
-            className="stroke-[#3478F6] dark:stroke-[#4CA5FF]"
+            className="stroke-[#2563EB] dark:stroke-[#60A5FA]"
           />
 
           {hoverIdx !== null && (
@@ -173,13 +173,13 @@ const EquityComparisonChart: React.FC<{
             cx={activeX}
             cy={yOf(activePt.equity)}
             r={3.5}
-            className="fill-[#3478F6] dark:fill-[#4CA5FF]"
+            className="fill-[#2563EB] dark:fill-[#60A5FA]"
           />
           <circle
             cx={activeX}
             cy={yOf(activePt.benchmark)}
             r={3}
-            className="fill-[#0E7490] dark:fill-[#48D9E8]"
+            className="fill-[#0E7490] dark:fill-[#4CC9D6]"
           />
 
           {/* X-axis endpoints */}
@@ -187,7 +187,7 @@ const EquityComparisonChart: React.FC<{
             x={padL}
             y={height - 8}
             textAnchor="start"
-            className="fill-[#6E7D96] font-mono text-[9.5px] dark:fill-[#697790]"
+            className="fill-[#635B50] font-mono text-[9.5px] dark:fill-[#9D9587]"
           >
             {series[0].date}
           </text>
@@ -195,7 +195,7 @@ const EquityComparisonChart: React.FC<{
             x={width - padR}
             y={height - 8}
             textAnchor="end"
-            className="fill-[#6E7D96] font-mono text-[9.5px] dark:fill-[#697790]"
+            className="fill-[#635B50] font-mono text-[9.5px] dark:fill-[#9D9587]"
           >
             {series[series.length - 1].date}
           </text>
@@ -339,23 +339,23 @@ export const PaperTradingPage: React.FC = () => {
       ? 'text-emerald-600 dark:text-emerald-400'
       : val < 0
         ? 'text-rose-600 dark:text-rose-400'
-        : 'text-[#0A1020] dark:text-[#F5F7FF]';
+        : 'text-[#1C1915] dark:text-[#F4EFE5]';
 
   return (
     <PageTransition>
       <div className="space-y-6">
         {/* Masthead */}
-        <section className="flex flex-col justify-between gap-4 rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 sm:flex-row sm:items-center dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+        <section className="flex flex-col justify-between gap-4 rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 sm:flex-row sm:items-center dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#1C1915] dark:text-[#F4EFE5]">
                 Paper Trading
               </h1>
-              <span className="rounded border border-[#3478F6]/30 bg-[#3478F6]/10 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#1D5AD1] dark:text-[#4CA5FF]">
+              <span className="rounded border border-[#2563EB]/30 bg-[#2563EB]/10 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold text-[#1D5AD1] dark:text-[#60A5FA]">
                 Schema v{state.schemaVersion}
               </span>
             </div>
-            <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+            <p className="mt-1 text-xs text-[#635B50] dark:text-[#C6BEB0]">
               Practice NSE order execution and score linked forecasts against realized market moves.
             </p>
             <p className="mt-1.5 inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-300">
@@ -367,7 +367,7 @@ export const PaperTradingPage: React.FC = () => {
             <button
               type="button"
               onClick={refreshLedger}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(11,16,32,0.12)] px-3 text-xs font-semibold text-[#465570] transition-colors hover:bg-[#EDF2FA] whitespace-nowrap dark:border-[rgba(155,177,215,0.16)] dark:text-[#A5B1C7] dark:hover:bg-[#131E33]"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(28,25,21,0.12)] px-3 text-xs font-semibold text-[#474139] transition-colors hover:bg-[#EBE6DA] whitespace-nowrap dark:border-[rgba(244,239,229,0.16)] dark:text-[#C6BEB0] dark:hover:bg-[#282520]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Score Ledger
@@ -375,7 +375,7 @@ export const PaperTradingPage: React.FC = () => {
             <button
               type="button"
               onClick={() => openOrderTicket({ symbol: 'INFY', side: 'BUY', quantity: 1 })}
-              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#3478F6] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] whitespace-nowrap"
+              className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#2563EB] whitespace-nowrap"
             >
               <Plus className="h-3.5 w-3.5" />
               New Paper Order
@@ -385,9 +385,9 @@ export const PaperTradingPage: React.FC = () => {
 
         {/* KPI Strip */}
         <section className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-3.5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">Total Equity</div>
-            <div className="mt-1 font-mono-tabular text-base font-bold text-[#0A1020] sm:text-lg dark:text-[#F5F7FF]">
+          <div className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-3.5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <div className="text-[11px] text-[#635B50] dark:text-[#C6BEB0]">Total Equity</div>
+            <div className="mt-1 font-mono-tabular text-base font-bold text-[#1C1915] sm:text-lg dark:text-[#F4EFE5]">
               {formatINR(analytics.equity, 0)}
             </div>
             <div className={`mt-0.5 inline-flex items-center gap-1 font-mono-tabular text-[11px] font-semibold ${pnlTone(analytics.totalPnl)}`}>
@@ -400,55 +400,55 @@ export const PaperTradingPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-3.5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">Cash Available</div>
-            <div className="mt-1 font-mono-tabular text-base font-bold text-[#0A1020] sm:text-lg dark:text-[#F5F7FF]">
+          <div className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-3.5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <div className="text-[11px] text-[#635B50] dark:text-[#C6BEB0]">Cash Available</div>
+            <div className="mt-1 font-mono-tabular text-base font-bold text-[#1C1915] sm:text-lg dark:text-[#F4EFE5]">
               {formatINR(analytics.cash, 0)}
             </div>
-            <div className="mt-0.5 font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+            <div className="mt-0.5 font-mono-tabular text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
               Invested {formatINR(analytics.investedValue, 0)}
             </div>
           </div>
 
-          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-3.5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">Realized P&L</div>
+          <div className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-3.5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <div className="text-[11px] text-[#635B50] dark:text-[#C6BEB0]">Realized P&L</div>
             <div className={`mt-1 font-mono-tabular text-base font-bold sm:text-lg ${pnlTone(analytics.realizedPnl)}`}>
               {analytics.realizedPnl > 0 ? '+' : ''}
               {formatINR(analytics.realizedPnl, 0)}
             </div>
-            <div className="mt-0.5 font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+            <div className="mt-0.5 font-mono-tabular text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
               {analytics.closedCount} closed {analytics.closedCount === 1 ? 'exit' : 'exits'}
             </div>
           </div>
 
-          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-3.5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">Unrealized P&L</div>
+          <div className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-3.5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <div className="text-[11px] text-[#635B50] dark:text-[#C6BEB0]">Unrealized P&L</div>
             <div className={`mt-1 font-mono-tabular text-base font-bold sm:text-lg ${pnlTone(analytics.unrealizedPnl)}`}>
               {analytics.unrealizedPnl > 0 ? '+' : ''}
               {formatINR(analytics.unrealizedPnl, 0)}
             </div>
-            <div className="mt-0.5 font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+            <div className="mt-0.5 font-mono-tabular text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
               Fees {formatINR(analytics.totalFees, 0)}
             </div>
           </div>
 
-          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-3.5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">Win Rate</div>
-            <div className="mt-1 font-mono-tabular text-base font-bold text-[#0A1020] sm:text-lg dark:text-[#F5F7FF]">
+          <div className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-3.5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <div className="text-[11px] text-[#635B50] dark:text-[#C6BEB0]">Win Rate</div>
+            <div className="mt-1 font-mono-tabular text-base font-bold text-[#1C1915] sm:text-lg dark:text-[#F4EFE5]">
               {analytics.winRatePct !== null ? `${analytics.winRatePct.toFixed(1)}%` : 'N/A'}
             </div>
-            <div className="mt-0.5 truncate font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+            <div className="mt-0.5 truncate font-mono-tabular text-[10px] text-[#635B50] dark:text-[#C6BEB0]">
               W {analytics.avgWin !== null ? formatINR(analytics.avgWin, 0) : 'N/A'} / L{' '}
               {analytics.avgLoss !== null ? formatINR(analytics.avgLoss, 0) : 'N/A'}
             </div>
           </div>
 
-          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-3.5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">Max Drawdown</div>
-            <div className="mt-1 font-mono-tabular text-base font-bold text-[#0A1020] sm:text-lg dark:text-[#F5F7FF]">
+          <div className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-3.5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <div className="text-[11px] text-[#635B50] dark:text-[#C6BEB0]">Max Drawdown</div>
+            <div className="mt-1 font-mono-tabular text-base font-bold text-[#1C1915] sm:text-lg dark:text-[#F4EFE5]">
               -{analytics.maxDrawdownPct.toFixed(2)}%
             </div>
-            <div className="mt-0.5 font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+            <div className="mt-0.5 font-mono-tabular text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
               {analytics.tradesPerWeek.toFixed(1)} trades/wk
             </div>
           </div>
@@ -456,18 +456,18 @@ export const PaperTradingPage: React.FC = () => {
 
         {/* Equity Curve & Sector Exposure */}
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_320px]">
-          <div className="min-w-0 rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+          <div className="min-w-0 rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+                <h2 className="font-display text-base font-bold text-[#1C1915] dark:text-[#F4EFE5]">
                   Equity Curve vs NIFTY 50
                 </h2>
-                <p className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                <p className="text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                   Rebased to starting virtual capital ({formatINR(state.settings.startingBalance, 0)}) on the same start date.
                 </p>
               </div>
               {analytics.peakDate && analytics.troughDate && analytics.maxDrawdownPct > 0 && (
-                <span className="font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                <span className="font-mono-tabular text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                   DD window: {analytics.peakDate} to {analytics.troughDate}
                 </span>
               )}
@@ -478,33 +478,33 @@ export const PaperTradingPage: React.FC = () => {
             />
           </div>
 
-          <div className="min-w-0 rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <h2 className="font-display text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+          <div className="min-w-0 rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <h2 className="font-display text-base font-bold text-[#1C1915] dark:text-[#F4EFE5]">
               Sector Exposure
             </h2>
-            <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+            <p className="mt-0.5 text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
               Absolute position share of total equity (max {state.settings.maxPositionPct}% per stock)
             </p>
             {analytics.sectorExposure.length === 0 ? (
-              <div className="mt-6 rounded-lg border border-dashed border-[rgba(11,16,32,0.14)] p-6 text-center text-xs text-[#6E7D96] dark:border-[rgba(155,177,215,0.16)] dark:text-[#A5B1C7]">
-                No open sector exposure yet.
+              <div className="mt-6 rounded-lg border border-dashed border-[rgba(28,25,21,0.14)] p-6 text-center text-xs text-[#635B50] dark:border-[rgba(244,239,229,0.16)] dark:text-[#C6BEB0]">
+                0 open sector positions. Execute a buy order to measure weight against the {state.settings.maxPositionPct}% single-stock limit.
               </div>
             ) : (
               <div className="mt-4 space-y-3">
                 {analytics.sectorExposure.map((row) => (
                   <div key={row.sector} className="space-y-1">
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="truncate font-medium text-[#0A1020] dark:text-[#F5F7FF]">
+                      <span className="truncate font-medium text-[#1C1915] dark:text-[#F4EFE5]">
                         {row.sector}
                       </span>
-                      <span className="shrink-0 font-mono-tabular text-[11px] text-[#465570] dark:text-[#A5B1C7]">
+                      <span className="shrink-0 font-mono-tabular text-[11px] text-[#474139] dark:text-[#C6BEB0]">
                         {row.weightPct.toFixed(1)}% · {formatINR(row.marketValue, 0)}
                       </span>
                     </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-[#131E33]">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-[#DDD6C6] dark:bg-[#282520]">
                       <div
                         style={{ width: `${Math.min(100, Math.max(2, row.weightPct))}%` }}
-                        className="h-full rounded-full bg-[#3478F6] dark:bg-[#4CA5FF]"
+                        className="h-full rounded-full bg-[#2563EB] dark:bg-[#60A5FA]"
                       />
                     </div>
                   </div>
@@ -515,26 +515,26 @@ export const PaperTradingPage: React.FC = () => {
         </section>
 
         {/* Model Scorecard (Neon Pink AI Layer) */}
-        <section className="rounded-xl border border-[#F16BC8]/35 bg-[#F16BC8]/[0.04] p-5 dark:border-[#F16BC8]/30 dark:bg-[#161021]">
+        <section className="rounded-md border border-[#EC72C5]/35 bg-[#EC72C5]/[0.04] p-5 dark:border-[#EC72C5]/30 dark:bg-[#161021]">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="font-display text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+                <h2 className="font-display text-base font-bold text-[#1C1915] dark:text-[#F4EFE5]">
                   Model Scorecard
                 </h2>
                 <AISignalTag label="Forecast-linked trades only" compact />
               </div>
-              <p className="mt-1 text-xs text-[#465570] dark:text-[#A5B1C7]">
+              <p className="mt-1 text-xs text-[#474139] dark:text-[#C6BEB0]">
                 Tracks hit rate once linked ledger entries mature across real subsequent candles.
               </p>
             </div>
             <div className="flex items-center gap-3 font-mono-tabular text-xs">
-              <div className="rounded-lg border border-[#F16BC8]/30 bg-white px-3 py-1.5 dark:bg-[#10182B]">
-                <span className="text-[#6E7D96] dark:text-[#A5B1C7]">Hit Rate: </span>
-                <strong className="text-[#B41E8A] dark:text-[#F16BC8]">
+              <div className="rounded-lg border border-[#EC72C5]/30 bg-[#FCFBF7] px-3 py-1.5 dark:bg-[#201E1A]">
+                <span className="text-[#635B50] dark:text-[#C6BEB0]">Hit Rate: </span>
+                <strong className="text-[#A91E73] dark:text-[#EC72C5]">
                   {scorecard.hitRatePct !== null ? `${scorecard.hitRatePct.toFixed(1)}%` : 'N/A'}
                 </strong>
-                <span className="ml-2 text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                <span className="ml-2 text-[10px] text-[#635B50] dark:text-[#C6BEB0]">
                   ({scorecard.maturedCount} matured / {scorecard.pendingCount} pending)
                 </span>
               </div>
@@ -542,7 +542,7 @@ export const PaperTradingPage: React.FC = () => {
           </div>
 
           {!scorecard.hasEnoughSamples && (
-            <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#F16BC8]/30 bg-white/80 px-3 py-2 text-xs text-[#B41E8A] dark:bg-[#10182B]/80 dark:text-[#F16BC8]">
+            <div className="mt-3 flex items-center gap-2 rounded-lg border border-[#EC72C5]/30 bg-white/80 px-3 py-2 text-xs text-[#A91E73] dark:bg-[#201E1A]/80 dark:text-[#EC72C5]">
               <Sparkles className="h-3.5 w-3.5 shrink-0" />
               <span>
                 Sample status: <strong>{scorecard.sampleNote}</strong> ({scorecard.maturedCount}/20 matured linked trades).
@@ -551,9 +551,9 @@ export const PaperTradingPage: React.FC = () => {
           )}
 
           <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div className="overflow-x-auto rounded-lg border border-[#F16BC8]/20 bg-white dark:bg-[#10182B]">
+            <div className="overflow-x-auto rounded-lg border border-[#EC72C5]/20 bg-[#FCFBF7] dark:bg-[#201E1A]">
               <table className="w-full min-w-[280px] text-left text-xs">
-                <thead className="border-b border-slate-100 text-[10px] font-semibold tracking-wider text-[#6E7D96] uppercase dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
+                <thead className="border-b border-slate-100 text-[10px] font-semibold tracking-wider text-[#635B50] uppercase dark:border-[rgba(244,239,229,0.1)] dark:text-[#9D9587]">
                   <tr>
                     <th className="px-3 py-2">Model</th>
                     <th className="px-3 py-2 text-right">Linked</th>
@@ -561,22 +561,22 @@ export const PaperTradingPage: React.FC = () => {
                     <th className="px-3 py-2 text-right">Hit Rate</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-mono-tabular dark:divide-[rgba(155,177,215,0.08)]">
+                <tbody className="divide-y divide-slate-100 font-mono-tabular dark:divide-[rgba(244,239,229,0.08)]">
                   {scorecard.byModel.length === 0 ? (
                     <tr>
-                      <td colSpan={4} className="px-3 py-4 text-center font-sans text-[#6E7D96] dark:text-[#A5B1C7]">
-                        No forecast-linked paper trades yet.
+                      <td colSpan={4} className="px-3 py-4 text-center font-sans text-[#635B50] dark:text-[#C6BEB0]">
+                        0 forecast-linked trades. Attach a 1D, 5D, or 21D forecast in the order drawer to track hit rate.
                       </td>
                     </tr>
                   ) : (
                     scorecard.byModel.map((row) => (
                       <tr key={row.label}>
-                        <td className="px-3 py-2 font-sans font-medium text-[#0A1020] dark:text-[#F5F7FF]">
+                        <td className="px-3 py-2 font-sans font-medium text-[#1C1915] dark:text-[#F4EFE5]">
                           {row.label}
                         </td>
                         <td className="px-3 py-2 text-right">{row.totalLinked}</td>
                         <td className="px-3 py-2 text-right">{row.maturedCount}</td>
-                        <td className="px-3 py-2 text-right font-semibold text-[#B41E8A] dark:text-[#F16BC8]">
+                        <td className="px-3 py-2 text-right font-semibold text-[#A91E73] dark:text-[#EC72C5]">
                           {row.hitRatePct !== null ? `${row.hitRatePct.toFixed(1)}%` : 'Pending'}
                         </td>
                       </tr>
@@ -586,9 +586,9 @@ export const PaperTradingPage: React.FC = () => {
               </table>
             </div>
 
-            <div className="overflow-x-auto rounded-lg border border-[#F16BC8]/20 bg-white dark:bg-[#10182B]">
+            <div className="overflow-x-auto rounded-lg border border-[#EC72C5]/20 bg-[#FCFBF7] dark:bg-[#201E1A]">
               <table className="w-full min-w-[280px] text-left text-xs">
-                <thead className="border-b border-slate-100 text-[10px] font-semibold tracking-wider text-[#6E7D96] uppercase dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
+                <thead className="border-b border-slate-100 text-[10px] font-semibold tracking-wider text-[#635B50] uppercase dark:border-[rgba(244,239,229,0.1)] dark:text-[#9D9587]">
                   <tr>
                     <th className="px-3 py-2">Confidence Tier</th>
                     <th className="px-3 py-2 text-right">Linked</th>
@@ -596,15 +596,15 @@ export const PaperTradingPage: React.FC = () => {
                     <th className="px-3 py-2 text-right">Hit Rate</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 font-mono-tabular dark:divide-[rgba(155,177,215,0.08)]">
+                <tbody className="divide-y divide-slate-100 font-mono-tabular dark:divide-[rgba(244,239,229,0.08)]">
                   {scorecard.byConfidence.map((row) => (
                     <tr key={row.label}>
-                      <td className="px-3 py-2 font-sans font-medium text-[#0A1020] dark:text-[#F5F7FF]">
+                      <td className="px-3 py-2 font-sans font-medium text-[#1C1915] dark:text-[#F4EFE5]">
                         {row.label}
                       </td>
                       <td className="px-3 py-2 text-right">{row.totalLinked}</td>
                       <td className="px-3 py-2 text-right">{row.maturedCount}</td>
-                      <td className="px-3 py-2 text-right font-semibold text-[#B41E8A] dark:text-[#F16BC8]">
+                      <td className="px-3 py-2 text-right font-semibold text-[#A91E73] dark:text-[#EC72C5]">
                         {row.hitRatePct !== null ? `${row.hitRatePct.toFixed(1)}%` : 'N/A'}
                       </td>
                     </tr>
@@ -616,19 +616,19 @@ export const PaperTradingPage: React.FC = () => {
         </section>
 
         {/* Open Positions */}
-        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+        <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+            <h2 className="font-display text-base font-bold text-[#1C1915] dark:text-[#F4EFE5]">
               Open Positions ({analytics.positions.length})
             </h2>
-            <span className="font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+            <span className="font-mono-tabular text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
               Gross Exposure: {formatINR(analytics.grossExposure, 0)}
             </span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-xs">
-              <thead className="border-b border-slate-100 text-[10px] font-semibold tracking-wider text-[#6E7D96] uppercase dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
+              <thead className="border-b border-slate-100 text-[10px] font-semibold tracking-wider text-[#635B50] uppercase dark:border-[rgba(244,239,229,0.1)] dark:text-[#9D9587]">
                 <tr>
                   <th className="px-3 py-2">Symbol</th>
                   <th className="px-3 py-2 text-right">Qty</th>
@@ -639,21 +639,21 @@ export const PaperTradingPage: React.FC = () => {
                   <th className="px-3 py-2 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 font-mono-tabular dark:divide-[rgba(155,177,215,0.08)]">
+              <tbody className="divide-y divide-slate-100 font-mono-tabular dark:divide-[rgba(244,239,229,0.08)]">
                 {analytics.positions.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-3 py-6 text-center font-sans text-[#6E7D96] dark:text-[#A5B1C7]">
+                    <td colSpan={7} className="px-3 py-6 text-center font-sans text-[#635B50] dark:text-[#C6BEB0]">
                       No open paper positions. Click "New Paper Order" or use Buy/Sell on any stock.
                     </td>
                   </tr>
                 ) : (
                   analytics.positions.map((pos) => (
-                    <tr key={pos.symbol} className="hover:bg-[#F7F9FC] dark:hover:bg-[#131E33]/50">
+                    <tr key={pos.symbol} className="hover:bg-[#F7F9FC] dark:hover:bg-[#282520]/50">
                       <td className="px-3 py-2.5 font-sans">
                         <button
                           type="button"
                           onClick={() => navigate(`/stocks/${pos.symbol}`)}
-                          className="cursor-pointer font-semibold text-[#1D5AD1] hover:underline dark:text-[#4CA5FF]"
+                          className="cursor-pointer font-semibold text-[#1D5AD1] hover:underline dark:text-[#60A5FA]"
                         >
                           {pos.symbol}
                         </button>
@@ -671,7 +671,7 @@ export const PaperTradingPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => openOrderTicket({ symbol: pos.symbol, side: 'BUY', quantity: 1 })}
-                            className="cursor-pointer rounded border border-[#3478F6]/40 bg-[#3478F6]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1D5AD1] hover:bg-[#3478F6]/20 dark:text-[#4CA5FF]"
+                            className="cursor-pointer rounded border border-[#2563EB]/40 bg-[#2563EB]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1D5AD1] hover:bg-[#2563EB]/20 dark:text-[#60A5FA]"
                           >
                             Buy
                           </button>
@@ -699,15 +699,15 @@ export const PaperTradingPage: React.FC = () => {
         </section>
 
         {/* Order History & Forecast vs Outcome */}
-        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+        <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+            <h2 className="font-display text-base font-bold text-[#1C1915] dark:text-[#F4EFE5]">
               Order History & Forecast vs Outcome ({state.orders.length})
             </h2>
             <button
               type="button"
               onClick={() => navigate('/history')}
-              className="cursor-pointer text-xs font-medium text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+              className="cursor-pointer text-xs font-medium text-[#2563EB] hover:underline dark:text-[#60A5FA]"
             >
               Open full prediction ledger
             </button>
@@ -715,7 +715,7 @@ export const PaperTradingPage: React.FC = () => {
 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[780px] text-left text-xs">
-              <thead className="border-b border-slate-100 text-[10px] font-semibold tracking-wider text-[#6E7D96] uppercase dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
+              <thead className="border-b border-slate-100 text-[10px] font-semibold tracking-wider text-[#635B50] uppercase dark:border-[rgba(244,239,229,0.1)] dark:text-[#9D9587]">
                 <tr>
                   <th className="px-3 py-2">Timestamp</th>
                   <th className="px-3 py-2">Order</th>
@@ -726,11 +726,11 @@ export const PaperTradingPage: React.FC = () => {
                   <th className="px-3 py-2">Forecast vs Outcome</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-[rgba(155,177,215,0.08)]">
+              <tbody className="divide-y divide-slate-100 dark:divide-[rgba(244,239,229,0.08)]">
                 {state.orders.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="px-3 py-6 text-center text-[#6E7D96] dark:text-[#A5B1C7]">
-                      No orders executed yet.
+                    <td colSpan={7} className="px-3 py-6 text-center text-[#635B50] dark:text-[#C6BEB0]">
+                      0 orders executed. Fills use the live or delayed quote when available, else the latest seed close, with {state.settings.brokeragePct}% brokerage and {state.settings.slippagePct}% slippage.
                     </td>
                   </tr>
                 ) : (
@@ -738,8 +738,8 @@ export const PaperTradingPage: React.FC = () => {
                     const lf = ord.linkedForecast;
                     const entry = lf ? ledgerById.get(lf.ledgerEntryId) : undefined;
                     return (
-                      <tr key={ord.id} className="hover:bg-[#F7F9FC] dark:hover:bg-[#131E33]/50">
-                        <td className="px-3 py-2.5 font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                      <tr key={ord.id} className="hover:bg-[#F7F9FC] dark:hover:bg-[#282520]/50">
+                        <td className="px-3 py-2.5 font-mono-tabular text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                           {new Date(ord.timestamp).toLocaleString('en-IN', {
                             dateStyle: 'short',
                             timeStyle: 'short',
@@ -749,20 +749,20 @@ export const PaperTradingPage: React.FC = () => {
                           <span
                             className={`mr-1.5 rounded px-1.5 py-0.5 text-[10px] font-bold ${
                               ord.side === 'BUY'
-                                ? 'bg-[#3478F6]/15 text-[#1D5AD1] dark:text-[#4CA5FF]'
+                                ? 'bg-[#2563EB]/15 text-[#1D5AD1] dark:text-[#60A5FA]'
                                 : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'
                             }`}
                           >
                             {ord.side}
                           </span>
-                          <span className="font-mono-tabular font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                          <span className="font-mono-tabular font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                             {ord.quantity} {ord.symbol}
                           </span>
                         </td>
                         <td className="px-3 py-2.5 text-right font-mono-tabular">
                           {formatINR(ord.fillPrice)}
                         </td>
-                        <td className="px-3 py-2.5 text-right font-mono-tabular text-[#6E7D96] dark:text-[#A5B1C7]">
+                        <td className="px-3 py-2.5 text-right font-mono-tabular text-[#635B50] dark:text-[#C6BEB0]">
                           {formatINR(ord.totalFees)}
                         </td>
                         <td className="px-3 py-2.5">
@@ -775,21 +775,21 @@ export const PaperTradingPage: React.FC = () => {
                         <td className="px-3 py-2.5 text-[11px]">
                           {lf ? (
                             <div className="space-y-0.5">
-                              <div className="inline-flex items-center gap-1 font-semibold text-[#B41E8A] dark:text-[#F16BC8]">
+                              <div className="inline-flex items-center gap-1 font-semibold text-[#A91E73] dark:text-[#EC72C5]">
                                 <Link2 className="h-3 w-3" />
                                 {lf.direction} ({Math.round(lf.probUp * 100)}%) · {lf.horizon}
                               </div>
-                              <div className="font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                              <div className="font-mono-tabular text-[10px] text-[#635B50] dark:text-[#C6BEB0]">
                                 {lf.modelLabel} · {formatINR(lf.rangeLow, 0)} to {formatINR(lf.rangeHigh, 0)}
                               </div>
                             </div>
                           ) : (
-                            <span className="text-[#6E7D96] dark:text-[#697790]">Unlinked</span>
+                            <span className="text-[#635B50] dark:text-[#9D9587]">Unlinked</span>
                           )}
                         </td>
                         <td className="px-3 py-2.5 text-[11px]">
                           {!lf ? (
-                            <span className="text-[#6E7D96] dark:text-[#697790]">N/A</span>
+                            <span className="text-[#635B50] dark:text-[#9D9587]">N/A</span>
                           ) : entry?.status === 'matured' ? (
                             <div className="space-y-0.5">
                               <span
@@ -806,12 +806,12 @@ export const PaperTradingPage: React.FC = () => {
                                 )}
                                 {entry.directionHit ? 'Hit' : 'Miss'} ({entry.actualDirection})
                               </span>
-                              <div className="font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                              <div className="font-mono-tabular text-[10px] text-[#635B50] dark:text-[#C6BEB0]">
                                 Actual {entry.actualPrice ? formatINR(entry.actualPrice) : 'N/A'}
                               </div>
                             </div>
                           ) : (
-                            <span className="font-mono-tabular text-[#6E7D96] dark:text-[#A5B1C7]">
+                            <span className="font-mono-tabular text-[#635B50] dark:text-[#C6BEB0]">
                               Pending {entry ? `(matures ${entry.maturityDate})` : ''}
                             </span>
                           )}
@@ -827,17 +827,17 @@ export const PaperTradingPage: React.FC = () => {
 
         {/* Account Settings, Export/Import & In-Page Reset */}
         <section className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <h2 className="font-display text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+          <div className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <h2 className="font-display text-base font-bold text-[#1C1915] dark:text-[#F4EFE5]">
               Execution & Risk Settings
             </h2>
-            <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+            <p className="mt-0.5 text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
               Starting balance ({formatINR(state.settings.startingBalance, 0)}) is locked and editable only during account reset.
             </p>
 
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
               <label className="space-y-1 text-xs">
-                <span className="font-medium text-[#465570] dark:text-[#A5B1C7]">
+                <span className="font-medium text-[#474139] dark:text-[#C6BEB0]">
                   Brokerage (%)
                 </span>
                 <input
@@ -849,11 +849,11 @@ export const PaperTradingPage: React.FC = () => {
                   onChange={(e) =>
                     updateSettings({ brokeragePct: Number(e.target.value) })
                   }
-                  className="h-9 w-full rounded-lg border border-[rgba(11,16,32,0.14)] bg-white px-2.5 font-mono-tabular text-xs dark:border-[rgba(155,177,215,0.18)] dark:bg-[#0D1424] dark:text-[#F5F7FF]"
+                  className="h-9 w-full rounded-lg border border-[rgba(28,25,21,0.14)] bg-[#FCFBF7] px-2.5 font-mono-tabular text-xs dark:border-[rgba(244,239,229,0.18)] dark:bg-[#0D1424] dark:text-[#F4EFE5]"
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-medium text-[#465570] dark:text-[#A5B1C7]">
+                <span className="font-medium text-[#474139] dark:text-[#C6BEB0]">
                   Slippage (%)
                 </span>
                 <input
@@ -865,11 +865,11 @@ export const PaperTradingPage: React.FC = () => {
                   onChange={(e) =>
                     updateSettings({ slippagePct: Number(e.target.value) })
                   }
-                  className="h-9 w-full rounded-lg border border-[rgba(11,16,32,0.14)] bg-white px-2.5 font-mono-tabular text-xs dark:border-[rgba(155,177,215,0.18)] dark:bg-[#0D1424] dark:text-[#F5F7FF]"
+                  className="h-9 w-full rounded-lg border border-[rgba(28,25,21,0.14)] bg-[#FCFBF7] px-2.5 font-mono-tabular text-xs dark:border-[rgba(244,239,229,0.18)] dark:bg-[#0D1424] dark:text-[#F4EFE5]"
                 />
               </label>
               <label className="space-y-1 text-xs">
-                <span className="font-medium text-[#465570] dark:text-[#A5B1C7]">
+                <span className="font-medium text-[#474139] dark:text-[#C6BEB0]">
                   Max Position (%)
                 </span>
                 <input
@@ -881,27 +881,27 @@ export const PaperTradingPage: React.FC = () => {
                   onChange={(e) =>
                     updateSettings({ maxPositionPct: Number(e.target.value) })
                   }
-                  className="h-9 w-full rounded-lg border border-[rgba(11,16,32,0.14)] bg-white px-2.5 font-mono-tabular text-xs dark:border-[rgba(155,177,215,0.18)] dark:bg-[#0D1424] dark:text-[#F5F7FF]"
+                  className="h-9 w-full rounded-lg border border-[rgba(28,25,21,0.14)] bg-[#FCFBF7] px-2.5 font-mono-tabular text-xs dark:border-[rgba(244,239,229,0.18)] dark:bg-[#0D1424] dark:text-[#F4EFE5]"
                 />
               </label>
             </div>
 
-            <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-xs text-[#0A1020] dark:text-[#F5F7FF]">
+            <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-xs text-[#1C1915] dark:text-[#F4EFE5]">
               <input
                 type="checkbox"
                 checked={state.settings.allowShorting}
                 onChange={(e) => updateSettings({ allowShorting: e.target.checked })}
-                className="h-4 w-4 accent-[#3478F6]"
+                className="h-4 w-4 accent-[#2563EB]"
               />
               <span>Allow short selling (default off)</span>
             </label>
           </div>
 
-          <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <h2 className="font-display text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+          <div className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <h2 className="font-display text-base font-bold text-[#1C1915] dark:text-[#F4EFE5]">
               Backup & Reset
             </h2>
-            <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+            <p className="mt-0.5 text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
               Versioned local storage export/import (schema v{state.schemaVersion}).
             </p>
 
@@ -909,7 +909,7 @@ export const PaperTradingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleExport}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(11,16,32,0.12)] px-3 text-xs font-semibold text-[#0A1020] hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.18)] dark:text-[#F5F7FF] dark:hover:bg-[#131E33]"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(28,25,21,0.12)] px-3 text-xs font-semibold text-[#1C1915] hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.18)] dark:text-[#F4EFE5] dark:hover:bg-[#282520]"
               >
                 <Download className="h-3.5 w-3.5" />
                 Export JSON
@@ -917,7 +917,7 @@ export const PaperTradingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(11,16,32,0.12)] px-3 text-xs font-semibold text-[#0A1020] hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.18)] dark:text-[#F5F7FF] dark:hover:bg-[#131E33]"
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(28,25,21,0.12)] px-3 text-xs font-semibold text-[#1C1915] hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.18)] dark:text-[#F4EFE5] dark:hover:bg-[#282520]"
               >
                 <Upload className="h-3.5 w-3.5" />
                 Import File
@@ -932,7 +932,7 @@ export const PaperTradingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowImportBox((v) => !v)}
-                className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[rgba(11,16,32,0.12)] px-3 text-xs font-medium text-[#465570] hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.18)] dark:text-[#A5B1C7] dark:hover:bg-[#131E33]"
+                className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-[rgba(28,25,21,0.12)] px-3 text-xs font-medium text-[#474139] hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.18)] dark:text-[#C6BEB0] dark:hover:bg-[#282520]"
               >
                 {showImportBox ? 'Hide JSON Paste' : 'Paste JSON'}
               </button>
@@ -968,12 +968,12 @@ export const PaperTradingPage: React.FC = () => {
                   onChange={(e) => setImportText(e.target.value)}
                   rows={4}
                   placeholder='{"schemaVersion": 1, ...}'
-                  className="w-full rounded-lg border border-[rgba(11,16,32,0.14)] bg-[#F7F9FC] p-2.5 font-mono-tabular text-[11px] dark:border-[rgba(155,177,215,0.18)] dark:bg-[#0D1424] dark:text-[#F5F7FF]"
+                  className="w-full rounded-lg border border-[rgba(28,25,21,0.14)] bg-[#F7F9FC] p-2.5 font-mono-tabular text-[11px] dark:border-[rgba(244,239,229,0.18)] dark:bg-[#0D1424] dark:text-[#F4EFE5]"
                 />
                 <button
                   type="button"
                   onClick={handleImportPaste}
-                  className="cursor-pointer rounded-lg bg-[#3478F6] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB]"
+                  className="cursor-pointer rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#2563EB]"
                 >
                   Validate & Import JSON
                 </button>
@@ -986,7 +986,7 @@ export const PaperTradingPage: React.FC = () => {
                   Confirm full paper account reset? This clears all paper orders and resets cash.
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className="text-[11px] text-[#465570] dark:text-[#A5B1C7]">
+                  <label className="text-[11px] text-[#474139] dark:text-[#C6BEB0]">
                     New starting balance (INR)
                   </label>
                   <input
@@ -995,7 +995,7 @@ export const PaperTradingPage: React.FC = () => {
                     step={1000}
                     value={resetBalanceInput}
                     onChange={(e) => setResetBalanceInput(e.target.value)}
-                    className="h-8 w-40 rounded-md border border-rose-500/35 bg-white px-2 font-mono-tabular text-xs dark:bg-[#10182B] dark:text-[#F5F7FF]"
+                    className="h-8 w-40 rounded-md border border-rose-500/35 bg-[#FCFBF7] px-2 font-mono-tabular text-xs dark:bg-[#201E1A] dark:text-[#F4EFE5]"
                   />
                 </div>
                 {resetError && (
@@ -1014,7 +1014,7 @@ export const PaperTradingPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setConfirmResetOpen(false)}
-                    className="cursor-pointer rounded-md border border-[rgba(11,16,32,0.14)] bg-white px-3 py-1.5 text-xs font-medium text-[#465570] dark:border-[rgba(155,177,215,0.2)] dark:bg-[#10182B] dark:text-[#A5B1C7]"
+                    className="cursor-pointer rounded-md border border-[rgba(28,25,21,0.14)] bg-[#FCFBF7] px-3 py-1.5 text-xs font-medium text-[#474139] dark:border-[rgba(244,239,229,0.2)] dark:bg-[#201E1A] dark:text-[#C6BEB0]"
                   >
                     Cancel
                   </button>

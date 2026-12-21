@@ -68,15 +68,15 @@ export const PredictionHistoryPage: React.FC = () => {
   return (
     <PageTransition>
       <div className="space-y-6">
-        <div className="flex flex-col justify-between gap-4 border-b border-[rgba(11,16,32,0.08)] pb-4 sm:flex-row sm:items-end dark:border-[rgba(155,177,215,0.12)]">
+        <div className="flex flex-col justify-between gap-4 border-b border-[rgba(28,25,21,0.08)] pb-4 sm:flex-row sm:items-end dark:border-[rgba(244,239,229,0.12)]">
           <div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#1C1915] dark:text-[#F4EFE5]">
                 Prediction Ledger & Calibration
               </h1>
               <AISignalTag label="Immutable Audit Log" compact />
             </div>
-            <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
+            <p className="mt-1 text-sm text-[#474139] dark:text-[#C6BEB0]">
               Hash-stamped volatility range forecasts stored locally, auto-scored after maturity, alongside calibration diagnostics.
             </p>
           </div>
@@ -87,7 +87,7 @@ export const PredictionHistoryPage: React.FC = () => {
               setLedgerEntries(res.entries);
               saveLocalLedger(res.entries);
             }}
-            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#3478F6]/35 bg-white px-3 text-xs font-medium text-[#3478F6] hover:bg-[#EDF2FA] dark:border-[#4CA5FF]/35 dark:bg-[#10182B] dark:text-[#4CA5FF]"
+            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#2563EB]/35 bg-[#FCFBF7] px-3 text-xs font-medium text-[#2563EB] hover:bg-[#EBE6DA] dark:border-[#60A5FA]/35 dark:bg-[#201E1A] dark:text-[#60A5FA]"
           >
             <ShieldCheck className="h-3.5 w-3.5" />
             Re-score Matured Entries
@@ -96,33 +96,33 @@ export const PredictionHistoryPage: React.FC = () => {
 
         {/* User Immutable Prediction Ledger + Calibration Reliability Diagram */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-7 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
+          <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 lg:col-span-7 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(28,25,21,0.08)] pb-3 dark:border-[rgba(244,239,229,0.12)]">
               <div>
-                <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                   Your Immutable Prediction Ledger ({ledgerEntries.length})
                 </h2>
-                <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                <p className="text-xs text-[#635B50] dark:text-[#C6BEB0]">
                   Every entry saved from AI Predictions is locked with a deterministic hash and scored only after maturity.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => navigate('/predictions')}
-                className="cursor-pointer text-xs font-medium text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+                className="cursor-pointer text-xs font-medium text-[#2563EB] hover:underline dark:text-[#60A5FA]"
               >
                 + Record Forecast
               </button>
             </div>
 
             {ledgerEntries.length === 0 ? (
-              <div className="py-10 text-center text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-                No forecasts recorded yet. Visit <strong className="text-[#0A1020] dark:text-[#F5F7FF]">AI Predictions</strong> and click "Save to Ledger" to lock an auditable entry.
+              <div className="py-10 text-center text-xs text-[#635B50] dark:text-[#C6BEB0]">
+                0 forecasts locked in the ledger. Open <strong className="text-[#1C1915] dark:text-[#F4EFE5]">AI Predictions</strong> and save a 1D, 5D, or 21D forecast to record a timestamped entry.
               </div>
             ) : (
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full min-w-[580px] text-left text-xs">
-                  <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
+                  <thead className="border-b border-[rgba(28,25,21,0.08)] text-[#635B50] dark:border-[rgba(244,239,229,0.1)] dark:text-[#9D9587]">
                     <tr>
                       <th className="pb-2 font-medium">Symbol</th>
                       <th className="pb-2 font-medium">Horizon</th>
@@ -133,10 +133,10 @@ export const PredictionHistoryPage: React.FC = () => {
                       <th className="pb-2 text-right font-medium">Hash</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.08)]">
+                  <tbody className="divide-y divide-[rgba(28,25,21,0.06)] dark:divide-[rgba(244,239,229,0.08)]">
                     {ledgerEntries.map((entry) => (
                       <tr key={entry.id}>
-                        <td className="py-2 font-semibold text-[#3478F6] dark:text-[#4CA5FF]">
+                        <td className="py-2 font-semibold text-[#2563EB] dark:text-[#60A5FA]">
                           {entry.symbol}
                         </td>
                         <td className="py-2 font-mono-tabular">{entry.horizon}</td>
@@ -146,7 +146,7 @@ export const PredictionHistoryPage: React.FC = () => {
                         <td className="py-2 text-right font-mono-tabular">
                           {formatINR(entry.rangeLow, 0)} - {formatINR(entry.rangeHigh, 0)}
                         </td>
-                        <td className="py-2 text-right font-mono-tabular text-[#6E7D96] dark:text-[#A5B1C7]">
+                        <td className="py-2 text-right font-mono-tabular text-[#635B50] dark:text-[#C6BEB0]">
                           {entry.maturityDate}
                         </td>
                         <td className="py-2 pl-3">
@@ -166,7 +166,7 @@ export const PredictionHistoryPage: React.FC = () => {
                             </span>
                           )}
                         </td>
-                        <td className="py-2 text-right font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#697790]">
+                        <td className="py-2 text-right font-mono-tabular text-[10px] text-[#635B50] dark:text-[#9D9587]">
                           {entry.hash.slice(0, 8)}
                         </td>
                       </tr>
@@ -177,12 +177,12 @@ export const PredictionHistoryPage: React.FC = () => {
             )}
           </section>
 
-          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+          <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 lg:col-span-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
               Reliability & Calibration Verdict
             </h2>
-            <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-              Matured ledger entries: <strong className="font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">{calibration.maturedCount}</strong>
+            <p className="mt-1 text-xs text-[#635B50] dark:text-[#C6BEB0]">
+              Matured ledger entries: <strong className="font-mono-tabular text-[#1C1915] dark:text-[#F4EFE5]">{calibration.maturedCount}</strong>
               {calibration.overallHitRatePct !== null
                 ? ` · Realized hit rate: ${calibration.overallHitRatePct}%`
                 : ''}
@@ -199,19 +199,19 @@ export const PredictionHistoryPage: React.FC = () => {
                 role="img"
                 aria-label="Calibration reliability diagram comparing stated confidence to realized hit rate"
               >
-                <line x1="40" y1="150" x2="300" y2="150" stroke="#697790" strokeOpacity="0.4" />
-                <line x1="40" y1="15" x2="40" y2="150" stroke="#697790" strokeOpacity="0.4" />
+                <line x1="40" y1="150" x2="300" y2="150" stroke="#9D9587" strokeOpacity="0.4" />
+                <line x1="40" y1="15" x2="40" y2="150" stroke="#9D9587" strokeOpacity="0.4" />
                 {/* Ideal diagonal */}
                 <line
                   x1="40"
                   y1="150"
                   x2="300"
                   y2="15"
-                  stroke="#4CA5FF"
+                  stroke="#60A5FA"
                   strokeDasharray="4 4"
                   strokeOpacity="0.65"
                 />
-                <text x="296" y="28" textAnchor="end" className="fill-[#6E7D96] text-[9px]">
+                <text x="296" y="28" textAnchor="end" className="fill-[#635B50] text-[9px]">
                   Perfect calibration
                 </text>
                 {calibration.bins.map((bin) => {
@@ -220,14 +220,14 @@ export const PredictionHistoryPage: React.FC = () => {
                   const y = 150 - (bin.realizedHitRatePct / 100) * 135;
                   return (
                     <g key={bin.label}>
-                      <circle cx={x} cy={y} r={5} fill="#F16BC8" />
-                      <text x={x} y={y - 8} textAnchor="middle" className="fill-[#F16BC8] text-[9px] font-mono-tabular">
+                      <circle cx={x} cy={y} r={5} fill="#EC72C5" />
+                      <text x={x} y={y - 8} textAnchor="middle" className="fill-[#EC72C5] text-[9px] font-mono-tabular">
                         n={bin.count}
                       </text>
                     </g>
                   );
                 })}
-                <text x="170" y="172" textAnchor="middle" className="fill-[#6E7D96] text-[10px]">
+                <text x="170" y="172" textAnchor="middle" className="fill-[#635B50] text-[10px]">
                   Stated confidence (%)
                 </text>
               </svg>
@@ -238,10 +238,10 @@ export const PredictionHistoryPage: React.FC = () => {
         {/* Seed Reference Archive (Clearly Labelled) */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+            <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
               Seed Reference Archive (Illustrative Only)
             </h2>
-            <span className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+            <span className="text-xs text-[#635B50] dark:text-[#C6BEB0]">
               Separate from your immutable user ledger above
             </span>
           </div>
@@ -257,14 +257,14 @@ export const PredictionHistoryPage: React.FC = () => {
             ].map((kpi) => (
               <div
                 key={kpi.label}
-                className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]"
+                className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-4 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]"
               >
-                <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">{kpi.label}</div>
+                <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">{kpi.label}</div>
                 <div
                   className={`mt-1 font-mono-tabular text-lg font-bold ${
                     kpi.highlight
-                      ? 'text-[#3478F6] dark:text-[#4CA5FF]'
-                      : 'text-[#0A1020] dark:text-[#F5F7FF]'
+                      ? 'text-[#2563EB] dark:text-[#60A5FA]'
+                      : 'text-[#1C1915] dark:text-[#F4EFE5]'
                   }`}
                 >
                   {kpi.value}
@@ -273,12 +273,12 @@ export const PredictionHistoryPage: React.FC = () => {
             ))}
           </section>
 
-          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+          <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
             <ModelPerformanceTimelineChart records={sampleRecords} />
           </section>
 
-          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 dark:border-[rgba(155,177,215,0.1)]">
+          <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(28,25,21,0.08)] pb-4 dark:border-[rgba(244,239,229,0.1)]">
               <TabPillGuide
                 ariaLabel="Filter by forecast outcome"
                 value={outcomeFilter}
@@ -308,7 +308,7 @@ export const PredictionHistoryPage: React.FC = () => {
 
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
+                <thead className="border-b border-[rgba(28,25,21,0.08)] text-[#635B50] dark:border-[rgba(244,239,229,0.1)] dark:text-[#9D9587]">
                   <tr>
                     <th className="pb-2.5 font-medium">Stock</th>
                     <th className="pb-2.5 font-medium">Date</th>
@@ -321,25 +321,25 @@ export const PredictionHistoryPage: React.FC = () => {
                     <th className="pb-2.5 text-right font-medium">Abs Error</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.07)]">
+                <tbody className="divide-y divide-[rgba(28,25,21,0.06)] dark:divide-[rgba(244,239,229,0.07)]">
                   {filtered.map((r) => (
                     <tr
                       key={r.id}
-                      className="hover:bg-[#EDF2FA]/55 dark:hover:bg-[#1A2942]/45"
+                      className="hover:bg-[#EBE6DA]/55 dark:hover:bg-[#312D27]/45"
                     >
                       <td className="py-2.5">
                         <button
                           type="button"
                           onClick={() => navigate(`/stocks/${r.symbol}`)}
-                          className="cursor-pointer font-semibold text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+                          className="cursor-pointer font-semibold text-[#2563EB] hover:underline dark:text-[#60A5FA]"
                         >
                           {r.symbol}
                         </button>
                       </td>
-                      <td className="py-2.5 font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
+                      <td className="py-2.5 font-mono-tabular text-[#474139] dark:text-[#C6BEB0]">
                         {r.predictionDate}
                       </td>
-                      <td className="py-2.5 font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
+                      <td className="py-2.5 font-mono-tabular text-[#1C1915] dark:text-[#F4EFE5]">
                         {r.horizon}
                       </td>
                       <td className="py-2.5">
@@ -348,10 +348,10 @@ export const PredictionHistoryPage: React.FC = () => {
                       <td className="py-2.5">
                         <DirectionIndicator direction={r.actualDirection} compact />
                       </td>
-                      <td className="py-2.5 text-right font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
+                      <td className="py-2.5 text-right font-mono-tabular text-[#474139] dark:text-[#C6BEB0]">
                         {formatINR(r.predictedLow, 0)} - {formatINR(r.predictedHigh, 0)}
                       </td>
-                      <td className="py-2.5 text-right font-mono-tabular font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                      <td className="py-2.5 text-right font-mono-tabular font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                         {formatINR(r.actualPrice)}
                       </td>
                       <td
@@ -359,13 +359,13 @@ export const PredictionHistoryPage: React.FC = () => {
                           r.outcome === 'Missed'
                             ? 'text-rose-600 dark:text-rose-400'
                             : r.outcome === 'Directional Hit'
-                              ? 'text-teal-700 dark:text-[#48D9E8]'
+                              ? 'text-teal-700 dark:text-[#4CC9D6]'
                               : 'text-emerald-600 dark:text-emerald-400'
                         }`}
                       >
                         {r.outcome}
                       </td>
-                      <td className="py-2.5 text-right font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
+                      <td className="py-2.5 text-right font-mono-tabular text-[#1C1915] dark:text-[#F4EFE5]">
                         {r.errorPct.toFixed(2)}%
                       </td>
                     </tr>

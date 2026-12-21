@@ -39,7 +39,7 @@ export const CalibrationPlot: React.FC<{
               y2={toY(t)}
               stroke="currentColor"
               strokeDasharray="3 3"
-              className="text-slate-200 dark:text-[rgba(155,177,215,0.12)]"
+              className="text-slate-200 dark:text-[rgba(244,239,229,0.12)]"
             />
             <line
               x1={toX(t)}
@@ -48,13 +48,13 @@ export const CalibrationPlot: React.FC<{
               y2={height - padB}
               stroke="currentColor"
               strokeDasharray="3 3"
-              className="text-slate-200 dark:text-[rgba(155,177,215,0.12)]"
+              className="text-slate-200 dark:text-[rgba(244,239,229,0.12)]"
             />
             <text
               x={padL - 6}
               y={toY(t) + 3}
               textAnchor="end"
-              className="fill-[#6E7D96] font-mono-tabular text-[9.5px] dark:fill-[#697790]"
+              className="fill-[#635B50] font-mono-tabular text-[9.5px] dark:fill-[#9D9587]"
             >
               {Math.round(t * 100)}%
             </text>
@@ -62,7 +62,7 @@ export const CalibrationPlot: React.FC<{
               x={toX(t)}
               y={height - padB + 14}
               textAnchor="middle"
-              className="fill-[#6E7D96] font-mono-tabular text-[9.5px] dark:fill-[#697790]"
+              className="fill-[#635B50] font-mono-tabular text-[9.5px] dark:fill-[#9D9587]"
             >
               {Math.round(t * 100)}%
             </text>
@@ -75,7 +75,7 @@ export const CalibrationPlot: React.FC<{
           y1={toY(0)}
           x2={toX(1)}
           y2={toY(1)}
-          stroke="#697790"
+          stroke="#9D9587"
           strokeWidth="1.25"
           strokeDasharray="4 4"
         />
@@ -114,15 +114,15 @@ export const CalibrationPlot: React.FC<{
           x={padL + plotW / 2}
           y={height - 4}
           textAnchor="middle"
-          className="fill-[#6E7D96] text-[10px] dark:fill-[#A5B1C7]"
+          className="fill-[#635B50] text-[10px] dark:fill-[#C6BEB0]"
         >
           Mean Predicted Prob(Up)
         </text>
       </svg>
 
-      <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+      <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-0 w-4 border-t border-dashed border-[#697790]" />
+          <span className="h-0 w-4 border-t border-dashed border-[#9D9587]" />
           Perfect calibration
         </span>
         {series.map((s) => (

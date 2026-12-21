@@ -155,10 +155,10 @@ export const PredictionsPage: React.FC = () => {
     <PageTransition>
       <div className="space-y-6">
         {/* Header & Controls */}
-        <div className="flex flex-col justify-between gap-4 border-b border-[rgba(11,16,32,0.08)] pb-4 lg:flex-row lg:items-end dark:border-[rgba(155,177,215,0.12)]">
+        <div className="flex flex-col justify-between gap-4 border-b border-[rgba(28,25,21,0.08)] pb-4 lg:flex-row lg:items-end dark:border-[rgba(244,239,229,0.12)]">
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#1C1915] dark:text-[#F4EFE5]">
                 AI Predictions & Reasoning
               </h1>
               <AISignalTag label="Volatility-Based Range" compact />
@@ -168,7 +168,7 @@ export const PredictionsPage: React.FC = () => {
                 ageDays={mlState.ageDays}
               />
             </div>
-            <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
+            <p className="mt-1 text-sm text-[#474139] dark:text-[#C6BEB0]">
               Realized volatility range cone (not a price target), ML probability and direction when loaded, and immutable ledger recording.
             </p>
           </div>
@@ -178,7 +178,7 @@ export const PredictionsPage: React.FC = () => {
               aria-label="Select stock or index for prediction"
               value={symbol}
               onChange={(e) => handleSymbolChange(e.target.value)}
-              className="h-9 w-full sm:w-64 rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-3 text-xs font-medium text-[#0A1020] focus:border-[#3478F6] focus:outline-none dark:border-[rgba(155,177,215,0.15)] dark:bg-[#10182B] dark:text-[#F5F7FF]"
+              className="h-9 w-full sm:w-64 rounded-lg border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] px-3 text-xs font-medium text-[#1C1915] focus:border-[#2563EB] focus:outline-none dark:border-[rgba(244,239,229,0.15)] dark:bg-[#201E1A] dark:text-[#F4EFE5]"
             >
               <optgroup label="Benchmark Indices">
                 {indices.map((idx) => (
@@ -243,19 +243,19 @@ export const PredictionsPage: React.FC = () => {
         {/* Prediction Overview Strip */}
         <SignalSweepPanel
           sweepKey={evalCount}
-          className="grid grid-cols-2 gap-4 rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 sm:grid-cols-3 lg:grid-cols-6 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]"
+          className="grid grid-cols-2 gap-4 rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 sm:grid-cols-3 lg:grid-cols-6 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]"
         >
           <div>
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+            <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">
               {matchedIndex ? 'Index · Current' : 'Stock · Current'}
             </div>
-            <div className="mt-1 font-mono-tabular text-sm font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+            <div className="mt-1 font-mono-tabular text-sm font-bold text-[#1C1915] dark:text-[#F4EFE5]">
               {prediction.symbol} · {formatTarget(prediction.currentPrice)}
             </div>
           </div>
 
           <div>
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+            <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">
               {consensus.available ? `ML Direction (${consensus.mlHorizon})` : 'Baseline Direction'}
             </div>
             <div className="mt-1 text-sm">
@@ -264,10 +264,10 @@ export const PredictionsPage: React.FC = () => {
           </div>
 
           <div>
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+            <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">
               Cone Midpoint ({horizon})
             </div>
-            <div className="mt-1 flex items-center gap-2 font-mono-tabular text-sm font-bold text-[#C83D9A] dark:text-[#F16BC8]">
+            <div className="mt-1 flex items-center gap-2 font-mono-tabular text-sm font-bold text-[#C83D9A] dark:text-[#EC72C5]">
               <span>{formatTarget(prediction.centralTarget)}</span>
               <SignedDeltaText
                 value={expectedDeltaPct}
@@ -278,28 +278,28 @@ export const PredictionsPage: React.FC = () => {
           </div>
 
           <div>
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+            <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">
               1-Sigma Vol Cone
             </div>
-            <div className="mt-1 font-mono-tabular text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+            <div className="mt-1 font-mono-tabular text-sm font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
               {formatTarget(prediction.expectedLow, 0)} - {formatTarget(prediction.expectedHigh, 0)}
             </div>
           </div>
 
           <div>
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+            <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">
               {consensus.available ? 'ML Prob(Up) & Conf.' : 'Vol-Derived Score'}
             </div>
-            <div className="mt-1 text-sm font-semibold text-[#3478F6] dark:text-[#4CA5FF]">
+            <div className="mt-1 text-sm font-semibold text-[#2563EB] dark:text-[#60A5FA]">
               {displayConfidence} ({displayProbPct}%)
             </div>
           </div>
 
           <div>
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+            <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">
               Risk Class · Source
             </div>
-            <div className="mt-1 text-xs font-medium text-[#465570] dark:text-[#A5B1C7]">
+            <div className="mt-1 text-xs font-medium text-[#474139] dark:text-[#C6BEB0]">
               {prediction.riskClass} · {consensus.source === 'ml' ? 'ML Artifact' : consensus.source === 'ml-stale' ? 'ML (Stale)' : 'Rule Baseline'}
             </div>
           </div>
@@ -309,17 +309,17 @@ export const PredictionsPage: React.FC = () => {
         <SkeletonHandoff
           loading={loading}
           skeleton={
-            <div className="h-[380px] rounded-xl border border-[rgba(11,16,32,0.09)] bg-white dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]" />
+            <div className="h-[380px] rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]" />
           }
         >
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-8 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
+            <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 lg:col-span-8 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(28,25,21,0.08)] pb-3 dark:border-[rgba(244,239,229,0.12)]">
                 <div>
-                  <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                     Historical Price (Blue) vs Volatility-Based Range Cone (Pink)
                   </h2>
-                  <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                  <p className="text-xs text-[#635B50] dark:text-[#C6BEB0]">
                     Derived from 60-day realized daily stdev scaled by sqrt(horizon). Volatility-based range, not a price target.
                   </p>
                 </div>
@@ -335,22 +335,22 @@ export const PredictionsPage: React.FC = () => {
             </section>
 
             {/* Confidence & Model Agreement Matrix */}
-            <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+            <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 lg:col-span-4 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+              <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                 {consensus.available ? 'ML Probability Consensus' : 'Rule Baseline Consensus'}
               </h2>
-              <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+              <p className="mt-1 text-xs text-[#635B50] dark:text-[#C6BEB0]">
                 {consensus.available
                   ? `Trained classifier probability of positive ${consensus.mlHorizon} forward return. Not a price target.`
                   : 'ML artifacts are not loaded. Showing deterministic candle-based rule signals (zero random noise).'}
               </p>
 
-              <div className="mt-4 rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-4 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]">
+              <div className="mt-4 rounded-md border border-[rgba(28,25,21,0.08)] bg-[#EBE6DA]/70 p-4 dark:border-[rgba(244,239,229,0.12)] dark:bg-[#282520]">
                 <div className="flex items-baseline justify-between">
-                  <span className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                  <span className="text-xs text-[#635B50] dark:text-[#C6BEB0]">
                     {consensus.available ? 'Ensemble Prob(Up)' : 'Baseline Tilt'}
                   </span>
-                  <span className="font-mono-tabular text-2xl font-bold text-[#C83D9A] dark:text-[#F16BC8]">
+                  <span className="font-mono-tabular text-2xl font-bold text-[#C83D9A] dark:text-[#EC72C5]">
                     {displayProbPct}%
                   </span>
                 </div>
@@ -363,8 +363,8 @@ export const PredictionsPage: React.FC = () => {
                         key={tier}
                         className={`rounded-md py-1.5 text-center text-[11px] font-medium ${
                           active
-                            ? 'bg-[#3478F6] text-white'
-                            : 'bg-white/70 text-[#6E7D96] dark:bg-[#0B1020] dark:text-[#697790]'
+                            ? 'bg-[#2563EB] text-white'
+                            : 'bg-white/70 text-[#635B50] dark:bg-[#1A1815] dark:text-[#9D9587]'
                         }`}
                       >
                         {tier}
@@ -375,21 +375,21 @@ export const PredictionsPage: React.FC = () => {
               </div>
 
               {/* Per-Model Probability Votes */}
-              <div className="mt-4 space-y-2 border-t border-[rgba(11,16,32,0.08)] pt-4 dark:border-[rgba(155,177,215,0.12)]">
+              <div className="mt-4 space-y-2 border-t border-[rgba(28,25,21,0.08)] pt-4 dark:border-[rgba(244,239,229,0.12)]">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <span className="font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                     {consensus.models.length} {consensus.available ? 'ML Models' : 'Rule Baselines'}
                   </span>
                   <button
                     type="button"
                     onClick={() => navigate(`/models?symbol=${encodeURIComponent(symbol)}`)}
-                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+                    className="inline-flex cursor-pointer items-center gap-1 text-[11px] text-[#2563EB] hover:underline dark:text-[#60A5FA]"
                   >
                     Model Arena
                     <ArrowRight className="h-3 w-3" />
                   </button>
                 </div>
-                <div className="flex items-center justify-between font-mono-tabular text-xs text-[#465570] dark:text-[#A5B1C7]">
+                <div className="flex items-center justify-between font-mono-tabular text-xs text-[#474139] dark:text-[#C6BEB0]">
                   <span className="text-emerald-600 dark:text-emerald-400">
                     Bull: {mlProbBullCount}
                   </span>
@@ -401,11 +401,11 @@ export const PredictionsPage: React.FC = () => {
                 <div className="space-y-1.5 pt-1">
                   {consensus.models.map((m) => (
                     <div key={m.modelKey} className="flex items-center justify-between text-[11px]">
-                      <span className="truncate text-[#0A1020] dark:text-[#F5F7FF]">
+                      <span className="truncate text-[#1C1915] dark:text-[#F4EFE5]">
                         {m.modelLabel}
                       </span>
                       <div className="flex shrink-0 items-center gap-2 font-mono-tabular">
-                        <span className="text-[#465570] dark:text-[#A5B1C7]">
+                        <span className="text-[#474139] dark:text-[#C6BEB0]">
                           {(m.probUp * 100).toFixed(1)}%
                         </span>
                         <DirectionIndicator direction={m.direction} compact />
@@ -413,11 +413,11 @@ export const PredictionsPage: React.FC = () => {
                     </div>
                   ))}
                 </div>
-                <div className="flex justify-between pt-1 text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                <div className="flex justify-between pt-1 text-[11px] text-[#635B50] dark:text-[#9D9587]">
                   <span>Generation Anchor</span>
                   <span className="font-mono-tabular">{prediction.generationDate}</span>
                 </div>
-                <div className="flex justify-between text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                <div className="flex justify-between text-[11px] text-[#635B50] dark:text-[#9D9587]">
                   <span>Evaluation Run</span>
                   <span className="font-mono-tabular">#{evalCount + 1} · {prediction.lastUpdated}</span>
                 </div>
@@ -445,11 +445,11 @@ export const PredictionsPage: React.FC = () => {
             />
           </div>
 
-          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+          <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 lg:col-span-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
               Conditional Scenario Paths ({horizon})
             </h2>
-            <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+            <p className="mt-1 text-xs text-[#635B50] dark:text-[#C6BEB0]">
               Divergent outcomes under differing simulated macro & volatility conditions.
             </p>
 
@@ -457,10 +457,10 @@ export const PredictionsPage: React.FC = () => {
               {prediction.scenarios.map((sc) => (
                 <div
                   key={sc.name}
-                  className="rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/50 p-4 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]"
+                  className="rounded-md border border-[rgba(28,25,21,0.08)] bg-[#EBE6DA]/50 p-4 dark:border-[rgba(244,239,229,0.12)] dark:bg-[#282520]"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    <span className="text-sm font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                       {sc.name} Case
                     </span>
                     <div className="flex items-center gap-2 font-mono-tabular text-sm font-bold">
@@ -471,10 +471,10 @@ export const PredictionsPage: React.FC = () => {
                       />
                     </div>
                   </div>
-                  <div className="mt-1 text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                  <div className="mt-1 text-[11px] text-[#635B50] dark:text-[#9D9587]">
                     {sc.probabilityNote}
                   </div>
-                  <ul className="mt-2.5 space-y-1 text-xs text-[#465570] dark:text-[#A5B1C7]">
+                  <ul className="mt-2.5 space-y-1 text-xs text-[#474139] dark:text-[#C6BEB0]">
                     {sc.assumptions.map((a) => (
                       <li key={a}>· {a}</li>
                     ))}
@@ -486,7 +486,7 @@ export const PredictionsPage: React.FC = () => {
         </div>
 
         {/* Disclaimer */}
-        <div className="flex items-center gap-2.5 rounded-xl border border-[rgba(11,16,32,0.09)] bg-white px-4 py-3 text-xs text-[#465570] dark:border-[rgba(155,177,215,0.12)] dark:bg-[#10182B] dark:text-[#A5B1C7]">
+        <div className="flex items-center gap-2.5 rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] px-4 py-3 text-xs text-[#474139] dark:border-[rgba(244,239,229,0.12)] dark:bg-[#201E1A] dark:text-[#C6BEB0]">
           <AlertCircle className="h-4 w-4 shrink-0 text-amber-500" />
           <span>
             AI-generated forecasts are illustrative simulated estimates, not guarantees or investment advice. Market conditions can shift rapidly.

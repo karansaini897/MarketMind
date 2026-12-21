@@ -57,13 +57,13 @@ const SettingsPage = lazy(() =>
 
 const RouteLoadingFallback: React.FC = () => (
   <div className="space-y-4">
-    <div className="shimmer-wave h-10 w-64 rounded-lg bg-slate-200 dark:bg-[#161A22]" />
+    <div className="shimmer-wave h-10 w-64 rounded-lg bg-[#DDD6C6] dark:bg-[#282520]" />
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <div className="shimmer-wave h-28 rounded-xl bg-slate-200 dark:bg-[#161A22]" />
-      <div className="shimmer-wave h-28 rounded-xl bg-slate-200 dark:bg-[#161A22]" />
-      <div className="shimmer-wave h-28 rounded-xl bg-slate-200 dark:bg-[#161A22]" />
+      <div className="shimmer-wave h-28 rounded-md bg-[#DDD6C6] dark:bg-[#282520]" />
+      <div className="shimmer-wave h-28 rounded-md bg-[#DDD6C6] dark:bg-[#282520]" />
+      <div className="shimmer-wave h-28 rounded-md bg-[#DDD6C6] dark:bg-[#282520]" />
     </div>
-    <div className="shimmer-wave h-80 rounded-xl bg-slate-200 dark:bg-[#161A22]" />
+    <div className="shimmer-wave h-80 rounded-md bg-[#DDD6C6] dark:bg-[#282520]" />
   </div>
 );
 
@@ -84,12 +84,12 @@ const LazyPaperDrawerMount: React.FC = () => {
 };
 
 const LandingLoadingFallback: React.FC = () => (
-  <div className="min-h-screen bg-[#070A12] px-6 py-16">
+  <div className="min-h-screen bg-[#141311] px-6 py-16">
     <div className="mx-auto max-w-[1280px] space-y-6">
-      <div className="shimmer-wave h-8 w-44 rounded-lg bg-[#10182B]" />
-      <div className="shimmer-wave h-16 max-w-xl rounded-xl bg-[#10182B]" />
-      <div className="shimmer-wave h-6 max-w-lg rounded-lg bg-[#10182B]" />
-      <div className="shimmer-wave h-72 rounded-2xl bg-[#10182B]" />
+      <div className="shimmer-wave h-8 w-44 rounded-lg bg-[#201E1A]" />
+      <div className="shimmer-wave h-16 max-w-xl rounded-md bg-[#201E1A]" />
+      <div className="shimmer-wave h-6 max-w-lg rounded-lg bg-[#201E1A]" />
+      <div className="shimmer-wave h-72 rounded-lg bg-[#201E1A]" />
     </div>
   </div>
 );

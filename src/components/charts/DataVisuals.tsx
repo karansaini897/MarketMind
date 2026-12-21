@@ -133,8 +133,8 @@ export const PredictionFanChart: React.FC<{
       >
         <defs>
           <linearGradient id="predPinkBandGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#F16BC8" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#F16BC8" stopOpacity="0.05" />
+            <stop offset="0%" stopColor="#EC72C5" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#EC72C5" stopOpacity="0.05" />
           </linearGradient>
         </defs>
 
@@ -144,7 +144,7 @@ export const PredictionFanChart: React.FC<{
           y={pad.top}
           width={width - pad.right - anchorX}
           height={plotH}
-          className="fill-pink-500/[0.04] dark:fill-[#F16BC8]/[0.05]"
+          className="fill-pink-500/[0.04] dark:fill-[#EC72C5]/[0.05]"
         />
 
         {/* Horizontal gridlines & Y ticks */}
@@ -157,14 +157,14 @@ export const PredictionFanChart: React.FC<{
                 x2={width - pad.right}
                 y1={y}
                 y2={y}
-                className="stroke-slate-200 dark:stroke-[rgba(155,177,215,0.09)]"
+                className="stroke-slate-200 dark:stroke-[rgba(244,239,229,0.09)]"
                 strokeDasharray="3 3"
               />
               <text
                 x={pad.left - 8}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-slate-500 font-mono-tabular text-[10px] dark:fill-[#697790]"
+                className="fill-slate-500 font-mono-tabular text-[10px] dark:fill-[#9D9587]"
               >
                 {Math.round(tick).toLocaleString('en-IN')}
               </text>
@@ -180,7 +180,7 @@ export const PredictionFanChart: React.FC<{
               x2={width - pad.right}
               y1={toY(technicalReference)}
               y2={toY(technicalReference)}
-              stroke="#48D9E8"
+              stroke="#4CC9D6"
               strokeDasharray="2 4"
               strokeWidth="1.1"
               opacity={0.75}
@@ -188,7 +188,7 @@ export const PredictionFanChart: React.FC<{
             <text
               x={pad.left + 6}
               y={toY(technicalReference) - 4}
-              fill="#48D9E8"
+              fill="#4CC9D6"
               className="text-[9px] font-mono-tabular"
             >
               SMA20 Ref: {Math.round(technicalReference).toLocaleString('en-IN')}
@@ -202,7 +202,7 @@ export const PredictionFanChart: React.FC<{
           x2={anchorX}
           y1={pad.top}
           y2={pad.top + plotH}
-          stroke="#F16BC8"
+          stroke="#EC72C5"
           strokeDasharray="4 4"
           strokeWidth="1.2"
           opacity={0.7}
@@ -211,7 +211,7 @@ export const PredictionFanChart: React.FC<{
           x={width - pad.right - 6}
           y={pad.top + 12}
           textAnchor="end"
-          className="fill-pink-600 text-[10px] font-medium dark:fill-[#F16BC8]"
+          className="fill-pink-600 text-[10px] font-medium dark:fill-[#EC72C5]"
         >
           Projected Horizon (Simulated AI Band)
         </text>
@@ -231,7 +231,7 @@ export const PredictionFanChart: React.FC<{
         <motion.polyline
           points={actualPts}
           fill="none"
-          className="stroke-blue-600 dark:stroke-[#4CA5FF]"
+          className="stroke-blue-600 dark:stroke-[#60A5FA]"
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -244,7 +244,7 @@ export const PredictionFanChart: React.FC<{
         <motion.polyline
           points={centralPts}
           fill="none"
-          stroke="#F16BC8"
+          stroke="#EC72C5"
           strokeWidth="2.4"
           strokeDasharray="5 4"
           strokeLinecap="round"
@@ -272,7 +272,7 @@ export const PredictionFanChart: React.FC<{
               x={toX(idx)}
               y={height - 8}
               textAnchor={idx === lastIdx ? 'end' : idx === 0 ? 'start' : 'middle'}
-              className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#697790]"
+              className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#9D9587]"
             >
               {series[idx].date.length === 10 ? series[idx].date.slice(5) : series[idx].date}
             </text>
@@ -285,8 +285,8 @@ export const PredictionFanChart: React.FC<{
             cx={anchorX}
             cy={toY(series[anchorIdx].actual as number)}
             r="4.2"
-            fill="#F16BC8"
-            stroke="#070A12"
+            fill="#EC72C5"
+            stroke="#141311"
             strokeWidth="1.5"
           />
         )}
@@ -316,14 +316,14 @@ export const PredictionFanChart: React.FC<{
               x2={toX(hoverIdx)}
               y1={pad.top}
               y2={pad.top + plotH}
-              className="stroke-slate-400/50 dark:stroke-[#A5B1C7]/35"
+              className="stroke-slate-400/50 dark:stroke-[#C6BEB0]/35"
             />
             {activePoint.actual !== undefined && (
               <circle
                 cx={toX(hoverIdx)}
                 cy={toY(activePoint.actual)}
                 r="4"
-                fill="#4CA5FF"
+                fill="#60A5FA"
               />
             )}
             {activePoint.predictedCentral !== undefined && (
@@ -331,7 +331,7 @@ export const PredictionFanChart: React.FC<{
                 cx={toX(hoverIdx)}
                 cy={toY(activePoint.predictedCentral)}
                 r="4"
-                fill="#F16BC8"
+                fill="#EC72C5"
               />
             )}
           </g>
@@ -339,15 +339,15 @@ export const PredictionFanChart: React.FC<{
       </svg>
 
       {activePoint && (
-        <div className="mt-1 flex flex-wrap items-center gap-4 text-[11px] font-mono-tabular text-slate-600 dark:text-[#A5B1C7]">
-          <span className="font-semibold text-slate-900 dark:text-[#F5F7FF]">{activePoint.date}</span>
+        <div className="mt-1 flex flex-wrap items-center gap-4 text-[11px] font-mono-tabular text-slate-600 dark:text-[#C6BEB0]">
+          <span className="font-semibold text-slate-900 dark:text-[#F4EFE5]">{activePoint.date}</span>
           {activePoint.actual !== undefined && (
-            <span className="text-blue-600 dark:text-[#4CA5FF]">
+            <span className="text-blue-600 dark:text-[#60A5FA]">
               Historical: {formatINR(activePoint.actual)}
             </span>
           )}
           {activePoint.predictedCentral !== undefined && (
-            <span className="text-pink-600 dark:text-[#F16BC8]">
+            <span className="text-pink-600 dark:text-[#EC72C5]">
               AI Central: {formatINR(activePoint.predictedCentral)}
             </span>
           )}
@@ -386,7 +386,7 @@ export const SentimentTimelineChart: React.FC<{ data: SentimentTimelinePoint[] }
   return (
     <div>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-mono-tabular text-slate-500 dark:text-[#A5B1C7]">{active.date}</span>
+        <span className="font-mono-tabular text-slate-500 dark:text-[#C6BEB0]">{active.date}</span>
         <div className="flex items-center gap-3 font-mono-tabular text-[11px]">
           <span className="text-emerald-600 dark:text-emerald-400">Bullish {active.bullish}%</span>
           <span className="text-amber-600 dark:text-amber-400">Neutral {active.neutral}%</span>
@@ -401,10 +401,10 @@ export const SentimentTimelineChart: React.FC<{ data: SentimentTimelinePoint[] }
               x2={w - pad.right}
               y1={toY(v)}
               y2={toY(v)}
-              className="stroke-slate-200 dark:stroke-[rgba(155,177,215,0.09)]"
+              className="stroke-slate-200 dark:stroke-[rgba(244,239,229,0.09)]"
               strokeDasharray="3 3"
             />
-            <text x={pad.left - 6} y={toY(v) + 3} textAnchor="end" className="fill-slate-400 text-[9px] font-mono-tabular dark:fill-[#697790]">
+            <text x={pad.left - 6} y={toY(v) + 3} textAnchor="end" className="fill-slate-400 text-[9px] font-mono-tabular dark:fill-[#9D9587]">
               {v}%
             </text>
           </g>
@@ -415,7 +415,7 @@ export const SentimentTimelineChart: React.FC<{ data: SentimentTimelinePoint[] }
         {data.map((d, i) => (
           <g key={d.date}>
             {i % 3 === 0 && (
-              <text x={toX(i)} y={h - 6} textAnchor="middle" className="fill-slate-400 text-[9px] font-mono-tabular dark:fill-[#697790]">
+              <text x={toX(i)} y={h - 6} textAnchor="middle" className="fill-slate-400 text-[9px] font-mono-tabular dark:fill-[#9D9587]">
                 {d.date.slice(5)}
               </text>
             )}
@@ -438,7 +438,7 @@ export const SentimentTimelineChart: React.FC<{ data: SentimentTimelinePoint[] }
 /* ============================================================================
  * 4. ALLOCATION DONUT CHART
  * ========================================================================== */
-const ALLOC_COLORS = ['#4CA5FF', '#F16BC8', '#48D9E8', '#10B981', '#F59E0B', '#8B5CF6', '#94A3B8'];
+const ALLOC_COLORS = ['#60A5FA', '#EC72C5', '#4CC9D6', '#10B981', '#F59E0B', '#8B5CF6', '#94A3B8'];
 
 export const AllocationDonutChart: React.FC<{
   items: { label: string; value: number; weightPct: number }[];
@@ -465,7 +465,7 @@ export const AllocationDonutChart: React.FC<{
             r={r}
             fill="none"
             strokeWidth={strokeWidth}
-            className="stroke-slate-100 dark:stroke-[#1A2942]"
+            className="stroke-slate-100 dark:stroke-[#312D27]"
           />
           {items.map((item, idx) => {
             const pct = Math.max(0, item.weightPct) / 100;
@@ -494,10 +494,10 @@ export const AllocationDonutChart: React.FC<{
           })}
         </svg>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-[10px] text-slate-500 dark:text-[#A5B1C7]">
+          <span className="text-[10px] text-slate-500 dark:text-[#C6BEB0]">
             {hoveredIdx !== null ? items[hoveredIdx]?.label : centerTitle}
           </span>
-          <span className="mt-0.5 font-mono-tabular text-sm font-semibold text-slate-900 dark:text-[#F5F7FF]">
+          <span className="mt-0.5 font-mono-tabular text-sm font-semibold text-slate-900 dark:text-[#F4EFE5]">
             {hoveredIdx !== null ? `${items[hoveredIdx]?.weightPct.toFixed(1)}%` : centerValue}
           </span>
         </div>
@@ -509,16 +509,16 @@ export const AllocationDonutChart: React.FC<{
             key={item.label}
             onMouseEnter={() => setHoveredIdx(idx)}
             onMouseLeave={() => setHoveredIdx(null)}
-            className="flex cursor-pointer items-center justify-between rounded px-1.5 py-0.5 transition-colors hover:bg-slate-100 dark:hover:bg-[#1A2942]"
+            className="flex cursor-pointer items-center justify-between rounded px-1.5 py-0.5 transition-colors hover:bg-[#EBE6DA] dark:hover:bg-[#312D27]"
           >
-            <span className="flex items-center gap-2 truncate text-slate-700 dark:text-[#A5B1C7]">
+            <span className="flex items-center gap-2 truncate text-slate-700 dark:text-[#C6BEB0]">
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-xs"
                 style={{ backgroundColor: ALLOC_COLORS[idx % ALLOC_COLORS.length] }}
               />
               <span className="truncate">{item.label}</span>
             </span>
-            <span className="ml-2 shrink-0 font-mono-tabular text-slate-900 dark:text-[#F5F7FF]">
+            <span className="ml-2 shrink-0 font-mono-tabular text-slate-900 dark:text-[#F4EFE5]">
               {item.weightPct.toFixed(1)}%
             </span>
           </li>
@@ -564,10 +564,10 @@ export const DrawdownChart: React.FC<{ data: { date: string; drawdown: number }[
               x2={w - pad.right}
               y1={y}
               y2={y}
-              className="stroke-slate-200 dark:stroke-[rgba(155,177,215,0.09)]"
+              className="stroke-slate-200 dark:stroke-[rgba(244,239,229,0.09)]"
               strokeDasharray="3 3"
             />
-            <text x={pad.left - 6} y={y + 3} textAnchor="end" className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#697790]">
+            <text x={pad.left - 6} y={y + 3} textAnchor="end" className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#9D9587]">
               {val.toFixed(1)}%
             </text>
           </g>
@@ -577,7 +577,7 @@ export const DrawdownChart: React.FC<{ data: { date: string; drawdown: number }[
       <polyline points={linePts} fill="none" stroke="#F43F5E" strokeWidth="1.8" />
       {data.map((d, i) =>
         i === 0 || i === Math.floor(data.length / 2) || i === data.length - 1 ? (
-          <text key={`${d.date}-${i}`} x={toX(i)} y={h - 6} textAnchor="middle" className="fill-slate-400 font-mono-tabular text-[9px] dark:fill-[#697790]">
+          <text key={`${d.date}-${i}`} x={toX(i)} y={h - 6} textAnchor="middle" className="fill-slate-400 font-mono-tabular text-[9px] dark:fill-[#9D9587]">
             {d.date.slice(2, 7)}
           </text>
         ) : null
@@ -596,18 +596,18 @@ export const ReturnDistributionChart: React.FC<{
         const heightPct = Math.max(6, (b.frequency / maxFreq) * 100);
         return (
           <div key={b.bucket} className="flex flex-1 flex-col items-center gap-1.5">
-            <span className="font-mono-tabular text-[10px] text-slate-500 dark:text-[#A5B1C7]">
+            <span className="font-mono-tabular text-[10px] text-slate-500 dark:text-[#C6BEB0]">
               {b.frequency}
             </span>
             <div className="flex h-28 w-full items-end">
               <div
                 style={{ height: `${heightPct}%` }}
                 className={`w-full rounded-t transition-all ${
-                  b.isTail ? 'bg-rose-500/85' : 'bg-blue-600/80 dark:bg-[#4CA5FF]/80'
+                  b.isTail ? 'bg-rose-500/85' : 'bg-blue-600/80 dark:bg-[#60A5FA]/80'
                 }`}
               />
             </div>
-            <span className="font-mono-tabular text-[9px] text-slate-500 dark:text-[#697790] whitespace-nowrap">
+            <span className="font-mono-tabular text-[9px] text-slate-500 dark:text-[#9D9587] whitespace-nowrap">
               {b.bucket}
             </span>
           </div>
@@ -626,11 +626,11 @@ export const CorrelationHeatmap: React.FC<{ data: CorrelationMatrixData }> = ({ 
   );
 
   const cellBg = (v: number) => {
-    if (v >= 0.85) return 'bg-[#3478F6]/85 text-white';
-    if (v >= 0.6) return 'bg-[#4CA5FF]/45 text-slate-900 dark:text-white';
-    if (v >= 0.35) return 'bg-[#4CA5FF]/20 text-slate-800 dark:text-[#F5F7FF]';
-    if (v >= 0.1) return 'bg-slate-200/70 text-slate-700 dark:bg-[#1A2942] dark:text-[#A5B1C7]';
-    return 'bg-[#48D9E8]/20 text-teal-900 dark:text-[#48D9E8]';
+    if (v >= 0.85) return 'bg-[#2563EB]/85 text-white';
+    if (v >= 0.6) return 'bg-[#60A5FA]/45 text-slate-900 dark:text-white';
+    if (v >= 0.35) return 'bg-[#60A5FA]/20 text-slate-800 dark:text-[#F4EFE5]';
+    if (v >= 0.1) return 'bg-[#DDD6C6]/70 text-slate-700 dark:bg-[#312D27] dark:text-[#C6BEB0]';
+    return 'bg-[#4CC9D6]/20 text-teal-900 dark:text-[#4CC9D6]';
   };
 
   return (
@@ -639,9 +639,9 @@ export const CorrelationHeatmap: React.FC<{ data: CorrelationMatrixData }> = ({ 
         <table className="w-full border-collapse text-center font-mono-tabular text-[11px]">
           <thead>
             <tr>
-              <th className="p-1.5 text-left text-slate-400 font-normal dark:text-[#697790]">Ticker</th>
+              <th className="p-1.5 text-left text-slate-400 font-normal dark:text-[#9D9587]">Ticker</th>
               {data.symbols.map((sym) => (
-                <th key={sym} className="p-1.5 font-medium text-slate-600 dark:text-[#A5B1C7]">
+                <th key={sym} className="p-1.5 font-medium text-slate-600 dark:text-[#C6BEB0]">
                   {sym.slice(0, 6)}
                 </th>
               ))}
@@ -650,7 +650,7 @@ export const CorrelationHeatmap: React.FC<{ data: CorrelationMatrixData }> = ({ 
           <tbody>
             {data.symbols.map((rowSym, i) => (
               <tr key={rowSym}>
-                <td className="p-1.5 text-left font-medium text-slate-700 dark:text-[#F5F7FF]">
+                <td className="p-1.5 text-left font-medium text-slate-700 dark:text-[#F4EFE5]">
                   {rowSym}
                 </td>
                 {data.matrix[i].map((val, j) => (
@@ -670,7 +670,7 @@ export const CorrelationHeatmap: React.FC<{ data: CorrelationMatrixData }> = ({ 
           </tbody>
         </table>
       </div>
-      <div className="text-xs text-slate-500 dark:text-[#A5B1C7]">
+      <div className="text-xs text-slate-500 dark:text-[#C6BEB0]">
         {selectedCell
           ? `${data.symbols[selectedCell.i]} vs ${data.symbols[selectedCell.j]} simulated 1Y return correlation: ${selectedCell.val.toFixed(2)}`
           : 'Hover any matrix cell to inspect pair correlation.'}
@@ -684,12 +684,12 @@ export const CorrelationHeatmap: React.FC<{ data: CorrelationMatrixData }> = ({ 
  * ========================================================================== */
 const MODEL_LINE_COLORS = [
   '#94A3B8', // Linear Regression
-  '#48D9E8', // Random Forest (Cyan)
-  '#4CA5FF', // XGBoost (Electric Blue)
+  '#4CC9D6', // Random Forest (Cyan)
+  '#60A5FA', // XGBoost (Electric Blue)
   '#10B981', // LSTM (Emerald)
   '#F59E0B', // GRU (Amber)
   '#8B5CF6', // Transformer (Violet)
-  '#F16BC8', // Ensemble (Neon Pink AI Signature)
+  '#EC72C5', // Ensemble (Neon Pink AI Signature)
 ];
 
 export const ModelComparisonChart: React.FC<{
@@ -702,7 +702,7 @@ export const ModelComparisonChart: React.FC<{
 
   if (visible.length === 0) {
     return (
-      <div className="flex h-60 items-center justify-center rounded-xl border border-dashed border-slate-300 text-xs text-slate-500 dark:border-[rgba(155,177,215,0.16)] dark:text-[#A5B1C7]">
+      <div className="flex h-60 items-center justify-center rounded-md border border-dashed border-slate-300 text-xs text-slate-500 dark:border-[rgba(244,239,229,0.16)] dark:text-[#C6BEB0]">
         Select at least one model below to compare trajectories.
       </div>
     );
@@ -735,10 +735,10 @@ export const ModelComparisonChart: React.FC<{
                 x2={w - pad.right}
                 y1={y}
                 y2={y}
-                className="stroke-slate-200 dark:stroke-[rgba(155,177,215,0.09)]"
+                className="stroke-slate-200 dark:stroke-[rgba(244,239,229,0.09)]"
                 strokeDasharray="3 3"
               />
-              <text x={pad.left - 8} y={y + 4} textAnchor="end" className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#697790]">
+              <text x={pad.left - 8} y={y + 4} textAnchor="end" className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#9D9587]">
                 {Math.round(val).toLocaleString('en-IN')}
               </text>
             </g>
@@ -787,7 +787,7 @@ export const ModelComparisonChart: React.FC<{
             x2={toX(hoverStep)}
             y1={pad.top}
             y2={pad.top + plotH}
-            className="stroke-slate-400/50 dark:stroke-[#A5B1C7]/35"
+            className="stroke-slate-400/50 dark:stroke-[#C6BEB0]/35"
           />
         )}
 
@@ -800,7 +800,7 @@ export const ModelComparisonChart: React.FC<{
                 x={x}
                 y={h - 6}
                 textAnchor="middle"
-                className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#697790]"
+                className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#9D9587]"
               >
                 {i === 0 ? 'Now' : `Step ${i}`}
               </text>
@@ -819,8 +819,8 @@ export const ModelComparisonChart: React.FC<{
       </svg>
 
       {hoverStep !== null && (
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono-tabular text-slate-600 dark:text-[#A5B1C7]">
-          <span className="font-semibold text-slate-900 dark:text-[#F5F7FF]">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono-tabular text-slate-600 dark:text-[#C6BEB0]">
+          <span className="font-semibold text-slate-900 dark:text-[#F4EFE5]">
             {hoverStep === 0 ? 'Baseline' : `Step ${hoverStep}`}
           </span>
           {visible.map((m) => {
@@ -842,7 +842,7 @@ export const ModelComparisonChart: React.FC<{
 /* ============================================================================
  * 8. NORMALIZED COMPARISON CHART (Base 100 Multi-Instrument View)
  * ========================================================================== */
-const COMPARE_COLORS = ['#4CA5FF', '#F16BC8', '#48D9E8', '#10B981', '#F59E0B', '#8B5CF6'];
+const COMPARE_COLORS = ['#60A5FA', '#EC72C5', '#4CC9D6', '#10B981', '#F59E0B', '#8B5CF6'];
 
 export const NormalizedComparisonChart: React.FC<{
   series: NormalizedSeriesItem[];
@@ -868,7 +868,7 @@ export const NormalizedComparisonChart: React.FC<{
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-mono-tabular text-slate-500 dark:text-[#A5B1C7]">
+        <span className="font-mono-tabular text-slate-500 dark:text-[#C6BEB0]">
           Indexed Date: {series[0].points[activeStep]?.date} (Base = 100)
         </span>
         <div className="flex flex-wrap items-center gap-4 font-mono-tabular text-[11px]">
@@ -879,7 +879,7 @@ export const NormalizedComparisonChart: React.FC<{
             return (
               <span key={s.id} className="inline-flex items-center gap-1.5">
                 <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />
-                <span className="font-medium text-slate-800 dark:text-[#F5F7FF]">{s.label}</span>
+                <span className="font-medium text-slate-800 dark:text-[#F4EFE5]">{s.label}</span>
                 <span style={{ color }}>
                   {pt?.value.toFixed(1)} ({delta >= 0 ? '+' : ''}
                   {delta.toFixed(2)}%)
@@ -900,10 +900,10 @@ export const NormalizedComparisonChart: React.FC<{
                 x2={w - pad.right}
                 y1={y}
                 y2={y}
-                className={val === 100 ? 'stroke-slate-400/50 dark:stroke-[#A5B1C7]/35' : 'stroke-slate-200 dark:stroke-[rgba(155,177,215,0.08)]'}
+                className={val === 100 ? 'stroke-slate-400/50 dark:stroke-[#C6BEB0]/35' : 'stroke-slate-200 dark:stroke-[rgba(244,239,229,0.08)]'}
                 strokeDasharray={val === 100 ? '4 4' : '2 3'}
               />
-              <text x={pad.left - 8} y={y + 3} textAnchor="end" className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#697790]">
+              <text x={pad.left - 8} y={y + 3} textAnchor="end" className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#9D9587]">
                 {val.toFixed(0)}
               </text>
             </g>
@@ -933,7 +933,7 @@ export const NormalizedComparisonChart: React.FC<{
             x2={toX(hoverIdx)}
             y1={pad.top}
             y2={pad.top + plotH}
-            className="stroke-slate-400/50 dark:stroke-[#A5B1C7]/35"
+            className="stroke-slate-400/50 dark:stroke-[#C6BEB0]/35"
           />
         )}
 
@@ -943,7 +943,7 @@ export const NormalizedComparisonChart: React.FC<{
             x={toX(idx)}
             y={height - 6}
             textAnchor={idx === len - 1 ? 'end' : idx === 0 ? 'start' : 'middle'}
-            className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#697790]"
+            className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#9D9587]"
           >
             {series[0].points[idx]?.date.slice(5)}
           </text>
@@ -979,7 +979,7 @@ export const SignedAttributionChart: React.FC<{
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between border-b border-slate-200/70 pb-1.5 font-mono-tabular text-[10px] text-slate-400 dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
+      <div className="flex items-center justify-between border-b border-slate-200/70 pb-1.5 font-mono-tabular text-[10px] text-slate-400 dark:border-[rgba(244,239,229,0.1)] dark:text-[#9D9587]">
         <span>− Headwind Driver</span>
         <span>0 Baseline</span>
         <span>+ Tailwind Driver</span>
@@ -991,10 +991,10 @@ export const SignedAttributionChart: React.FC<{
           <div key={item.factor} className="space-y-1">
             <div className="flex items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 min-w-0">
-                <span className="truncate font-medium text-slate-900 dark:text-[#F5F7FF]">
+                <span className="truncate font-medium text-slate-900 dark:text-[#F4EFE5]">
                   {item.factor}
                 </span>
-                <span className="text-[11px] text-slate-500 dark:text-[#697790]">
+                <span className="text-[11px] text-slate-500 dark:text-[#9D9587]">
                   · {item.category}
                 </span>
               </div>
@@ -1011,8 +1011,8 @@ export const SignedAttributionChart: React.FC<{
             </div>
 
             {/* Center-zero diverging track */}
-            <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-[#0B1020]">
-              <div className="absolute inset-y-0 left-1/2 w-px bg-slate-300 dark:bg-[rgba(155,177,215,0.28)]" />
+            <div className="relative h-2.5 w-full overflow-hidden rounded-full bg-[#EBE6DA] dark:bg-[#1A1815]">
+              <div className="absolute inset-y-0 left-1/2 w-px bg-slate-300 dark:bg-[rgba(244,239,229,0.28)]" />
               <div
                 style={{
                   width: `${pctWidth}%`,
@@ -1024,7 +1024,7 @@ export const SignedAttributionChart: React.FC<{
               />
             </div>
 
-            <p className="text-[11px] leading-relaxed text-slate-600 dark:text-[#A5B1C7]">
+            <p className="text-[11px] leading-relaxed text-slate-600 dark:text-[#C6BEB0]">
               {item.explanation}
             </p>
           </div>
@@ -1066,11 +1066,11 @@ export const ScenarioTrajectoryChart: React.FC<{
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono-tabular">
-        <span className="text-slate-500 dark:text-[#A5B1C7]">Horizon Step: {active.step}</span>
+        <span className="text-slate-500 dark:text-[#C6BEB0]">Horizon Step: {active.step}</span>
         <div className="flex flex-wrap items-center gap-4 text-[11px]">
-          <span className="text-blue-600 dark:text-[#4CA5FF]">Baseline: {formatINR(active.base)}</span>
-          <span className="text-pink-600 dark:text-[#F16BC8]">Shocked: {formatINR(active.shocked)}</span>
-          <span className="text-slate-500 dark:text-[#697790]">
+          <span className="text-blue-600 dark:text-[#60A5FA]">Baseline: {formatINR(active.base)}</span>
+          <span className="text-pink-600 dark:text-[#EC72C5]">Shocked: {formatINR(active.shocked)}</span>
+          <span className="text-slate-500 dark:text-[#9D9587]">
             Bull/Bear Cone: {formatINR(active.bear)} – {formatINR(active.bull)}
           </span>
         </div>
@@ -1079,8 +1079,8 @@ export const ScenarioTrajectoryChart: React.FC<{
       <svg viewBox={`0 0 ${w} ${h}`} className="w-full select-none" role="img" aria-label="What-if scenario portfolio trajectory cone">
         <defs>
           <linearGradient id="scenBandGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#4CA5FF" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#4CA5FF" stopOpacity="0.04" />
+            <stop offset="0%" stopColor="#60A5FA" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#60A5FA" stopOpacity="0.04" />
           </linearGradient>
         </defs>
 
@@ -1094,10 +1094,10 @@ export const ScenarioTrajectoryChart: React.FC<{
                 x2={w - pad.right}
                 y1={y}
                 y2={y}
-                className="stroke-slate-200 dark:stroke-[rgba(155,177,215,0.09)]"
+                className="stroke-slate-200 dark:stroke-[rgba(244,239,229,0.09)]"
                 strokeDasharray="3 3"
               />
-              <text x={pad.left - 8} y={y + 3} textAnchor="end" className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#697790]">
+              <text x={pad.left - 8} y={y + 3} textAnchor="end" className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#9D9587]">
                 {formatINR(val)}
               </text>
             </g>
@@ -1105,15 +1105,15 @@ export const ScenarioTrajectoryChart: React.FC<{
         })}
 
         <path d={conePath} fill="url(#scenBandGrad)" />
-        <polyline points={basePts} fill="none" stroke="#4CA5FF" strokeWidth="1.8" strokeDasharray="4 4" />
-        <polyline points={shockedPts} fill="none" stroke="#F16BC8" strokeWidth="2.5" strokeLinecap="round" />
+        <polyline points={basePts} fill="none" stroke="#60A5FA" strokeWidth="1.8" strokeDasharray="4 4" />
+        <polyline points={shockedPts} fill="none" stroke="#EC72C5" strokeWidth="2.5" strokeLinecap="round" />
 
         {points.map((p, idx) => {
           const colW = plotW / points.length;
           return (
             <g key={p.step}>
               {idx % 3 === 0 && (
-                <text x={toX(idx)} y={h - 6} textAnchor="middle" className="fill-slate-400 font-mono-tabular text-[9px] dark:fill-[#697790]">
+                <text x={toX(idx)} y={h - 6} textAnchor="middle" className="fill-slate-400 font-mono-tabular text-[9px] dark:fill-[#9D9587]">
                   {p.step}
                 </text>
               )}
@@ -1165,30 +1165,30 @@ export const ModelPerformanceTimelineChart: React.FC<{
               x2={w - pad.right}
               y1={y}
               y2={y}
-              className="stroke-slate-200 dark:stroke-[rgba(155,177,215,0.09)]"
+              className="stroke-slate-200 dark:stroke-[rgba(244,239,229,0.09)]"
               strokeDasharray="3 3"
             />
-            <text x={pad.left - 8} y={y + 3} textAnchor="end" className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#697790]">
+            <text x={pad.left - 8} y={y + 3} textAnchor="end" className="fill-slate-400 font-mono-tabular text-[10px] dark:fill-[#9D9587]">
               {v.toFixed(1)}%
             </text>
           </g>
         );
       })}
 
-      <polyline points={errPts} fill="none" stroke="#4CA5FF" strokeWidth="1.9" />
+      <polyline points={errPts} fill="none" stroke="#60A5FA" strokeWidth="1.9" />
 
       {ordered.map((r, i) => {
         const color =
-          r.outcome === 'Hit' ? '#10B981' : r.outcome === 'Directional Hit' ? '#48D9E8' : '#F43F5E';
+          r.outcome === 'Hit' ? '#10B981' : r.outcome === 'Directional Hit' ? '#4CC9D6' : '#F43F5E';
         return (
           <g key={r.id}>
-            <circle cx={toX(i)} cy={toY(r.errorPct)} r="4.5" fill={color} stroke="#0B1020" strokeWidth="1.2" />
+            <circle cx={toX(i)} cy={toY(r.errorPct)} r="4.5" fill={color} stroke="#1A1815" strokeWidth="1.2" />
             {(i === 0 || i === Math.floor(ordered.length / 2) || i === ordered.length - 1) && (
               <text
                 x={toX(i)}
                 y={h - 6}
                 textAnchor={i === ordered.length - 1 ? 'end' : i === 0 ? 'start' : 'middle'}
-                className="fill-slate-400 font-mono-tabular text-[9px] dark:fill-[#697790]"
+                className="fill-slate-400 font-mono-tabular text-[9px] dark:fill-[#9D9587]"
               >
                 {r.predictionDate.slice(5)}
               </text>
@@ -1217,17 +1217,17 @@ export const MarketBreadthBar: React.FC<{
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between text-xs">
-        <span className="font-medium text-slate-600 dark:text-[#A5B1C7]">Market Breadth A/D</span>
-        <span className="font-mono-tabular font-semibold text-slate-900 dark:text-[#F5F7FF]">
+        <span className="font-medium text-slate-600 dark:text-[#C6BEB0]">Market Breadth A/D</span>
+        <span className="font-mono-tabular font-semibold text-slate-900 dark:text-[#F4EFE5]">
           {ratio}x Ratio
         </span>
       </div>
-      <div className="flex h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-[#0B1020]">
+      <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#DDD6C6] dark:bg-[#1A1815]">
         <div style={{ width: `${advPct}%` }} className="bg-emerald-500" title={`Advancing: ${advancing}`} />
         <div style={{ width: `${unchPct}%` }} className="bg-slate-400" title={`Unchanged: ${unchanged}`} />
         <div style={{ width: `${decPct}%` }} className="bg-rose-500" title={`Declining: ${declining}`} />
       </div>
-      <div className="flex items-center justify-between font-mono-tabular text-[11px] text-slate-500 dark:text-[#A5B1C7]">
+      <div className="flex items-center justify-between font-mono-tabular text-[11px] text-slate-500 dark:text-[#C6BEB0]">
         <span className="text-emerald-600 dark:text-emerald-400">▲ {advancing} Adv</span>
         <span>• {unchanged} Flat</span>
         <span className="text-rose-600 dark:text-rose-400">▼ {declining} Dec</span>
@@ -1245,34 +1245,34 @@ export const EventImpactMap: React.FC<{
 }> = ({ article, onSelectSymbol }) => {
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#131E33]">
-        <div className="text-[11px] font-medium text-slate-500 dark:text-[#697790]">01. Trigger Event</div>
-        <div className="mt-1.5 text-xs font-semibold leading-snug text-slate-900 dark:text-[#F5F7FF]">
+      <div className="rounded-md border border-slate-200 bg-[#F6F3EC]/70 p-3.5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#282520]">
+        <div className="text-[11px] font-medium text-slate-500 dark:text-[#9D9587]">01. Trigger Event</div>
+        <div className="mt-1.5 text-xs font-semibold leading-snug text-slate-900 dark:text-[#F4EFE5]">
           {article.mainEvent}
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#131E33]">
-        <div className="text-[11px] font-medium text-slate-500 dark:text-[#697790]">02. Exposed Sectors</div>
-        <div className="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 text-xs font-medium text-slate-800 dark:text-[#F5F7FF]">
+      <div className="rounded-md border border-slate-200 bg-[#F6F3EC]/70 p-3.5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#282520]">
+        <div className="text-[11px] font-medium text-slate-500 dark:text-[#9D9587]">02. Exposed Sectors</div>
+        <div className="mt-2 flex flex-wrap gap-x-2.5 gap-y-1 text-xs font-medium text-slate-800 dark:text-[#F4EFE5]">
           {article.affectedSectors.map((sec, idx) => (
             <React.Fragment key={sec}>
-              {idx > 0 && <span className="text-slate-400 dark:text-[#697790]">·</span>}
+              {idx > 0 && <span className="text-slate-400 dark:text-[#9D9587]">·</span>}
               <span>{sec}</span>
             </React.Fragment>
           ))}
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#131E33]">
-        <div className="text-[11px] font-medium text-slate-500 dark:text-[#697790]">03. Linked Stocks</div>
+      <div className="rounded-md border border-slate-200 bg-[#F6F3EC]/70 p-3.5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#282520]">
+        <div className="text-[11px] font-medium text-slate-500 dark:text-[#9D9587]">03. Linked Stocks</div>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {article.relatedSymbols.map((sym) => (
             <button
               key={sym}
               type="button"
               onClick={() => onSelectSymbol(sym)}
-              className="cursor-pointer rounded-md border border-blue-500/30 bg-blue-500/10 px-2 py-1 font-mono-tabular text-xs font-medium text-blue-700 transition-colors hover:bg-blue-500/20 dark:border-[#4CA5FF]/35 dark:bg-[#4CA5FF]/12 dark:text-[#4CA5FF]"
+              className="cursor-pointer rounded-md border border-blue-500/30 bg-blue-500/10 px-2 py-1 font-mono-tabular text-xs font-medium text-blue-700 transition-colors hover:bg-blue-500/20 dark:border-[#60A5FA]/35 dark:bg-[#60A5FA]/12 dark:text-[#60A5FA]"
             >
               {sym}
             </button>
@@ -1280,9 +1280,9 @@ export const EventImpactMap: React.FC<{
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#131E33]">
-        <div className="text-[11px] font-medium text-slate-500 dark:text-[#697790]">04. Possible Market Impact</div>
-        <div className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-[#A5B1C7]">
+      <div className="rounded-md border border-slate-200 bg-[#F6F3EC]/70 p-3.5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#282520]">
+        <div className="text-[11px] font-medium text-slate-500 dark:text-[#9D9587]">04. Possible Market Impact</div>
+        <div className="mt-1.5 text-xs leading-relaxed text-slate-700 dark:text-[#C6BEB0]">
           {article.possibleMarketImpact}
         </div>
       </div>

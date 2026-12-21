@@ -40,7 +40,7 @@ function sourceTone(src: PaperQuoteSource): string {
   if (src === 'delayed') {
     return 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300';
   }
-  return 'border-slate-300 bg-slate-100 text-slate-700 dark:border-[rgba(155,177,215,0.22)] dark:bg-[#131E33] dark:text-[#A5B1C7]';
+  return 'border-slate-300 bg-[#EBE6DA] text-slate-700 dark:border-[rgba(244,239,229,0.22)] dark:bg-[#282520] dark:text-[#C6BEB0]';
 }
 
 export const PaperOrderDrawer: React.FC = () => {
@@ -185,7 +185,7 @@ export const PaperOrderDrawer: React.FC = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={closeOrderTicket}
-            className="fixed inset-0 bg-[#070A12]/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#141311]/70"
           />
 
           <motion.aside
@@ -195,15 +195,15 @@ export const PaperOrderDrawer: React.FC = () => {
             animate={motionEnabled ? { x: 0 } : { opacity: 1 }}
             exit={motionEnabled ? { x: '100%' } : { opacity: 0 }}
             transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[rgba(11,16,32,0.12)] bg-white shadow-2xl focus:outline-none dark:border-[rgba(155,177,215,0.16)] dark:bg-[#0B1020]"
+            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] focus:outline-none dark:border-[rgba(244,239,229,0.16)] dark:bg-[#1A1815]"
           >
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-[rgba(11,16,32,0.09)] px-5 py-3.5 dark:border-[rgba(155,177,215,0.12)]">
+            <div className="flex items-center justify-between border-b border-[rgba(28,25,21,0.09)] px-5 py-3.5 dark:border-[rgba(244,239,229,0.12)]">
               <div>
-                <h2 className="font-display text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+                <h2 className="font-display text-base font-bold text-[#1C1915] dark:text-[#F4EFE5]">
                   Paper Order Ticket
                 </h2>
-                <p className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                <p className="text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                   Simulated money and simulated fills
                 </p>
               </div>
@@ -211,7 +211,7 @@ export const PaperOrderDrawer: React.FC = () => {
                 type="button"
                 onClick={closeOrderTicket}
                 aria-label="Close order ticket"
-                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[rgba(11,16,32,0.12)] text-[#465570] hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.15)] dark:text-[#A5B1C7] dark:hover:bg-[#131E33]"
+                className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[rgba(28,25,21,0.12)] text-[#474139] hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.15)] dark:text-[#C6BEB0] dark:hover:bg-[#282520]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -223,7 +223,7 @@ export const PaperOrderDrawer: React.FC = () => {
               className="flex flex-1 flex-col gap-4 overflow-y-auto px-5 py-4"
             >
               {/* Side Switch */}
-              <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-[#EDF2FA] p-1 dark:bg-[#131E33]">
+              <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-[#EBE6DA] p-1 dark:bg-[#282520]">
                 <button
                   type="button"
                   onClick={() => {
@@ -233,8 +233,8 @@ export const PaperOrderDrawer: React.FC = () => {
                   }}
                   className={`flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors ${
                     side === 'BUY'
-                      ? 'bg-[#3478F6] text-white shadow-xs'
-                      : 'text-[#465570] hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:text-[#F5F7FF]'
+                      ? 'bg-[#2563EB] text-white shadow-xs'
+                      : 'text-[#474139] hover:text-[#1C1915] dark:text-[#C6BEB0] dark:hover:text-[#F4EFE5]'
                   }`}
                 >
                   <TrendingUp className="h-3.5 w-3.5" />
@@ -250,7 +250,7 @@ export const PaperOrderDrawer: React.FC = () => {
                   className={`flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-md text-xs font-semibold transition-colors ${
                     side === 'SELL'
                       ? 'bg-rose-600 text-white shadow-xs'
-                      : 'text-[#465570] hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:text-[#F5F7FF]'
+                      : 'text-[#474139] hover:text-[#1C1915] dark:text-[#C6BEB0] dark:hover:text-[#F4EFE5]'
                   }`}
                 >
                   <TrendingDown className="h-3.5 w-3.5" />
@@ -262,7 +262,7 @@ export const PaperOrderDrawer: React.FC = () => {
               <div className="space-y-1.5">
                 <label
                   htmlFor="paper-symbol-select"
-                  className="block text-[11px] font-semibold tracking-wide text-[#465570] uppercase dark:text-[#A5B1C7]"
+                  className="block text-[11px] font-semibold tracking-wide text-[#474139] uppercase dark:text-[#C6BEB0]"
                 >
                   Instrument (NSE)
                 </label>
@@ -274,7 +274,7 @@ export const PaperOrderDrawer: React.FC = () => {
                     setSubmitErrors([]);
                     setLastFilledId(null);
                   }}
-                  className="h-10 w-full rounded-lg border border-[rgba(11,16,32,0.14)] bg-white px-3 text-sm font-medium text-[#0A1020] focus:border-[#3478F6] focus:outline-none dark:border-[rgba(155,177,215,0.18)] dark:bg-[#10182B] dark:text-[#F5F7FF]"
+                  className="h-10 w-full rounded-lg border border-[rgba(28,25,21,0.14)] bg-[#FCFBF7] px-3 text-sm font-medium text-[#1C1915] focus:border-[#2563EB] focus:outline-none dark:border-[rgba(244,239,229,0.18)] dark:bg-[#201E1A] dark:text-[#F4EFE5]"
                 >
                   {stocks.map((s) => (
                     <option key={s.symbol} value={s.symbol}>
@@ -283,7 +283,7 @@ export const PaperOrderDrawer: React.FC = () => {
                   ))}
                 </select>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-mono-tabular font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <span className="font-mono-tabular font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                     Latest quote: {formatINR(spotPrice)}
                   </span>
                   <span
@@ -299,11 +299,11 @@ export const PaperOrderDrawer: React.FC = () => {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="paper-qty-input"
-                    className="text-[11px] font-semibold tracking-wide text-[#465570] uppercase dark:text-[#A5B1C7]"
+                    className="text-[11px] font-semibold tracking-wide text-[#474139] uppercase dark:text-[#C6BEB0]"
                   >
                     Quantity (Shares)
                   </label>
-                  <span className="font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                  <span className="font-mono-tabular text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                     Held: {currentHolding} sh
                   </span>
                 </div>
@@ -319,7 +319,7 @@ export const PaperOrderDrawer: React.FC = () => {
                     setSubmitErrors([]);
                     setLastFilledId(null);
                   }}
-                  className="h-10 w-full rounded-lg border border-[rgba(11,16,32,0.14)] bg-white px-3 font-mono-tabular text-sm font-semibold text-[#0A1020] focus:border-[#3478F6] focus:outline-none dark:border-[rgba(155,177,215,0.18)] dark:bg-[#10182B] dark:text-[#F5F7FF]"
+                  className="h-10 w-full rounded-lg border border-[rgba(28,25,21,0.14)] bg-[#FCFBF7] px-3 font-mono-tabular text-sm font-semibold text-[#1C1915] focus:border-[#2563EB] focus:outline-none dark:border-[rgba(244,239,229,0.18)] dark:bg-[#201E1A] dark:text-[#F4EFE5]"
                 />
                 <div className="flex flex-wrap gap-1.5">
                   {[1, 5, 10, 25, 50].map((preset) => (
@@ -330,7 +330,7 @@ export const PaperOrderDrawer: React.FC = () => {
                         setQuantityInput(String(preset));
                         setSubmitErrors([]);
                       }}
-                      className="cursor-pointer rounded border border-[rgba(11,16,32,0.12)] px-2 py-0.5 font-mono-tabular text-[11px] text-[#465570] hover:border-[#3478F6]/50 hover:text-[#3478F6] dark:border-[rgba(155,177,215,0.16)] dark:text-[#A5B1C7] dark:hover:text-[#4CA5FF]"
+                      className="cursor-pointer rounded border border-[rgba(28,25,21,0.12)] px-2 py-0.5 font-mono-tabular text-[11px] text-[#474139] hover:border-[#2563EB]/50 hover:text-[#2563EB] dark:border-[rgba(244,239,229,0.16)] dark:text-[#C6BEB0] dark:hover:text-[#60A5FA]"
                     >
                       {preset}
                     </button>
@@ -351,50 +351,50 @@ export const PaperOrderDrawer: React.FC = () => {
               </div>
 
               {/* Fill Preview */}
-              <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-[#F7F9FC] p-3.5 text-xs dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-                <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-[#465570] dark:text-[#A5B1C7]">
+              <div className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#EFECE3] p-3.5 text-xs dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+                <div className="mb-2 flex items-center justify-between text-[11px] font-semibold text-[#474139] dark:text-[#C6BEB0]">
                   <span>Estimated Fill & Fees</span>
                   <span className="font-mono-tabular text-[10px] uppercase">{quoteSource}</span>
                 </div>
                 <dl className="space-y-1.5 font-mono-tabular text-[12px]">
                   <div className="flex justify-between">
-                    <dt className="text-[#6E7D96] dark:text-[#A5B1C7]">
+                    <dt className="text-[#635B50] dark:text-[#C6BEB0]">
                       Est. fill ({state.settings.slippagePct}% slip)
                     </dt>
-                    <dd className="font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    <dd className="font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                       {validation.preview ? formatINR(validation.preview.fillPrice) : 'N/A'}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-[#6E7D96] dark:text-[#A5B1C7]">
+                    <dt className="text-[#635B50] dark:text-[#C6BEB0]">
                       Brokerage ({state.settings.brokeragePct}%)
                     </dt>
-                    <dd className="text-[#0A1020] dark:text-[#F5F7FF]">
+                    <dd className="text-[#1C1915] dark:text-[#F4EFE5]">
                       {validation.preview ? formatINR(validation.preview.brokerageFee) : 'N/A'}
                     </dd>
                   </div>
                   <div className="flex justify-between">
-                    <dt className="text-[#6E7D96] dark:text-[#A5B1C7]">Slippage cost</dt>
-                    <dd className="text-[#0A1020] dark:text-[#F5F7FF]">
+                    <dt className="text-[#635B50] dark:text-[#C6BEB0]">Slippage cost</dt>
+                    <dd className="text-[#1C1915] dark:text-[#F4EFE5]">
                       {validation.preview ? formatINR(validation.preview.slippageCost) : 'N/A'}
                     </dd>
                   </div>
-                  <div className="flex justify-between border-t border-[rgba(11,16,32,0.08)] pt-1.5 font-semibold dark:border-[rgba(155,177,215,0.12)]">
-                    <dt className="text-[#465570] dark:text-[#A5B1C7]">
+                  <div className="flex justify-between border-t border-[rgba(28,25,21,0.08)] pt-1.5 font-semibold dark:border-[rgba(244,239,229,0.12)]">
+                    <dt className="text-[#474139] dark:text-[#C6BEB0]">
                       {side === 'BUY' ? 'Total debit' : 'Est. proceeds'}
                     </dt>
-                    <dd className="text-[#0A1020] dark:text-[#F5F7FF]">
+                    <dd className="text-[#1C1915] dark:text-[#F4EFE5]">
                       {validation.preview
                         ? formatINR(Math.abs(validation.preview.cashDelta))
                         : 'N/A'}
                     </dd>
                   </div>
                   <div className="flex justify-between text-[11px]">
-                    <dt className="text-[#6E7D96] dark:text-[#A5B1C7]">Available cash</dt>
-                    <dd className="text-[#0A1020] dark:text-[#F5F7FF]">{formatINR(state.cash)}</dd>
+                    <dt className="text-[#635B50] dark:text-[#C6BEB0]">Available cash</dt>
+                    <dd className="text-[#1C1915] dark:text-[#F4EFE5]">{formatINR(state.cash)}</dd>
                   </div>
                   <div className="flex justify-between text-[11px]">
-                    <dt className="text-[#6E7D96] dark:text-[#A5B1C7]">
+                    <dt className="text-[#635B50] dark:text-[#C6BEB0]">
                       Post-trade position % (max {state.settings.maxPositionPct}%)
                     </dt>
                     <dd
@@ -402,7 +402,7 @@ export const PaperOrderDrawer: React.FC = () => {
                         validation.projectedPositionPct !== null &&
                         validation.projectedPositionPct > state.settings.maxPositionPct
                           ? 'font-semibold text-rose-600 dark:text-rose-400'
-                          : 'text-[#0A1020] dark:text-[#F5F7FF]'
+                          : 'text-[#1C1915] dark:text-[#F4EFE5]'
                       }
                     >
                       {validation.projectedPositionPct !== null
@@ -414,29 +414,29 @@ export const PaperOrderDrawer: React.FC = () => {
               </div>
 
               {/* Optional Forecast Link (Neon Pink AI Layer) */}
-              <div className="rounded-xl border border-[#F16BC8]/35 bg-[#F16BC8]/[0.06] p-3.5 dark:bg-[#191124]">
+              <div className="rounded-md border border-[#EC72C5]/35 bg-[#EC72C5]/[0.06] p-3.5 dark:bg-[#191124]">
                 <label className="flex cursor-pointer items-start gap-2.5">
                   <input
                     type="checkbox"
                     checked={attachForecast}
                     onChange={(e) => setAttachForecast(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 accent-[#F16BC8]"
+                    className="mt-0.5 h-4 w-4 accent-[#EC72C5]"
                   />
                   <div className="min-w-0 flex-1">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#B41E8A] dark:text-[#F16BC8]">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#A91E73] dark:text-[#EC72C5]">
                       <Sparkles className="h-3.5 w-3.5" />
                       Attach current forecast to ledger
                     </span>
-                    <p className="mt-0.5 text-[11px] text-[#465570] dark:text-[#A5B1C7]">
+                    <p className="mt-0.5 text-[11px] text-[#474139] dark:text-[#C6BEB0]">
                       Records an immutable forecast snapshot scored when the horizon matures.
                     </p>
                   </div>
                 </label>
 
                 {attachForecast && (
-                  <div className="mt-3 space-y-2 border-t border-[#F16BC8]/20 pt-2.5 text-[11px]">
+                  <div className="mt-3 space-y-2 border-t border-[#EC72C5]/20 pt-2.5 text-[11px]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-medium text-[#465570] dark:text-[#A5B1C7]">
+                      <span className="font-medium text-[#474139] dark:text-[#C6BEB0]">
                         Horizon
                       </span>
                       <div className="flex gap-1">
@@ -447,8 +447,8 @@ export const PaperOrderDrawer: React.FC = () => {
                             onClick={() => setHorizon(h)}
                             className={`cursor-pointer rounded px-2 py-0.5 font-mono-tabular text-[10px] font-semibold ${
                               horizon === h
-                                ? 'bg-[#F16BC8] text-white'
-                                : 'bg-white text-[#465570] dark:bg-[#10182B] dark:text-[#A5B1C7]'
+                                ? 'bg-[#EC72C5] text-white'
+                                : 'bg-[#FCFBF7] text-[#474139] dark:bg-[#201E1A] dark:text-[#C6BEB0]'
                             }`}
                           >
                             {h}
@@ -456,19 +456,19 @@ export const PaperOrderDrawer: React.FC = () => {
                         ))}
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
-                      <span className="text-[#6E7D96] dark:text-[#A5B1C7]">Model</span>
+                    <div className="grid grid-cols-2 gap-x-2 gap-y-1 font-mono-tabular text-[#1C1915] dark:text-[#F4EFE5]">
+                      <span className="text-[#635B50] dark:text-[#C6BEB0]">Model</span>
                       <span className="text-right font-semibold">{forecastSnapshot.modelLabel}</span>
-                      <span className="text-[#6E7D96] dark:text-[#A5B1C7]">Direction / P(Up)</span>
+                      <span className="text-[#635B50] dark:text-[#C6BEB0]">Direction / P(Up)</span>
                       <span className="text-right font-semibold">
                         {forecastSnapshot.direction} ({Math.round(forecastSnapshot.probUp * 100)}%)
                       </span>
-                      <span className="text-[#6E7D96] dark:text-[#A5B1C7]">Range cone</span>
+                      <span className="text-[#635B50] dark:text-[#C6BEB0]">Range cone</span>
                       <span className="text-right">
                         {formatINR(forecastSnapshot.rangeLow, 0)} to {formatINR(forecastSnapshot.rangeHigh, 0)}
                       </span>
                     </div>
-                    <div className="flex items-center gap-1 text-[10px] text-[#B41E8A] dark:text-[#F16BC8]">
+                    <div className="flex items-center gap-1 text-[10px] text-[#A91E73] dark:text-[#EC72C5]">
                       <Link2 className="h-3 w-3" />
                       <span>Linked trades populate the Model Scorecard on /paper</span>
                     </div>
@@ -512,18 +512,18 @@ export const PaperOrderDrawer: React.FC = () => {
               )}
 
               {/* Submit Footer */}
-              <div className="mt-auto space-y-2 border-t border-[rgba(11,16,32,0.08)] pt-3 dark:border-[rgba(155,177,215,0.12)]">
+              <div className="mt-auto space-y-2 border-t border-[rgba(28,25,21,0.08)] pt-3 dark:border-[rgba(244,239,229,0.12)]">
                 <button
                   type="submit"
                   className={`flex h-10 w-full cursor-pointer items-center justify-center rounded-lg text-sm font-semibold text-white transition-colors ${
                     side === 'BUY'
-                      ? 'bg-[#3478F6] hover:bg-[#2563EB]'
+                      ? 'bg-[#2563EB] hover:bg-[#2563EB]'
                       : 'bg-rose-600 hover:bg-rose-700'
                   }`}
                 >
                   Confirm Paper {side === 'BUY' ? 'Buy' : 'Sell'} ({stock.symbol})
                 </button>
-                <p className="text-center text-[10px] text-[#6E7D96] dark:text-[#697790]">
+                <p className="text-center text-[10px] text-[#635B50] dark:text-[#9D9587]">
                   Simulated money, simulated fills, no guarantee that real execution would match.
                 </p>
               </div>

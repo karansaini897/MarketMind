@@ -186,19 +186,19 @@ export const OverviewPage: React.FC = () => {
     <PageTransition>
       <div className="space-y-5">
         {/* Command Center Masthead */}
-        <div className="flex flex-col justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 sm:flex-row sm:items-end dark:border-[rgba(155,177,215,0.12)]">
+        <div className="flex flex-col justify-between gap-3 border-b border-[rgba(28,25,21,0.08)] pb-4 sm:flex-row sm:items-end dark:border-[rgba(244,239,229,0.12)]">
           <div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#1C1915] dark:text-[#F4EFE5]">
                 Market Command Center
               </h1>
               <AISignalTag label={overview.aiCommentary.regimeLabel} compact />
             </div>
-            <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
+            <p className="mt-1 text-sm text-[#474139] dark:text-[#C6BEB0]">
               See the signal. Understand the market across benchmark indices, breadth, and sector flow.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 whitespace-nowrap text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 whitespace-nowrap text-xs text-[#635B50] dark:text-[#C6BEB0]">
             <span>{overview.asOfDate}</span>
             <span aria-hidden="true">·</span>
             <span>Session: {overview.sessionStatus}</span>
@@ -221,19 +221,19 @@ export const OverviewPage: React.FC = () => {
                     setSelectedIndexId(idx.id);
                     setSweepKey((k) => k + 1);
                   }}
-                  className={`cursor-pointer rounded-xl border p-3 text-left transition-all ${
+                  className={`cursor-pointer rounded-md border p-3 text-left transition-all ${
                     active
-                      ? 'border-[#3478F6]/60 bg-[#3478F6]/[0.07] dark:border-[#4CA5FF]/60 dark:bg-[#131E33]'
-                      : 'border-[rgba(11,16,32,0.09)] bg-white hover:border-[#3478F6]/35 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B] dark:hover:border-[#4CA5FF]/35 dark:hover:bg-[#131E33]'
+                      ? 'border-[#2563EB]/60 bg-[#2563EB]/[0.07] dark:border-[#60A5FA]/60 dark:bg-[#282520]'
+                      : 'border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] hover:border-[#2563EB]/35 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A] dark:hover:border-[#60A5FA]/35 dark:hover:bg-[#282520]'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    <span className="truncate text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                       {idx.symbol}
                     </span>
                     <Sparkline values={idx.sparkline} positive={positive} width={52} height={20} />
                   </div>
-                  <div className="mt-1.5 font-mono-tabular text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <div className="mt-1.5 font-mono-tabular text-base font-bold text-[#1C1915] dark:text-[#F4EFE5]">
                     <AnimatedNumber value={idx.value} formatter={(v) => formatIndexValue(v)} />
                   </div>
                   <div className="mt-0.5 flex items-center gap-1.5 text-[11px]">
@@ -241,7 +241,7 @@ export const OverviewPage: React.FC = () => {
                       value={idx.changePercent}
                       formatted={formatSignedPercent(idx.changePercent)}
                     />
-                    <span className="font-mono-tabular text-[#6E7D96] dark:text-[#697790]">
+                    <span className="font-mono-tabular text-[#635B50] dark:text-[#9D9587]">
                       ({formatSignedNumber(idx.change)})
                     </span>
                   </div>
@@ -253,19 +253,19 @@ export const OverviewPage: React.FC = () => {
 
         {/* 8 / 4 Asymmetric Command Split: Dominant Chart + Contextual Market Intelligence Rail */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-8 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="flex flex-col justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 sm:flex-row sm:items-center dark:border-[rgba(155,177,215,0.12)]">
+          <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 lg:col-span-8 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <div className="flex flex-col justify-between gap-3 border-b border-[rgba(28,25,21,0.08)] pb-4 sm:flex-row sm:items-center dark:border-[rgba(244,239,229,0.12)]">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5">
-                  <h2 className="font-display text-base font-semibold whitespace-nowrap shrink-0 text-[#0A1020] dark:text-[#F5F7FF]">
+                  <h2 className="font-display text-base font-semibold whitespace-nowrap shrink-0 text-[#1C1915] dark:text-[#F4EFE5]">
                     {activeIndex.symbol}
                   </h2>
-                  <span className="truncate text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                  <span className="truncate text-xs text-[#635B50] dark:text-[#C6BEB0]">
                     {activeIndex.name} · {(indexHistoryMeta?.source ?? 'demo').toUpperCase()}
                   </span>
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-3 text-xs">
-                  <span className="font-mono-tabular text-lg font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <span className="font-mono-tabular text-lg font-bold text-[#1C1915] dark:text-[#F4EFE5]">
                     {formatIndexValue(activeIndex.value)}
                   </span>
                   <SignedDeltaText
@@ -277,7 +277,7 @@ export const OverviewPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate(`/predictions?symbol=${encodeURIComponent(activeIndex.symbol)}`)}
-                    className="cursor-pointer font-medium text-[#C83D9A] hover:underline dark:text-[#F16BC8]"
+                    className="cursor-pointer font-medium text-[#C83D9A] hover:underline dark:text-[#EC72C5]"
                   >
                     AI Forecast Cone →
                   </button>
@@ -316,7 +316,7 @@ export const OverviewPage: React.FC = () => {
               <SkeletonHandoff
                 loading={chartTransitioning}
                 skeleton={
-                  <div className="h-[380px] rounded-xl bg-slate-100 dark:bg-[#131E33]" />
+                  <div className="h-[380px] rounded-md bg-[#EBE6DA] dark:bg-[#282520]" />
                 }
               >
                 <FinancialChart
@@ -330,7 +330,7 @@ export const OverviewPage: React.FC = () => {
             </div>
 
             {/* Inline Breadth + Sentiment Bar below dominant chart */}
-            <div className="mt-5 grid grid-cols-1 gap-5 border-t border-[rgba(11,16,32,0.08)] pt-4 md:grid-cols-12 dark:border-[rgba(155,177,215,0.12)]">
+            <div className="mt-5 grid grid-cols-1 gap-5 border-t border-[rgba(28,25,21,0.08)] pt-4 md:grid-cols-12 dark:border-[rgba(244,239,229,0.12)]">
               <div className="md:col-span-5">
                 <MarketBreadthBar
                   advancing={overview.breadth.advancing}
@@ -338,7 +338,7 @@ export const OverviewPage: React.FC = () => {
                   unchanged={overview.breadth.unchanged}
                 />
                 <div className="mt-3 flex items-center justify-between text-xs">
-                  <span className="text-[#6E7D96] dark:text-[#A5B1C7]">Session Sentiment</span>
+                  <span className="text-[#635B50] dark:text-[#C6BEB0]">Session Sentiment</span>
                   <DirectionIndicator direction={overview.sentiment.overall} compact />
                 </div>
               </div>
@@ -353,17 +353,17 @@ export const OverviewPage: React.FC = () => {
             {/* AI Regime & Commentary */}
             <SignalSweepPanel
               sweepKey={sweepKey}
-              className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]"
+              className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="font-display text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    <h2 className="font-display text-sm font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                       Market Regime Brief
                     </h2>
                     <AISignalTag label="AI" compact />
                   </div>
-                  <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                  <p className="mt-0.5 text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                     {activeIndex.symbol} · {activeIndex.volatilityLabel} Volatility
                   </p>
                 </div>
@@ -371,7 +371,7 @@ export const OverviewPage: React.FC = () => {
                   type="button"
                   onClick={() => void handleGenerateBrief()}
                   disabled={briefLoading}
-                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#F16BC8]/45 bg-[#F16BC8]/12 px-3 text-xs font-semibold text-[#B41E8A] transition-colors hover:bg-[#F16BC8]/20 disabled:opacity-60 whitespace-nowrap dark:text-[#F16BC8]"
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#EC72C5]/45 bg-[#EC72C5]/12 px-3 text-xs font-semibold text-[#A91E73] transition-colors hover:bg-[#EC72C5]/20 disabled:opacity-60 whitespace-nowrap dark:text-[#EC72C5]"
                 >
                   {briefLoading ? (
                     <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -382,10 +382,10 @@ export const OverviewPage: React.FC = () => {
                 </button>
               </div>
 
-              <h3 className="mt-3 text-xs font-semibold text-[#3478F6] dark:text-[#4CA5FF]">
+              <h3 className="mt-3 text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA]">
                 {aiBrief ? aiBrief.headline : overview.aiCommentary.headline}
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-[#465570] dark:text-[#A5B1C7]">
+              <p className="mt-2 text-xs leading-relaxed text-[#474139] dark:text-[#C6BEB0]">
                 {aiBrief ? aiBrief.summary : overview.aiCommentary.body}
               </p>
               {briefError && (
@@ -401,7 +401,7 @@ export const OverviewPage: React.FC = () => {
                       href={src.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-[10px] text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+                      className="inline-flex items-center gap-1 text-[10px] text-[#2563EB] hover:underline dark:text-[#60A5FA]"
                     >
                       <span className="max-w-[120px] truncate">{src.title}</span>
                       <ExternalLink className="h-2.5 w-2.5 shrink-0" />
@@ -409,7 +409,7 @@ export const OverviewPage: React.FC = () => {
                   ))}
                 </div>
               )}
-              <p className="mt-3 border-t border-[rgba(11,16,32,0.08)] pt-2.5 font-mono-tabular text-[10px] text-[#6E7D96] dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
+              <p className="mt-3 border-t border-[rgba(28,25,21,0.08)] pt-2.5 font-mono-tabular text-[10px] text-[#635B50] dark:border-[rgba(244,239,229,0.1)] dark:text-[#9D9587]">
                 Last evaluated: {summaryRefreshTime}
               </p>
             </SignalSweepPanel>
@@ -417,14 +417,14 @@ export const OverviewPage: React.FC = () => {
             {/* Signals Worth Watching */}
             <section
               data-tour="signals-panel"
-              className="flex-1 rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]"
+              className="flex-1 rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]"
             >
-              <div className="flex items-center justify-between border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
+              <div className="flex items-center justify-between border-b border-[rgba(28,25,21,0.08)] pb-3 dark:border-[rgba(244,239,229,0.12)]">
                 <div>
-                  <h2 className="font-display text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <h2 className="font-display text-sm font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                     Signals Worth Watching
                   </h2>
-                  <p className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                  <p className="text-[11px] text-[#635B50] dark:text-[#9D9587]">
                     {aiBrief
                       ? 'Grounded Gemini daily brief (AI-generated, not advice)'
                       : 'Deterministic fallback scan (click Gemini Brief for grounded AI)'}
@@ -432,7 +432,7 @@ export const OverviewPage: React.FC = () => {
                 </div>
                 <div className="flex items-center gap-2">
                   {briefLoading && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#6E7D96] dark:text-[#A5B1C7]">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#635B50] dark:text-[#C6BEB0]">
                       <RefreshCw className="h-3 w-3 animate-spin" />
                       Checking Gemini...
                     </span>
@@ -441,30 +441,30 @@ export const OverviewPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="mt-3 divide-y divide-[rgba(11,16,32,0.07)] dark:divide-[rgba(155,177,215,0.08)]">
+              <div className="mt-3 divide-y divide-[rgba(28,25,21,0.07)] dark:divide-[rgba(244,239,229,0.08)]">
                   {aiBrief
                     ? aiBrief.signals.map((sig, i) => (
                         <div key={`${sig.instrument}-${i}`} className="py-3 first:pt-1 last:pb-1">
                           <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                            <span className="font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                               {sig.instrument}
                             </span>
                             <span
                               className={`font-mono-tabular text-[11px] font-medium ${
                                 sig.strength === 'Strong'
-                                  ? 'text-[#C83D9A] dark:text-[#F16BC8]'
+                                  ? 'text-[#C83D9A] dark:text-[#EC72C5]'
                                   : sig.strength === 'Moderate'
-                                    ? 'text-[#0E90A0] dark:text-[#48D9E8]'
-                                    : 'text-[#6E7D96] dark:text-[#697790]'
+                                    ? 'text-[#0E90A0] dark:text-[#4CC9D6]'
+                                    : 'text-[#635B50] dark:text-[#9D9587]'
                               }`}
                             >
                               {sig.strength} Signal
                             </span>
                           </div>
-                          <p className="mt-1 text-xs font-medium text-[#465570] dark:text-[#F5F7FF]/90">
+                          <p className="mt-1 text-xs font-medium text-[#474139] dark:text-[#F4EFE5]/90">
                             {sig.whatHappened}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                          <p className="mt-0.5 text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                             {sig.whyItMatters}
                           </p>
                         </div>
@@ -477,25 +477,25 @@ export const OverviewPage: React.FC = () => {
                           className="group w-full cursor-pointer py-3 text-left transition-colors first:pt-1 last:pb-1"
                         >
                           <div className="flex items-center justify-between gap-2 text-xs">
-                            <span className="font-semibold text-[#0A1020] group-hover:text-[#3478F6] dark:text-[#F5F7FF] dark:group-hover:text-[#4CA5FF]">
+                            <span className="font-semibold text-[#1C1915] group-hover:text-[#2563EB] dark:text-[#F4EFE5] dark:group-hover:text-[#60A5FA]">
                               {sig.instrument}
                             </span>
                             <span
                               className={`font-mono-tabular text-[11px] font-medium ${
                                 sig.strength === 'Strong'
-                                  ? 'text-[#C83D9A] dark:text-[#F16BC8]'
+                                  ? 'text-[#C83D9A] dark:text-[#EC72C5]'
                                   : sig.strength === 'Moderate'
-                                    ? 'text-[#0E90A0] dark:text-[#48D9E8]'
-                                    : 'text-[#6E7D96] dark:text-[#697790]'
+                                    ? 'text-[#0E90A0] dark:text-[#4CC9D6]'
+                                    : 'text-[#635B50] dark:text-[#9D9587]'
                               }`}
                             >
                               {sig.strength} Signal
                             </span>
                           </div>
-                          <p className="mt-1 text-xs font-medium text-[#465570] dark:text-[#F5F7FF]/90">
+                          <p className="mt-1 text-xs font-medium text-[#474139] dark:text-[#F4EFE5]/90">
                             {sig.whatHappened}
                           </p>
-                          <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                          <p className="mt-0.5 text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                             {sig.whyItMatters}
                           </p>
                         </button>
@@ -507,9 +507,9 @@ export const OverviewPage: React.FC = () => {
 
         {/* 7 / 5 Split: Market Activity Ledger + Interactive Sector Heatmap */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-7 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+          <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 lg:col-span-7 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+              <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                 Market Activity Ledger
               </h2>
               <TabPillGuide
@@ -527,7 +527,7 @@ export const OverviewPage: React.FC = () => {
 
             <div className="mt-4 overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.12)] dark:text-[#697790]">
+                <thead className="border-b border-[rgba(28,25,21,0.08)] text-[#635B50] dark:border-[rgba(244,239,229,0.12)] dark:text-[#9D9587]">
                   <tr>
                     <th className="pb-2.5 font-medium">Stock</th>
                     <th className="pb-2.5 text-right font-medium">Price</th>
@@ -537,11 +537,11 @@ export const OverviewPage: React.FC = () => {
                     <th className="pb-2.5 text-right font-medium">Watch</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.08)]">
+                <tbody className="divide-y divide-[rgba(28,25,21,0.06)] dark:divide-[rgba(244,239,229,0.08)]">
                   {movers.map((stk) => (
                     <tr
                       key={stk.symbol}
-                      className="transition-colors hover:bg-[#EDF2FA]/70 dark:hover:bg-[#131E33]"
+                      className="transition-colors hover:bg-[#EBE6DA]/70 dark:hover:bg-[#282520]"
                     >
                       <td className="py-2.5 pr-2">
                         <button
@@ -549,15 +549,15 @@ export const OverviewPage: React.FC = () => {
                           onClick={() => navigate(`/stocks/${stk.symbol}`)}
                           className="cursor-pointer text-left"
                         >
-                          <div className="font-semibold text-[#0A1020] hover:text-[#3478F6] dark:text-[#F5F7FF] dark:hover:text-[#4CA5FF]">
+                          <div className="font-semibold text-[#1C1915] hover:text-[#2563EB] dark:text-[#F4EFE5] dark:hover:text-[#60A5FA]">
                             {stk.symbol}
                           </div>
-                          <div className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                          <div className="text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                             {stk.sector}
                           </div>
                         </button>
                       </td>
-                      <td className="py-2.5 text-right font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
+                      <td className="py-2.5 text-right font-mono-tabular text-[#1C1915] dark:text-[#F4EFE5]">
                         {formatINR(stk.price)}
                       </td>
                       <td className="py-2.5 text-right">
@@ -566,7 +566,7 @@ export const OverviewPage: React.FC = () => {
                           formatted={formatSignedPercent(stk.changePercent)}
                         />
                       </td>
-                      <td className="py-2.5 text-right font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
+                      <td className="py-2.5 text-right font-mono-tabular text-[#474139] dark:text-[#C6BEB0]">
                         {formatCompactVolume(stk.volume)}
                       </td>
                       <td className="py-2.5 text-right">
@@ -586,11 +586,11 @@ export const OverviewPage: React.FC = () => {
               </table>
             </div>
 
-            <div className="mt-3 flex justify-end border-t border-[rgba(11,16,32,0.08)] pt-3 dark:border-[rgba(155,177,215,0.12)]">
+            <div className="mt-3 flex justify-end border-t border-[rgba(28,25,21,0.08)] pt-3 dark:border-[rgba(244,239,229,0.12)]">
               <button
                 type="button"
                 onClick={() => navigate('/explorer')}
-                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+                className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[#2563EB] hover:underline dark:text-[#60A5FA]"
               >
                 Open full Stock Explorer
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -599,12 +599,12 @@ export const OverviewPage: React.FC = () => {
           </section>
 
           {/* Interactive Sector Heatmap */}
-          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+          <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 lg:col-span-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
             <div className="flex items-center justify-between">
-              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+              <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                 Sector Performance Map
               </h2>
-              <span className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+              <span className="text-[11px] text-[#635B50] dark:text-[#9D9587]">
                 Hover to inspect · Click to filter
               </span>
             </div>
@@ -624,9 +624,9 @@ export const OverviewPage: React.FC = () => {
                       pos
                         ? 'border-emerald-500/25 bg-emerald-500/10 hover:bg-emerald-500/18'
                         : 'border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/18'
-                    } ${selected ? 'ring-2 ring-[#3478F6]/60 dark:ring-[#4CA5FF]/60' : ''}`}
+                    } ${selected ? 'ring-2 ring-[#2563EB]/60 dark:ring-[#60A5FA]/60' : ''}`}
                   >
-                    <div className="truncate text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    <div className="truncate text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                       {sec.name}
                     </div>
                     <div className="mt-1 font-mono-tabular text-sm font-bold">
@@ -635,7 +635,7 @@ export const OverviewPage: React.FC = () => {
                         formatted={formatSignedPercent(sec.changePercent)}
                       />
                     </div>
-                    <div className="mt-1 text-[10px] text-[#465570] dark:text-[#A5B1C7]">
+                    <div className="mt-1 text-[10px] text-[#474139] dark:text-[#C6BEB0]">
                       {sec.advancing}A / {sec.declining}D
                     </div>
                   </button>
@@ -643,9 +643,9 @@ export const OverviewPage: React.FC = () => {
               })}
             </div>
 
-            <div className="mt-4 rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-4 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]">
+            <div className="mt-4 rounded-md border border-[rgba(28,25,21,0.08)] bg-[#EBE6DA]/70 p-4 dark:border-[rgba(244,239,229,0.12)] dark:bg-[#282520]">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                <span className="text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                   {hoveredSector.name} · Beta {hoveredSector.beta.toFixed(2)}
                 </span>
                 <SignedDeltaText
@@ -653,19 +653,19 @@ export const OverviewPage: React.FC = () => {
                   formatted={formatSignedPercent(hoveredSector.changePercent)}
                 />
               </div>
-              <p className="mt-1.5 text-xs text-[#465570] dark:text-[#A5B1C7]">
+              <p className="mt-1.5 text-xs text-[#474139] dark:text-[#C6BEB0]">
                 {hoveredSector.regimeNote}
               </p>
-              <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[rgba(11,16,32,0.08)] pt-2.5 text-xs dark:border-[rgba(155,177,215,0.1)]">
+              <div className="mt-3 grid grid-cols-2 gap-3 border-t border-[rgba(28,25,21,0.08)] pt-2.5 text-xs dark:border-[rgba(244,239,229,0.1)]">
                 <div>
-                  <span className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Leader</span>
+                  <span className="text-[11px] text-[#635B50] dark:text-[#9D9587]">Leader</span>
                   <div className="mt-0.5 font-medium text-emerald-600 dark:text-emerald-400">
                     {hoveredSector.leadingStock.symbol} (
                     {formatSignedPercent(hoveredSector.leadingStock.changePercent)})
                   </div>
                 </div>
                 <div>
-                  <span className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Laggard</span>
+                  <span className="text-[11px] text-[#635B50] dark:text-[#9D9587]">Laggard</span>
                   <div className="mt-0.5 font-medium text-rose-600 dark:text-rose-400">
                     {hoveredSector.weakestStock.symbol} (
                     {formatSignedPercent(hoveredSector.weakestStock.changePercent)})

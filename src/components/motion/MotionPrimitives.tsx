@@ -49,10 +49,10 @@ export const ToggleSquash: React.FC<ToggleSquashProps> = ({
       aria-checked={checked}
       aria-label={label}
       onClick={handleToggle}
-      className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3478F6] ${
+      className={`relative inline-flex h-7 w-13 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] ${
         checked
-          ? 'border-[#4CA5FF]/60 bg-[#3478F6]'
-          : 'border-[rgba(11,16,32,0.14)] bg-slate-200 dark:border-[rgba(155,177,215,0.18)] dark:bg-[#131E33]'
+          ? 'border-[#60A5FA]/60 bg-[#2563EB]'
+          : 'border-[rgba(28,25,21,0.14)] bg-[#DDD6C6] dark:border-[rgba(244,239,229,0.18)] dark:bg-[#282520]'
       }`}
     >
       <motion.span
@@ -71,7 +71,7 @@ export const ToggleSquash: React.FC<ToggleSquashProps> = ({
         style={{
           originX: checked ? 0 : 1,
         }}
-        className="pointer-events-none block h-5.5 w-5.5 rounded-full bg-white shadow-sm"
+        className="pointer-events-none block h-5.5 w-5.5 rounded-full bg-[#FCFBF7] shadow-sm"
       />
     </button>
   );
@@ -127,10 +127,10 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
 
   const variantClasses =
     variant === 'primary'
-      ? 'bg-[#3478F6] text-white hover:bg-[#4CA5FF] border border-[#4CA5FF]/40 shadow-sm'
+      ? 'bg-[#2563EB] text-white hover:bg-[#60A5FA] border border-[#60A5FA]/40 shadow-sm'
       : variant === 'secondary'
-        ? 'bg-white dark:bg-[#131E33] text-[#0A1020] dark:text-[#F5F7FF] border border-[rgba(11,16,32,0.12)] dark:border-[rgba(155,177,215,0.16)] hover:bg-[#EDF2FA] dark:hover:bg-[#1A2942]'
-        : 'bg-transparent text-[#465570] dark:text-[#A5B1C7] hover:bg-slate-100 dark:hover:bg-[#131E33] border border-transparent';
+        ? 'bg-[#FCFBF7] dark:bg-[#282520] text-[#1C1915] dark:text-[#F4EFE5] border border-[rgba(28,25,21,0.12)] dark:border-[rgba(244,239,229,0.16)] hover:bg-[#EBE6DA] dark:hover:bg-[#312D27]'
+        : 'bg-transparent text-[#474139] dark:text-[#C6BEB0] hover:bg-[#EBE6DA] dark:hover:bg-[#282520] border border-transparent';
 
   return (
     <motion.button
@@ -140,7 +140,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3478F6] disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2563EB] disabled:opacity-50 disabled:cursor-not-allowed ${variantClasses} ${className}`}
       {...(rest as Record<string, unknown>)}
     >
       <motion.span
@@ -227,13 +227,13 @@ export function TabPillGuide<T extends string>({
       ref={containerRef}
       role="tablist"
       aria-label={ariaLabel}
-      className="relative inline-flex items-center rounded-lg border border-[rgba(11,16,32,0.10)] bg-[#EDF2FA] p-1 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#0B1020]"
+      className="relative inline-flex items-center rounded-lg border border-[rgba(28,25,21,0.10)] bg-[#EBE6DA] p-1 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#1A1815]"
     >
       {ready && (
         <motion.div
           aria-hidden="true"
           style={{ left: leftSpring, width: widthSpring }}
-          className="pointer-events-none absolute top-1 bottom-1 rounded-md bg-white shadow-xs dark:bg-[#1A2942] dark:ring-1 dark:ring-[#4CA5FF]/25"
+          className="pointer-events-none absolute top-1 bottom-1 rounded-md bg-[#FCFBF7] shadow-xs dark:bg-[#312D27] dark:ring-1 dark:ring-[#60A5FA]/25"
         />
       )}
       {options.map((opt) => {
@@ -248,12 +248,12 @@ export function TabPillGuide<T extends string>({
             role="tab"
             aria-selected={active}
             onClick={() => onChange(opt.value)}
-            className={`relative z-10 cursor-pointer rounded-md font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#3478F6] ${
+            className={`relative z-10 cursor-pointer rounded-md font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
               size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3.5 py-1.5 text-sm'
             } ${
               active
-                ? 'text-[#0A1020] dark:text-[#F5F7FF]'
-                : 'text-[#465570] hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:text-[#F5F7FF]'
+                ? 'text-[#1C1915] dark:text-[#F4EFE5]'
+                : 'text-[#474139] hover:text-[#1C1915] dark:text-[#C6BEB0] dark:hover:text-[#F4EFE5]'
             }`}
           >
             {opt.label}
@@ -298,7 +298,7 @@ export const SkeletonHandoff: React.FC<SkeletonHandoffProps> = ({
                   }
                 : { opacity: 0 }
             }
-            className="shimmer-wave rounded-xl"
+            className="shimmer-wave rounded-md"
           >
             {skeleton}
           </motion.div>
@@ -391,18 +391,18 @@ export const ButtonToProgress: React.FC<ButtonToProgressProps> = ({
       onClick={handleClick}
       whileTap={motionEnabled && phase === 'idle' ? { scale: 0.96 } : undefined}
       aria-live="polite"
-      className={`relative inline-flex h-9 min-w-[156px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border px-4 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#3478F6] ${
+      className={`relative inline-flex h-9 min-w-[156px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border px-4 text-xs font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#2563EB] ${
         phase === 'done'
           ? 'border-emerald-500/40 bg-emerald-600 text-white'
           : phase === 'running'
-            ? 'border-[#3478F6]/50 bg-[#EDF2FA] text-[#0A1020] dark:bg-[#131E33] dark:text-[#F5F7FF]'
-            : 'border-[#4CA5FF]/40 bg-[#3478F6] text-white hover:bg-[#4CA5FF]'
+            ? 'border-[#2563EB]/50 bg-[#EBE6DA] text-[#1C1915] dark:bg-[#282520] dark:text-[#F4EFE5]'
+            : 'border-[#60A5FA]/40 bg-[#2563EB] text-white hover:bg-[#60A5FA]'
       } ${className}`}
     >
       {phase === 'running' && (
         <motion.span
           aria-hidden="true"
-          className="absolute inset-y-0 left-0 bg-[#3478F6]/25 dark:bg-[#4CA5FF]/35"
+          className="absolute inset-y-0 left-0 bg-[#2563EB]/25 dark:bg-[#60A5FA]/35"
           initial={{ width: '0%' }}
           animate={{ width: `${progress}%` }}
           transition={{ duration: 0.12, ease: 'linear' }}
@@ -510,7 +510,7 @@ export const OriginAwareMenu: React.FC<OriginAwareMenuProps> = ({
           exit={motionEnabled ? { opacity: 0, scale: 0.88, y: -4 } : { opacity: 0 }}
           transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
           style={{ transformOrigin: originStyle[origin] }}
-          className={`absolute z-50 mt-2 rounded-xl border border-[rgba(11,16,32,0.12)] bg-white shadow-2xl dark:border-[rgba(155,177,215,0.16)] dark:bg-[#131E33] ${
+          className={`absolute z-50 mt-2 rounded-md border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] dark:border-[rgba(244,239,229,0.16)] dark:bg-[#282520] ${
             align === 'right' ? 'right-0' : 'left-0'
           } ${className}`}
         >
@@ -576,8 +576,8 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
         transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
         className={`flex items-center overflow-hidden rounded-lg border transition-colors ${
           expanded
-            ? 'w-56 sm:w-72 border-[#3478F6]/60 bg-white dark:bg-[#131E33]'
-            : 'w-9 border-[rgba(11,16,32,0.12)] bg-white hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#10182B] dark:hover:bg-[#1A2942]'
+            ? 'w-56 sm:w-72 border-[#2563EB]/60 bg-[#FCFBF7] dark:bg-[#282520]'
+            : 'w-9 border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.14)] dark:bg-[#201E1A] dark:hover:bg-[#312D27]'
         }`}
       >
         <button
@@ -587,7 +587,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
             if (!expanded) setExpanded(true);
             else inputRef.current?.focus();
           }}
-          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center text-[#465570] dark:text-[#A5B1C7]"
+          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center text-[#474139] dark:text-[#C6BEB0]"
         >
           <Search className="h-4 w-4" />
         </button>
@@ -611,7 +611,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
               }}
               placeholder={placeholder}
               aria-label="Quick search"
-              className="w-full bg-transparent pr-2 text-xs text-[#0A1020] placeholder:text-[#6E7D96] focus:outline-none dark:text-[#F5F7FF] dark:placeholder:text-[#697790]"
+              className="w-full bg-transparent pr-2 text-xs text-[#1C1915] placeholder:text-[#635B50] focus:outline-none dark:text-[#F4EFE5] dark:placeholder:text-[#9D9587]"
             />
             {query ? (
               <button
@@ -621,7 +621,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
                   onQueryChange('');
                   inputRef.current?.focus();
                 }}
-                className="mr-1.5 rounded p-1 text-[#697790] hover:text-[#0A1020] dark:hover:text-[#F5F7FF]"
+                className="mr-1.5 rounded p-1 text-[#9D9587] hover:text-[#1C1915] dark:hover:text-[#F4EFE5]"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -631,7 +631,7 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
                   type="button"
                   onClick={onOpenCommandPalette}
                   aria-label="Open command palette"
-                  className="mr-2 rounded border border-[rgba(11,16,32,0.12)] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[#465570] dark:border-[rgba(155,177,215,0.16)] dark:text-[#A5B1C7]"
+                  className="mr-2 rounded border border-[rgba(28,25,21,0.12)] px-1.5 py-0.5 font-mono-tabular text-[10px] text-[#474139] dark:border-[rgba(244,239,229,0.16)] dark:text-[#C6BEB0]"
                 >
                   ⌘K
                 </button>
@@ -648,14 +648,14 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.97 }}
             transition={{ duration: 0.16 }}
-            className="absolute top-11 right-0 z-50 w-72 sm:w-80 overflow-hidden rounded-xl border border-[rgba(11,16,32,0.12)] bg-white shadow-2xl dark:border-[rgba(155,177,215,0.16)] dark:bg-[#131E33]"
+            className="absolute top-11 right-0 z-50 w-72 sm:w-80 overflow-hidden rounded-md border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] dark:border-[rgba(244,239,229,0.16)] dark:bg-[#282520]"
           >
             {results.length === 0 ? (
-              <div className="px-4 py-3 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+              <div className="px-4 py-3 text-xs text-[#635B50] dark:text-[#C6BEB0]">
                 No matches for "{query}"
               </div>
             ) : (
-              <ul className="max-h-64 divide-y divide-slate-100 overflow-y-auto dark:divide-[rgba(155,177,215,0.08)]">
+              <ul className="max-h-64 divide-y divide-slate-100 overflow-y-auto dark:divide-[rgba(244,239,229,0.08)]">
                 {results.slice(0, 6).map((r) => (
                   <li key={r.id}>
                     <button
@@ -665,18 +665,18 @@ export const SearchExpand: React.FC<SearchExpandProps> = ({
                         onQueryChange('');
                         setExpanded(false);
                       }}
-                      className="flex w-full cursor-pointer items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#EDF2FA] dark:hover:bg-[#1A2942]"
+                      className="flex w-full cursor-pointer items-center justify-between px-3.5 py-2.5 text-left transition-colors hover:bg-[#EBE6DA] dark:hover:bg-[#312D27]"
                     >
                       <div className="min-w-0">
-                        <div className="truncate text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                        <div className="truncate text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                           {r.title}
                         </div>
-                        <div className="truncate text-[11px] text-[#465570] dark:text-[#A5B1C7]">
+                        <div className="truncate text-[11px] text-[#474139] dark:text-[#C6BEB0]">
                           {r.subtitle}
                         </div>
                       </div>
                       {r.badge && (
-                        <span className="ml-2 shrink-0 font-mono-tabular text-[11px] text-[#3478F6] dark:text-[#4CA5FF]">
+                        <span className="ml-2 shrink-0 font-mono-tabular text-[11px] text-[#2563EB] dark:text-[#60A5FA]">
                           {r.badge}
                         </span>
                       )}
@@ -764,7 +764,7 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
       onClick={handleClick}
       aria-label={active ? `Remove ${symbol} from watchlist` : `Add ${symbol} to watchlist`}
       aria-pressed={active}
-      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-[#EDF2FA] focus-visible:outline-2 focus-visible:outline-[#3478F6] dark:hover:bg-[#1A2942]"
+      className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg transition-colors hover:bg-[#EBE6DA] focus-visible:outline-2 focus-visible:outline-[#2563EB] dark:hover:bg-[#312D27]"
     >
       <svg
         width={size}
@@ -795,8 +795,8 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
           >
             <motion.path
               d="M-12 2 Q -6 -1 0 2 T 12 2 T 24 2 T 36 2 L 36 28 L -12 28 Z"
-              fill="#F16BC8"
-              className="dark:fill-[#F16BC8]"
+              fill="#EC72C5"
+              className="dark:fill-[#EC72C5]"
               animate={
                 motionEnabled && sloshing
                   ? { x: [0, -10, 4, 0] }
@@ -809,10 +809,10 @@ export const LiquidHeart: React.FC<LiquidHeartProps> = ({
 
         <motion.path
           d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-          stroke={active ? '#F16BC8' : 'currentColor'}
+          stroke={active ? '#EC72C5' : 'currentColor'}
           strokeWidth={1.75}
           strokeLinejoin="round"
-          className={active ? 'dark:stroke-[#F16BC8]' : 'text-[#6E7D96] dark:text-[#697790]'}
+          className={active ? 'dark:stroke-[#EC72C5]' : 'text-[#635B50] dark:text-[#9D9587]'}
           animate={motionEnabled && sloshing && active ? { scale: [1, 1.15, 1] } : { scale: 1 }}
           transition={{ duration: 0.35 }}
           style={{ originX: '12px', originY: '12px' }}
@@ -864,7 +864,7 @@ export const IntelligencePulse: React.FC<{
       animate={{ scale: 1.75, opacity: 0 }}
       transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
       className={`pointer-events-none absolute inset-0 rounded-lg border ${
-        color === 'pink' ? 'border-[#F16BC8]' : 'border-[#4CA5FF]'
+        color === 'pink' ? 'border-[#EC72C5]' : 'border-[#60A5FA]'
       }`}
     />
   );
@@ -946,14 +946,14 @@ export const ToastViewport: React.FC = () => {
             animate={{ opacity: 1, x: 0, scale: 1 }}
             exit={motionEnabled ? { opacity: 0, x: 24, scale: 0.96 } : { opacity: 0 }}
             transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-            className="pointer-events-auto flex items-start justify-between gap-3 rounded-xl border border-[rgba(11,16,32,0.12)] bg-white p-3.5 shadow-2xl dark:border-[rgba(155,177,215,0.16)] dark:bg-[#131E33]"
+            className="pointer-events-auto flex items-start justify-between gap-3 rounded-md border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] p-3.5 dark:border-[rgba(244,239,229,0.16)] dark:bg-[#282520]"
           >
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+              <div className="text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                 {toast.title}
               </div>
               {toast.description && (
-                <div className="mt-0.5 text-[11px] text-[#465570] dark:text-[#A5B1C7]">
+                <div className="mt-0.5 text-[11px] text-[#474139] dark:text-[#C6BEB0]">
                   {toast.description}
                 </div>
               )}
@@ -962,7 +962,7 @@ export const ToastViewport: React.FC = () => {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="rounded p-0.5 text-[#697790] hover:text-[#0A1020] dark:hover:text-[#F5F7FF]"
+              className="rounded p-0.5 text-[#9D9587] hover:text-[#1C1915] dark:hover:text-[#F4EFE5]"
             >
               <X className="h-3.5 w-3.5" />
             </button>

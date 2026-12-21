@@ -96,14 +96,14 @@ export const SectorSentimentHeatmap: React.FC<SectorSentimentHeatmapProps> = ({
   return (
     <section
       aria-label="Sector sentiment heatmap"
-      className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]"
+      className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[rgba(28,25,21,0.08)] pb-3 dark:border-[rgba(244,239,229,0.12)]">
         <div>
-          <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+          <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
             Sector Sentiment Heatmap
           </h2>
-          <p className="mt-0.5 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+          <p className="mt-0.5 text-xs text-[#635B50] dark:text-[#C6BEB0]">
             Computed from locally cached scored headlines ({scoredItems.length} total). Cells with fewer than 3 scored headlines show Low coverage.
           </p>
         </div>
@@ -123,7 +123,7 @@ export const SectorSentimentHeatmap: React.FC<SectorSentimentHeatmapProps> = ({
             type="button"
             onClick={() => void handleScoreBatch()}
             disabled={running}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#F16BC8]/45 bg-[#F16BC8]/12 px-3 text-xs font-semibold text-[#B41E8A] transition-colors hover:bg-[#F16BC8]/20 disabled:opacity-60 whitespace-nowrap dark:text-[#F16BC8]"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#EC72C5]/45 bg-[#EC72C5]/12 px-3 text-xs font-semibold text-[#A91E73] transition-colors hover:bg-[#EC72C5]/20 disabled:opacity-60 whitespace-nowrap dark:text-[#EC72C5]"
           >
             {running ? (
               <RefreshCw className="h-3.5 w-3.5 animate-spin" />
@@ -139,13 +139,13 @@ export const SectorSentimentHeatmap: React.FC<SectorSentimentHeatmapProps> = ({
 
       {running && progress.total > 0 && (
         <div className="mt-3">
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-[#0B1020]">
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#DDD6C6] dark:bg-[#1A1815]">
             <div
               style={{ width: `${Math.round((progress.done / progress.total) * 100)}%` }}
-              className="h-full rounded-full bg-[#F16BC8] transition-all"
+              className="h-full rounded-full bg-[#EC72C5] transition-all"
             />
           </div>
-          <p className="mt-1 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+          <p className="mt-1 text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
             Batch scoring up to {MAX_BATCH_HEADLINES} headlines ({progress.done} of {progress.total} processed).
           </p>
         </div>
@@ -161,7 +161,7 @@ export const SectorSentimentHeatmap: React.FC<SectorSentimentHeatmapProps> = ({
         {cells.map((cell) => {
           const isLow = cell.status === 'low-coverage';
           const colorClass = isLow
-            ? 'border-[rgba(11,16,32,0.1)] bg-[#EDF2FA]/50 text-[#6E7D96] dark:border-[rgba(155,177,215,0.12)] dark:bg-[#0B1020]/70 dark:text-[#697790]'
+            ? 'border-[rgba(28,25,21,0.1)] bg-[#EBE6DA]/50 text-[#635B50] dark:border-[rgba(244,239,229,0.12)] dark:bg-[#1A1815]/70 dark:text-[#9D9587]'
             : cell.tone === 'positive'
               ? 'border-emerald-500/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
               : cell.tone === 'negative'
@@ -183,7 +183,7 @@ export const SectorSentimentHeatmap: React.FC<SectorSentimentHeatmapProps> = ({
 
           return (
             <div key={cell.sector} className={`rounded-lg border p-3 ${colorClass}`}>
-              <div className="truncate text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+              <div className="truncate text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                 {cell.sector}
               </div>
               {isLow || cell.avgScore === null ? (

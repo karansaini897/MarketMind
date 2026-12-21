@@ -29,13 +29,13 @@ export const SentimentOverlayBar: React.FC<SentimentOverlayBarProps> = ({
   const [hoveredBar, setHoveredBar] = useState<DailySentimentBar | null>(null);
 
   return (
-    <div className="mt-4 rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/50 p-4 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]/70">
+    <div className="mt-4 rounded-md border border-[rgba(28,25,21,0.08)] bg-[#EBE6DA]/50 p-4 dark:border-[rgba(244,239,229,0.12)] dark:bg-[#282520]/70">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+          <h3 className="text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
             Daily Sentiment Overlay ({symbol})
           </h3>
-          <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+          <p className="mt-0.5 text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
             {scoredItems.length} scored / {unscoredCount} unscored headlines ({totalHeadlineCount} linked).
             Only days with scored headlines are plotted.
           </p>
@@ -46,7 +46,7 @@ export const SentimentOverlayBar: React.FC<SentimentOverlayBarProps> = ({
             type="button"
             onClick={onScoreHeadlines}
             disabled={scoring}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-[#F16BC8]/45 bg-[#F16BC8]/12 px-2.5 text-[11px] font-semibold text-[#B41E8A] hover:bg-[#F16BC8]/20 disabled:opacity-60 dark:text-[#F16BC8]"
+            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-md border border-[#EC72C5]/45 bg-[#EC72C5]/12 px-2.5 text-[11px] font-semibold text-[#A91E73] hover:bg-[#EC72C5]/20 disabled:opacity-60 dark:text-[#EC72C5]"
           >
             {scoring ? (
               <RefreshCw className="h-3 w-3 animate-spin" />
@@ -65,8 +65,8 @@ export const SentimentOverlayBar: React.FC<SentimentOverlayBarProps> = ({
       )}
 
       {dailyBars.length === 0 ? (
-        <div className="mt-3 rounded-lg border border-dashed border-[rgba(11,16,32,0.14)] bg-white/60 px-3 py-4 text-center text-[11px] text-[#6E7D96] dark:border-[rgba(155,177,215,0.18)] dark:bg-[#0B1020]/60 dark:text-[#A5B1C7]">
-          No scored headlines yet for {symbol}. Click above to score linked headlines via Gemini and cache them locally.
+        <div className="mt-3 rounded-lg border border-dashed border-[rgba(28,25,21,0.14)] bg-[#EFECE3] px-3 py-4 text-center text-[11px] text-[#635B50] dark:border-[rgba(244,239,229,0.18)] dark:bg-[#1A1815]/60 dark:text-[#C6BEB0]">
+          0 scored headlines cached for {symbol}. Run scoring above to classify linked news headlines (positive, negative, neutral) and store results locally.
         </div>
       ) : (
         <div className="mt-3 space-y-2">
@@ -87,15 +87,15 @@ export const SentimentOverlayBar: React.FC<SentimentOverlayBarProps> = ({
                   aria-label={`${bar.date}: average sentiment ${bar.avgScore.toFixed(2)} across ${bar.count} headline${bar.count === 1 ? '' : 's'}`}
                   className={`flex min-w-[68px] cursor-pointer flex-col items-center rounded-lg border p-2 transition-colors ${
                     isActive
-                      ? 'border-[#3478F6] bg-white dark:border-[#4CA5FF] dark:bg-[#0B1020]'
-                      : 'border-transparent bg-white/60 hover:bg-white dark:bg-[#0B1020]/60 dark:hover:bg-[#0B1020]'
+                      ? 'border-[#2563EB] bg-[#FCFBF7] dark:border-[#60A5FA] dark:bg-[#1A1815]'
+                      : 'border-transparent bg-[#EFECE3] hover:bg-[#FCFBF7] dark:bg-[#1A1815]/60 dark:hover:bg-[#1A1815]'
                   }`}
                 >
-                  <span className="font-mono-tabular text-[10px] font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <span className="font-mono-tabular text-[10px] font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                     {bar.avgScore >= 0 ? '+' : ''}
                     {bar.avgScore.toFixed(2)}
                   </span>
-                  <div className="relative mt-1 flex h-12 w-5 flex-col items-center justify-center rounded bg-slate-200/70 dark:bg-[#131E33]">
+                  <div className="relative mt-1 flex h-12 w-5 flex-col items-center justify-center rounded bg-[#DDD6C6]/70 dark:bg-[#282520]">
                     <div
                       aria-hidden="true"
                       className="absolute right-0 left-0 top-1/2 h-px bg-slate-400/70"
@@ -111,10 +111,10 @@ export const SentimentOverlayBar: React.FC<SentimentOverlayBarProps> = ({
                       }`}
                     />
                   </div>
-                  <span className="mt-1 font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                  <span className="mt-1 font-mono-tabular text-[10px] text-[#635B50] dark:text-[#C6BEB0]">
                     {bar.date.slice(5)}
                   </span>
-                  <span className="text-[9px] text-[#6E7D96] dark:text-[#697790]">
+                  <span className="text-[9px] text-[#635B50] dark:text-[#9D9587]">
                     n={bar.count}
                   </span>
                 </button>
@@ -123,9 +123,9 @@ export const SentimentOverlayBar: React.FC<SentimentOverlayBarProps> = ({
           </div>
 
           {hoveredBar && (
-            <div className="rounded-lg border border-[rgba(11,16,32,0.1)] bg-white p-3 text-xs dark:border-[rgba(155,177,215,0.15)] dark:bg-[#0B1020]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(11,16,32,0.06)] pb-1.5 dark:border-[rgba(155,177,215,0.1)]">
-                <span className="font-mono-tabular font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+            <div className="rounded-lg border border-[rgba(28,25,21,0.1)] bg-[#FCFBF7] p-3 text-xs dark:border-[rgba(244,239,229,0.15)] dark:bg-[#1A1815]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(28,25,21,0.06)] pb-1.5 dark:border-[rgba(244,239,229,0.1)]">
+                <span className="font-mono-tabular font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                   {hoveredBar.date}
                 </span>
                 <span
@@ -144,14 +144,14 @@ export const SentimentOverlayBar: React.FC<SentimentOverlayBarProps> = ({
               <ul className="mt-2 space-y-1.5">
                 {hoveredBar.items.map((item) => (
                   <li key={`${item.id}-${item.date}`} className="text-[11px]">
-                    <div className="font-medium text-[#0A1020] dark:text-[#F5F7FF]">
+                    <div className="font-medium text-[#1C1915] dark:text-[#F4EFE5]">
                       {item.headline}{' '}
-                      <span className="font-mono-tabular text-[#B41E8A] dark:text-[#F16BC8]">
+                      <span className="font-mono-tabular text-[#A91E73] dark:text-[#EC72C5]">
                         ({item.score >= 0 ? '+' : ''}
                         {item.score.toFixed(2)})
                       </span>
                     </div>
-                    <p className="text-[#6E7D96] dark:text-[#A5B1C7]">{item.rationale}</p>
+                    <p className="text-[#635B50] dark:text-[#C6BEB0]">{item.rationale}</p>
                   </li>
                 ))}
               </ul>

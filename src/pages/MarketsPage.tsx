@@ -61,12 +61,12 @@ export const MarketsPage: React.FC = () => {
   return (
     <PageTransition>
       <div className="space-y-6">
-        <div className="flex flex-col justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 sm:flex-row sm:items-end dark:border-[rgba(155,177,215,0.12)]">
+        <div className="flex flex-col justify-between gap-3 border-b border-[rgba(28,25,21,0.08)] pb-4 sm:flex-row sm:items-end dark:border-[rgba(244,239,229,0.12)]">
           <div>
-            <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[#1C1915] dark:text-[#F4EFE5]">
               Markets & Benchmark Rotation
             </h1>
-            <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
+            <p className="mt-1 text-sm text-[#474139] dark:text-[#C6BEB0]">
               Relative Base-100 index performance, candlestick structure, and sector beta dispersion.
             </p>
           </div>
@@ -74,13 +74,13 @@ export const MarketsPage: React.FC = () => {
         </div>
 
         {/* Normalized Multi-Index Comparison Panel */}
-        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-          <div className="flex flex-col justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 lg:flex-row lg:items-center dark:border-[rgba(155,177,215,0.12)]">
+        <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+          <div className="flex flex-col justify-between gap-3 border-b border-[rgba(28,25,21,0.08)] pb-4 lg:flex-row lg:items-center dark:border-[rgba(244,239,229,0.12)]">
             <div>
-              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+              <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                 Normalized Benchmark Comparison (Base = 100)
               </h2>
-              <p className="mt-0.5 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+              <p className="mt-0.5 text-xs text-[#635B50] dark:text-[#C6BEB0]">
                 Compare cross-index momentum from a synchronized starting baseline.
               </p>
             </div>
@@ -95,8 +95,8 @@ export const MarketsPage: React.FC = () => {
                     onClick={() => toggleCompareIndex(idx.id)}
                     className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap ${
                       active
-                        ? 'border-[#3478F6]/50 bg-[#3478F6]/12 text-[#3478F6] dark:border-[#4CA5FF]/50 dark:bg-[#4CA5FF]/15 dark:text-[#4CA5FF]'
-                        : 'border-[rgba(11,16,32,0.12)] text-[#6E7D96] hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942]'
+                        ? 'border-[#2563EB]/50 bg-[#2563EB]/12 text-[#2563EB] dark:border-[#60A5FA]/50 dark:bg-[#60A5FA]/15 dark:text-[#60A5FA]'
+                        : 'border-[rgba(28,25,21,0.12)] text-[#635B50] hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.14)] dark:text-[#C6BEB0] dark:hover:bg-[#312D27]'
                     }`}
                   >
                     {idx.symbol}
@@ -135,24 +135,24 @@ export const MarketsPage: React.FC = () => {
                     setSelectedId(idx.id);
                     setSearchParams({ index: idx.id });
                   }}
-                  className={`flex w-full cursor-pointer items-center justify-between rounded-xl border p-3.5 text-left transition-colors ${
+                  className={`flex w-full cursor-pointer items-center justify-between rounded-md border p-3.5 text-left transition-colors ${
                     active
-                      ? 'border-[#3478F6]/60 bg-[#3478F6]/[0.07] dark:border-[#4CA5FF]/60 dark:bg-[#131E33]'
-                      : 'border-[rgba(11,16,32,0.09)] bg-white hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B] dark:hover:bg-[#131E33]'
+                      ? 'border-[#2563EB]/60 bg-[#2563EB]/[0.07] dark:border-[#60A5FA]/60 dark:bg-[#282520]'
+                      : 'border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A] dark:hover:bg-[#282520]'
                   }`}
                 >
                   <div>
-                    <div className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    <div className="text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                       {idx.symbol}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                    <div className="mt-0.5 text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                       {idx.advancing} Adv · {idx.declining} Dec · {idx.volatilityLabel}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
                     <Sparkline values={idx.sparkline} positive={idx.change >= 0} width={56} height={24} />
                     <div className="text-right">
-                      <div className="font-mono-tabular text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                      <div className="font-mono-tabular text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                         {formatIndexValue(idx.value)}
                       </div>
                       <div className="text-[11px]">
@@ -167,7 +167,7 @@ export const MarketsPage: React.FC = () => {
               );
             })}
 
-            <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-4 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
               <MarketBreadthBar
                 advancing={activeIndex.advancing}
                 declining={activeIndex.declining}
@@ -176,14 +176,14 @@ export const MarketsPage: React.FC = () => {
             </div>
           </div>
 
-          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-8 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 dark:border-[rgba(155,177,215,0.12)]">
+          <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 lg:col-span-8 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(28,25,21,0.08)] pb-4 dark:border-[rgba(244,239,229,0.12)]">
               <div>
-                <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                   {activeIndex.symbol} · {activeIndex.name}
                 </h2>
                 <div className="mt-1 flex flex-wrap items-center gap-3 text-xs">
-                  <span className="font-mono-tabular text-lg font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <span className="font-mono-tabular text-lg font-bold text-[#1C1915] dark:text-[#F4EFE5]">
                     {formatIndexValue(activeIndex.value)}
                   </span>
                   <SignedDeltaText
@@ -195,7 +195,7 @@ export const MarketsPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => navigate(`/predictions?symbol=${encodeURIComponent(activeIndex.symbol)}`)}
-                    className="cursor-pointer font-medium text-[#C83D9A] hover:underline dark:text-[#F16BC8]"
+                    className="cursor-pointer font-medium text-[#C83D9A] hover:underline dark:text-[#EC72C5]"
                   >
                     Inspect AI Forecast →
                   </button>
@@ -241,13 +241,13 @@ export const MarketsPage: React.FC = () => {
         </div>
 
         {/* Sector Participation & Rotation Ledger */}
-        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-          <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+        <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+          <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
             Sector Participation & Sensitivity
           </h2>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.12)] dark:text-[#697790]">
+              <thead className="border-b border-[rgba(28,25,21,0.08)] text-[#635B50] dark:border-[rgba(244,239,229,0.12)] dark:text-[#9D9587]">
                 <tr>
                   <th className="pb-2.5 font-medium">Sector</th>
                   <th className="pb-2.5 text-right font-medium">1D Change</th>
@@ -257,14 +257,14 @@ export const MarketsPage: React.FC = () => {
                   <th className="pb-2.5 font-medium">Regime Note</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.08)]">
+              <tbody className="divide-y divide-[rgba(28,25,21,0.06)] dark:divide-[rgba(244,239,229,0.08)]">
                 {overview.sectors.map((sec) => (
                   <tr
                     key={sec.id}
                     onClick={() => navigate(`/explorer?sector=${encodeURIComponent(sec.name)}`)}
-                    className="cursor-pointer transition-colors hover:bg-[#EDF2FA]/70 dark:hover:bg-[#131E33]"
+                    className="cursor-pointer transition-colors hover:bg-[#EBE6DA]/70 dark:hover:bg-[#282520]"
                   >
-                    <td className="py-3 font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    <td className="py-3 font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                       {sec.name}
                     </td>
                     <td className="py-3 text-right">
@@ -273,16 +273,16 @@ export const MarketsPage: React.FC = () => {
                         formatted={formatSignedPercent(sec.changePercent)}
                       />
                     </td>
-                    <td className="py-3 text-right font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
+                    <td className="py-3 text-right font-mono-tabular text-[#474139] dark:text-[#C6BEB0]">
                       {sec.advancing} / {sec.declining}
                     </td>
-                    <td className="py-3 text-right font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
+                    <td className="py-3 text-right font-mono-tabular text-[#474139] dark:text-[#C6BEB0]">
                       {sec.beta.toFixed(2)}
                     </td>
                     <td className="py-3 pl-4 font-medium text-emerald-600 dark:text-emerald-400">
                       {sec.leadingStock.symbol} ({formatSignedPercent(sec.leadingStock.changePercent)})
                     </td>
-                    <td className="py-3 text-[#6E7D96] dark:text-[#A5B1C7]">{sec.regimeNote}</td>
+                    <td className="py-3 text-[#635B50] dark:text-[#C6BEB0]">{sec.regimeNote}</td>
                   </tr>
                 ))}
               </tbody>

@@ -254,7 +254,7 @@ export const GuidedTour: React.FC = () => {
                 width: highlightRect.width + 8,
                 height: highlightRect.height + 8,
               }}
-              className="pointer-events-none fixed z-40 rounded-xl ring-2 ring-[#F16BC8]/80 transition-all duration-150"
+              className="pointer-events-none fixed z-40 rounded-md ring-2 ring-[#EC72C5]/80 transition-all duration-150"
             />
           )}
           <motion.div
@@ -267,10 +267,10 @@ export const GuidedTour: React.FC = () => {
             aria-label="Workspace quick tour"
             data-tour-popover="true"
             style={{ top: coords.top, left: coords.left }}
-            className="fixed z-50 w-[min(340px,calc(100vw-24px))] rounded-2xl border border-[#F16BC8]/45 bg-white p-4 shadow-2xl dark:bg-[#10182B]"
+            className="fixed z-50 w-[min(340px,calc(100vw-24px))] rounded-lg border border-[#EC72C5]/45 bg-[#FCFBF7] p-4 dark:bg-[#201E1A]"
           >
             <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#B41E8A] dark:text-[#F16BC8]">
+              <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[#A91E73] dark:text-[#EC72C5]">
                 <Sparkles className="h-3.5 w-3.5" />
                 <span>
                   Quick Tour ({stepIdx + 1} / {TOUR_STEPS.length})
@@ -280,22 +280,22 @@ export const GuidedTour: React.FC = () => {
                 type="button"
                 onClick={finish}
                 aria-label="Skip guided tour"
-                className="cursor-pointer rounded p-0.5 text-[#6E7D96] hover:text-[#0A1020] dark:text-[#697790] dark:hover:text-[#F5F7FF]"
+                className="cursor-pointer rounded p-0.5 text-[#635B50] hover:text-[#1C1915] dark:text-[#9D9587] dark:hover:text-[#F4EFE5]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <h3 className="mt-1.5 font-display text-sm font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+            <h3 className="mt-1.5 font-display text-sm font-bold text-[#1C1915] dark:text-[#F4EFE5]">
               {step.title}
             </h3>
-            <p className="mt-1 text-xs leading-relaxed text-[#465570] dark:text-[#A5B1C7]">
+            <p className="mt-1 text-xs leading-relaxed text-[#474139] dark:text-[#C6BEB0]">
               {step.body}
             </p>
             <div className="mt-3 flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={finish}
-                className="cursor-pointer text-[11px] font-medium text-[#6E7D96] hover:underline dark:text-[#A5B1C7]"
+                className="cursor-pointer text-[11px] font-medium text-[#635B50] hover:underline dark:text-[#C6BEB0]"
               >
                 Skip tour
               </button>
@@ -304,7 +304,7 @@ export const GuidedTour: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setStepIdx((i) => i - 1)}
-                    className="cursor-pointer rounded-md border border-[rgba(11,16,32,0.12)] px-2.5 py-1 text-[11px] font-medium text-[#465570] dark:border-[rgba(155,177,215,0.16)] dark:text-[#A5B1C7]"
+                    className="cursor-pointer rounded-md border border-[rgba(28,25,21,0.12)] px-2.5 py-1 text-[11px] font-medium text-[#474139] dark:border-[rgba(244,239,229,0.16)] dark:text-[#C6BEB0]"
                   >
                     Back
                   </button>
@@ -315,7 +315,7 @@ export const GuidedTour: React.FC = () => {
                     if (stepIdx < TOUR_STEPS.length - 1) setStepIdx((i) => i + 1);
                     else finish();
                   }}
-                  className="cursor-pointer rounded-md bg-[#3478F6] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#2563EB]"
+                  className="cursor-pointer rounded-md bg-[#2563EB] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#2563EB]"
                 >
                   {stepIdx < TOUR_STEPS.length - 1 ? 'Next' : 'Got it'}
                 </button>

@@ -165,7 +165,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const SidebarContent = (
     <div className="flex h-full flex-col justify-between">
       <div className="flex flex-col overflow-y-auto">
-        <div className="flex h-13 shrink-0 items-center justify-between border-b border-[rgba(11,16,32,0.08)] px-3.5 dark:border-[rgba(155,177,215,0.12)]">
+        <div className="flex h-13 shrink-0 items-center justify-between border-b border-[rgba(28,25,21,0.08)] px-3.5 dark:border-[rgba(244,239,229,0.12)]">
           <button
             type="button"
             onClick={() => {
@@ -173,7 +173,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               setMobileNavOpen(false);
             }}
             aria-label="MarketPulse AI Home"
-            className="cursor-pointer rounded-md p-1 focus-visible:outline-2 focus-visible:outline-[#3478F6]"
+            className="cursor-pointer rounded-md p-1 focus-visible:outline-2 focus-visible:outline-[#2563EB]"
           >
             <BrandLogo collapsed={sidebarCollapsed} />
           </button>
@@ -182,7 +182,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             type="button"
             onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
             aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#6E7D96] transition-colors hover:bg-[#EDF2FA] hover:text-[#0A1020] lg:inline-flex dark:text-[#697790] dark:hover:bg-[#1A2942] dark:hover:text-[#F5F7FF]"
+            className="hidden h-7 w-7 cursor-pointer items-center justify-center rounded-md text-[#635B50] transition-colors hover:bg-[#EBE6DA] hover:text-[#1C1915] lg:inline-flex dark:text-[#9D9587] dark:hover:bg-[#312D27] dark:hover:text-[#F4EFE5]"
           >
             {sidebarCollapsed ? (
               <ChevronRight className="h-4 w-4" />
@@ -195,7 +195,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             type="button"
             onClick={() => setMobileNavOpen(false)}
             aria-label="Close navigation menu"
-            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#465570] lg:hidden dark:text-[#A5B1C7]"
+            className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#474139] lg:hidden dark:text-[#C6BEB0]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -205,7 +205,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           {NAV_GROUPS.map((section) => (
             <div key={section.group} className="space-y-0.5">
               {!sidebarCollapsed && (
-                <div className="px-2.5 pb-1 text-[10px] font-semibold tracking-[0.12em] text-[#6E7D96] dark:text-[#697790]">
+                <div className="px-2.5 pb-1 text-[10px] font-semibold tracking-[0.12em] text-[#635B50] dark:text-[#9D9587]">
                   {section.group}
                 </div>
               )}
@@ -221,8 +221,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     className={({ isActive }) =>
                       `group relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors whitespace-nowrap ${
                         isActive
-                          ? 'text-[#3478F6] dark:text-[#F5F7FF]'
-                          : 'text-[#465570] hover:bg-[#EDF2FA] hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:bg-[#131E33] dark:hover:text-[#F5F7FF]'
+                          ? 'text-[#2563EB] dark:text-[#F4EFE5]'
+                          : 'text-[#474139] hover:bg-[#EBE6DA] hover:text-[#1C1915] dark:text-[#C6BEB0] dark:hover:bg-[#282520] dark:hover:text-[#F4EFE5]'
                       }`
                     }
                   >
@@ -232,18 +232,18 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                           <motion.span
                             layoutId={motionEnabled ? 'sidebar-active-bg' : undefined}
                             transition={{ type: 'spring', stiffness: 440, damping: 34 }}
-                            className="absolute inset-0 rounded-lg bg-[#3478F6]/10 ring-1 ring-[#3478F6]/20 dark:bg-[#131E33] dark:ring-[#4CA5FF]/30"
+                            className="absolute inset-0 rounded-lg bg-[#2563EB]/10 ring-1 ring-[#2563EB]/20 dark:bg-[#282520] dark:ring-[#60A5FA]/30"
                           />
                         )}
                         {isActive && (
                           <span
                             aria-hidden="true"
-                            className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-[#3478F6] dark:bg-[#4CA5FF]"
+                            className="absolute top-1.5 bottom-1.5 left-0 w-0.5 rounded-full bg-[#2563EB] dark:bg-[#60A5FA]"
                           />
                         )}
                         <Icon
                           className={`relative z-10 h-4 w-4 shrink-0 ${
-                            isActive ? 'text-[#3478F6] dark:text-[#4CA5FF]' : ''
+                            isActive ? 'text-[#2563EB] dark:text-[#60A5FA]' : ''
                           }`}
                         />
                         {!sidebarCollapsed && <span className="relative z-10 truncate">{item.label}</span>}
@@ -257,9 +257,9 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </nav>
       </div>
 
-      <div className="space-y-1 border-t border-[rgba(11,16,32,0.08)] p-2.5 dark:border-[rgba(155,177,215,0.12)]">
+      <div className="space-y-1 border-t border-[rgba(28,25,21,0.08)] p-2.5 dark:border-[rgba(244,239,229,0.12)]">
         {!sidebarCollapsed && (
-          <div className="px-2.5 pb-0.5 text-[10px] font-semibold tracking-[0.12em] text-[#6E7D96] dark:text-[#697790]">
+          <div className="px-2.5 pb-0.5 text-[10px] font-semibold tracking-[0.12em] text-[#635B50] dark:text-[#9D9587]">
             WORKSPACE
           </div>
         )}
@@ -270,8 +270,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           className={({ isActive }) =>
             `flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap ${
               isActive
-                ? 'bg-[#3478F6]/10 text-[#3478F6] dark:bg-[#131E33] dark:text-[#F5F7FF]'
-                : 'text-[#465570] hover:bg-[#EDF2FA] hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:bg-[#131E33] dark:hover:text-[#F5F7FF]'
+                ? 'bg-[#2563EB]/10 text-[#2563EB] dark:bg-[#282520] dark:text-[#F4EFE5]'
+                : 'text-[#474139] hover:bg-[#EBE6DA] hover:text-[#1C1915] dark:text-[#C6BEB0] dark:hover:bg-[#282520] dark:hover:text-[#F4EFE5]'
             }`
           }
         >
@@ -285,8 +285,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           className={({ isActive }) =>
             `flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap ${
               isActive
-                ? 'bg-[#3478F6]/10 text-[#3478F6] dark:bg-[#131E33] dark:text-[#F5F7FF]'
-                : 'text-[#465570] hover:bg-[#EDF2FA] hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:bg-[#131E33] dark:hover:text-[#F5F7FF]'
+                ? 'bg-[#2563EB]/10 text-[#2563EB] dark:bg-[#282520] dark:text-[#F4EFE5]'
+                : 'text-[#474139] hover:bg-[#EBE6DA] hover:text-[#1C1915] dark:text-[#C6BEB0] dark:hover:bg-[#282520] dark:hover:text-[#F4EFE5]'
             }`
           }
         >
@@ -298,26 +298,26 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           to="/settings?tab=help"
           onClick={() => setMobileNavOpen(false)}
           title={sidebarCollapsed ? 'Help & Docs' : undefined}
-          className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[#465570] transition-colors hover:bg-[#EDF2FA] hover:text-[#0A1020] whitespace-nowrap dark:text-[#A5B1C7] dark:hover:bg-[#131E33] dark:hover:text-[#F5F7FF]"
+          className="flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-[#474139] transition-colors hover:bg-[#EBE6DA] hover:text-[#1C1915] whitespace-nowrap dark:text-[#C6BEB0] dark:hover:bg-[#282520] dark:hover:text-[#F4EFE5]"
         >
           <HelpCircle className="h-4 w-4 shrink-0" />
           {!sidebarCollapsed && <span>Help & Docs</span>}
         </NavLink>
 
-        <div className="mt-2 flex items-center justify-between rounded-lg border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-2 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#10182B]">
+        <div className="mt-2 flex items-center justify-between rounded-lg border border-[rgba(28,25,21,0.08)] bg-[#EBE6DA]/70 p-2 dark:border-[rgba(244,239,229,0.12)] dark:bg-[#201E1A]">
           <div className="flex min-w-0 items-center gap-2.5">
             <img
               src="/src/assets/images/avatar_analyst_user_1797457774853.jpg"
               alt="Research Analyst profile"
               referrerPolicy="no-referrer"
-              className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[rgba(155,177,215,0.22)]"
+              className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-slate-200 dark:ring-[rgba(244,239,229,0.22)]"
             />
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <div className="truncate text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                <div className="truncate text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                   Aarav Mehta
                 </div>
-                <div className="truncate text-[10px] text-[#6E7D96] dark:text-[#697790]">
+                <div className="truncate text-[10px] text-[#635B50] dark:text-[#9D9587]">
                   NSE Research Workspace
                 </div>
               </div>
@@ -328,7 +328,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${preferences.theme === 'dark' ? 'light' : 'dark'} theme`}
-              className="cursor-pointer rounded-md p-1.5 text-[#465570] transition-colors hover:bg-white hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942] dark:hover:text-[#F5F7FF]"
+              className="cursor-pointer rounded-md p-1.5 text-[#474139] transition-colors hover:bg-[#FCFBF7] hover:text-[#1C1915] dark:text-[#C6BEB0] dark:hover:bg-[#312D27] dark:hover:text-[#F4EFE5]"
             >
               {preferences.theme === 'dark' ? (
                 <Sun className="h-3.5 w-3.5" />
@@ -343,10 +343,10 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F4F6FB] text-[#0A1020] dark:bg-[#070A12] dark:text-[#F5F7FF]">
+    <div className="flex min-h-screen bg-[#F6F3EC] text-[#1C1915] dark:bg-[#141311] dark:text-[#F4EFE5]">
       {/* Desktop Deep Navy Rail */}
       <aside
-        className={`hidden shrink-0 border-r border-[rgba(11,16,32,0.09)] bg-white transition-[width] duration-200 lg:sticky lg:top-0 lg:block lg:h-screen dark:border-[rgba(155,177,215,0.12)] dark:bg-[#0B1020] ${
+        className={`hidden shrink-0 border-r border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] transition-[width] duration-200 lg:sticky lg:top-0 lg:block lg:h-screen dark:border-[rgba(244,239,229,0.12)] dark:bg-[#1A1815] ${
           sidebarCollapsed ? 'w-[64px]' : 'w-56'
         }`}
       >
@@ -362,14 +362,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setMobileNavOpen(false)}
-              className="fixed inset-0 bg-[#070A12]/70 backdrop-blur-xs"
+              className="fixed inset-0 bg-[#141311]/70"
             />
             <motion.aside
               initial={{ x: '-100%' }}
               animate={{ x: 0 }}
               exit={{ x: '-100%' }}
               transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-              className="relative z-10 h-full w-60 border-r border-[rgba(11,16,32,0.1)] bg-white dark:border-[rgba(155,177,215,0.14)] dark:bg-[#0B1020]"
+              className="relative z-10 h-full w-60 border-r border-[rgba(28,25,21,0.1)] bg-[#FCFBF7] dark:border-[rgba(244,239,229,0.14)] dark:bg-[#1A1815]"
             >
               {SidebarContent}
             </motion.aside>
@@ -379,23 +379,23 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-13 items-center justify-between gap-4 border-b border-[rgba(11,16,32,0.09)] bg-white/90 px-4 backdrop-blur-md sm:px-6 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#070A12]/90">
+        <header className="sticky top-0 z-30 flex h-13 items-center justify-between gap-4 border-b border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] px-4 sm:px-6 dark:border-[rgba(244,239,229,0.12)] dark:bg-[#141311]">
           <div className="flex min-w-0 items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Open navigation menu"
-              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[rgba(11,16,32,0.12)] text-[#465570] lg:hidden dark:border-[rgba(155,177,215,0.14)] dark:text-[#A5B1C7]"
+              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-[rgba(28,25,21,0.12)] text-[#474139] lg:hidden dark:border-[rgba(244,239,229,0.14)] dark:text-[#C6BEB0]"
             >
               <Menu className="h-4 w-4" />
             </button>
-            <span className="truncate font-display text-sm font-semibold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
+            <span className="truncate font-display text-sm font-semibold tracking-tight text-[#1C1915] dark:text-[#F4EFE5]">
               {currentTitle}
             </span>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-2.5">
-            <div className="hidden md:flex items-center gap-2 text-xs text-[#6E7D96] dark:text-[#697790] whitespace-nowrap">
+            <div className="hidden md:flex items-center gap-2 text-xs text-[#635B50] dark:text-[#9D9587] whitespace-nowrap">
               <div data-tour="data-source">
                 <DataSourceBadge />
               </div>
@@ -406,7 +406,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 data-tour="command-bar"
                 onClick={() => setCommandOpen(true)}
                 aria-label="Open command bar"
-                className="cursor-pointer rounded-md border border-[rgba(11,16,32,0.12)] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[#465570] transition-colors hover:border-[#3478F6]/50 hover:text-[#3478F6] dark:border-[rgba(155,177,215,0.16)] dark:text-[#A5B1C7] dark:hover:text-[#4CA5FF]"
+                className="cursor-pointer rounded-md border border-[rgba(28,25,21,0.12)] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[#474139] transition-colors hover:border-[#2563EB]/50 hover:text-[#2563EB] dark:border-[rgba(244,239,229,0.16)] dark:text-[#C6BEB0] dark:hover:text-[#60A5FA]"
               >
                 ⌘K
               </button>
@@ -427,7 +427,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 onClick={() => setNotifOpen((v) => !v)}
                 aria-label="Open notifications"
                 aria-expanded={notifOpen}
-                className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[rgba(11,16,32,0.12)] bg-white text-[#465570] transition-colors hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#10182B] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942]"
+                className="relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] text-[#474139] transition-colors hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.14)] dark:bg-[#201E1A] dark:text-[#C6BEB0] dark:hover:bg-[#312D27]"
               >
                 {unreadCount > 0 && <IntelligencePulse triggerKey={unreadCount} color="pink" />}
                 <Bell className="h-4 w-4" />
@@ -435,7 +435,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   <>
                     <span
                       aria-hidden="true"
-                      className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#F16BC8]"
+                      className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-[#EC72C5]"
                     />
                     <span className="sr-only">{unreadCount} unread notifications</span>
                   </>
@@ -448,19 +448,19 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 origin="top-right"
                 className="w-80 p-2"
               >
-                <div className="flex items-center justify-between border-b border-slate-100 px-2.5 py-2 dark:border-[rgba(155,177,215,0.1)]">
-                  <span className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                <div className="flex items-center justify-between border-b border-slate-100 px-2.5 py-2 dark:border-[rgba(244,239,229,0.1)]">
+                  <span className="text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                     Intelligence Alerts (Demo)
                   </span>
                   <button
                     type="button"
                     onClick={markAllNotificationsRead}
-                    className="cursor-pointer text-[11px] text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+                    className="cursor-pointer text-[11px] text-[#2563EB] hover:underline dark:text-[#60A5FA]"
                   >
                     Mark all read
                   </button>
                 </div>
-                <ul className="divide-y divide-slate-100 dark:divide-[rgba(155,177,215,0.08)]">
+                <ul className="divide-y divide-slate-100 dark:divide-[rgba(244,239,229,0.08)]">
                   {notifications.map((n) => (
                     <li key={n.id}>
                       <button
@@ -469,26 +469,26 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                           setNotifOpen(false);
                           navigate(n.route);
                         }}
-                        className="w-full cursor-pointer rounded-lg p-2.5 text-left transition-colors hover:bg-[#EDF2FA] dark:hover:bg-[#1A2942]"
+                        className="w-full cursor-pointer rounded-lg p-2.5 text-left transition-colors hover:bg-[#EBE6DA] dark:hover:bg-[#312D27]"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <span
                             className={`text-xs font-medium ${
                               n.read
-                                ? 'text-[#465570] dark:text-[#A5B1C7]'
-                                : 'text-[#0A1020] dark:text-[#F5F7FF]'
+                                ? 'text-[#474139] dark:text-[#C6BEB0]'
+                                : 'text-[#1C1915] dark:text-[#F4EFE5]'
                             }`}
                           >
                             {n.title}
                           </span>
                           {!n.read && (
-                            <span className="text-[10px] font-medium text-[#F16BC8]">New</span>
+                            <span className="text-[10px] font-medium text-[#EC72C5]">New</span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                        <p className="mt-0.5 text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                           {n.detail}
                         </p>
-                        <span className="mt-1 block font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#697790]">
+                        <span className="mt-1 block font-mono-tabular text-[10px] text-[#635B50] dark:text-[#9D9587]">
                           {n.timestamp}
                         </span>
                       </button>
@@ -502,7 +502,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               type="button"
               onClick={toggleTheme}
               aria-label={`Toggle ${preferences.theme === 'dark' ? 'light' : 'dark'} mode`}
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[rgba(11,16,32,0.12)] bg-white text-[#465570] transition-colors hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#10182B] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942]"
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] text-[#474139] transition-colors hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.14)] dark:bg-[#201E1A] dark:text-[#C6BEB0] dark:hover:bg-[#312D27]"
             >
               {preferences.theme === 'dark' ? (
                 <Sun className="h-4 w-4" />
@@ -518,7 +518,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 onClick={() => setUserMenuOpen((v) => !v)}
                 aria-label="Open workspace profile menu"
                 aria-expanded={userMenuOpen}
-                className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-[rgba(11,16,32,0.12)] dark:border-[rgba(155,177,215,0.18)]"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-[rgba(28,25,21,0.12)] dark:border-[rgba(244,239,229,0.18)]"
               >
                 <img
                   src="/src/assets/images/avatar_analyst_user_1797457774853.jpg"
@@ -534,11 +534,11 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 origin="top-right"
                 className="w-56 p-1.5"
               >
-                <div className="border-b border-slate-100 px-3 py-2 dark:border-[rgba(155,177,215,0.1)]">
-                  <div className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                <div className="border-b border-slate-100 px-3 py-2 dark:border-[rgba(244,239,229,0.1)]">
+                  <div className="text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                     Aarav Mehta
                   </div>
-                  <div className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                  <div className="text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                     Research Analyst Session
                   </div>
                 </div>
@@ -548,7 +548,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     setUserMenuOpen(false);
                     navigate('/portfolio');
                   }}
-                  className="mt-1 flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs text-[#465570] hover:bg-[#EDF2FA] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942] dark:hover:text-[#F5F7FF]"
+                  className="mt-1 flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs text-[#474139] hover:bg-[#EBE6DA] dark:text-[#C6BEB0] dark:hover:bg-[#312D27] dark:hover:text-[#F4EFE5]"
                 >
                   Portfolio Lab
                 </button>
@@ -558,7 +558,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     setUserMenuOpen(false);
                     navigate('/settings');
                   }}
-                  className="flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs text-[#465570] hover:bg-[#EDF2FA] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942] dark:hover:text-[#F5F7FF]"
+                  className="flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs text-[#474139] hover:bg-[#EBE6DA] dark:text-[#C6BEB0] dark:hover:bg-[#312D27] dark:hover:text-[#F4EFE5]"
                 >
                   Preferences & Watchlist
                 </button>
@@ -568,7 +568,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     setUserMenuOpen(false);
                     navigate('/');
                   }}
-                  className="flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs text-[#465570] hover:bg-[#EDF2FA] dark:text-[#A5B1C7] dark:hover:bg-[#1A2942] dark:hover:text-[#F5F7FF]"
+                  className="flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-left text-xs text-[#474139] hover:bg-[#EBE6DA] dark:text-[#C6BEB0] dark:hover:bg-[#312D27] dark:hover:text-[#F4EFE5]"
                 >
                   Landing Page
                 </button>
@@ -581,7 +581,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           {children}
         </main>
 
-        <footer className="border-t border-[rgba(11,16,32,0.08)] bg-white/60 px-4 py-3 text-center text-[11px] text-[#6E7D96] sm:px-6 dark:border-[rgba(155,177,215,0.1)] dark:bg-[#070A12]/60 dark:text-[#697790]">
+        <footer className="border-t border-[rgba(28,25,21,0.08)] bg-[#EFECE3] px-4 py-3 text-center text-[11px] text-[#635B50] sm:px-6 dark:border-[rgba(244,239,229,0.1)] dark:bg-[#1A1815] dark:text-[#9D9587]">
           <span>
             Educational research tool. Not investment advice. Not SEBI-registered.
           </span>

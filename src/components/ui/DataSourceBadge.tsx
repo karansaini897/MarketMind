@@ -24,14 +24,14 @@ export const DataSourceBadge: React.FC<{
       ? 'bg-emerald-500'
       : status.source === 'delayed'
         ? 'bg-amber-500'
-        : 'bg-[#F16BC8]';
+        : 'bg-[#EC72C5]';
 
   const textClass =
     status.source === 'live'
       ? 'text-emerald-700 dark:text-emerald-400'
       : status.source === 'delayed'
         ? 'text-amber-700 dark:text-amber-400'
-        : 'text-[#C82688] dark:text-[#F16BC8]';
+        : 'text-[#A91E73] dark:text-[#EC72C5]';
 
   return (
     <div
@@ -47,7 +47,7 @@ export const DataSourceBadge: React.FC<{
         onBlur={() => setOpen(false)}
         aria-label={`Data source status: ${label}`}
         aria-expanded={open}
-        className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-2.5 text-[11px] font-medium whitespace-nowrap transition-colors hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#10182B] dark:hover:bg-[#1A2942] ${textClass}`}
+        className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] px-2.5 text-[11px] font-medium whitespace-nowrap transition-colors hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.14)] dark:bg-[#201E1A] dark:hover:bg-[#312D27] ${textClass}`}
       >
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
         <span>{compact ? status.source.toUpperCase() : label}</span>
@@ -56,18 +56,18 @@ export const DataSourceBadge: React.FC<{
       {open && (
         <div
           role="tooltip"
-          className="absolute top-full right-0 z-50 mt-2 w-72 rounded-xl border border-[rgba(11,16,32,0.12)] bg-white p-3 text-left shadow-xl dark:border-[rgba(155,177,215,0.18)] dark:bg-[#131E33]"
+          className="absolute top-full right-0 z-50 mt-2 w-72 rounded-md border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] p-3 text-left dark:border-[rgba(244,239,229,0.18)] dark:bg-[#282520]"
         >
-          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+          <div className="flex items-center justify-between gap-2 text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
             <span>Data Source: {label}</span>
-            <span className="font-mono-tabular text-[10px] font-normal text-[#6E7D96] dark:text-[#697790]">
+            <span className="font-mono-tabular text-[10px] font-normal text-[#635B50] dark:text-[#9D9587]">
               {status.isDelayed ? 'Delayed' : 'Fresh'}
             </span>
           </div>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-[#465570] dark:text-[#A5B1C7]">
+          <p className="mt-1.5 text-[11px] leading-relaxed text-[#474139] dark:text-[#C6BEB0]">
             {status.reason || 'Market quotes hydrated from server-side provider.'}
           </p>
-          <div className="mt-2 border-t border-[rgba(11,16,32,0.08)] pt-1.5 font-mono-tabular text-[10px] text-[#6E7D96] dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
+          <div className="mt-2 border-t border-[rgba(28,25,21,0.08)] pt-1.5 font-mono-tabular text-[10px] text-[#635B50] dark:border-[rgba(244,239,229,0.1)] dark:text-[#9D9587]">
             As of: {new Date(status.asOf).toLocaleString('en-IN')}
           </div>
         </div>

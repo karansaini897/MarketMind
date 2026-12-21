@@ -52,7 +52,7 @@ interface StockMatchCardProps {
 
 const riskBadgeTone = (riskClass: StockMatchResult['riskClass']) => {
   if (riskClass === 'Low') return 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
-  if (riskClass === 'Moderate') return 'border-[#4CA5FF]/35 bg-[#3478F6]/10 text-[#1D5AD1] dark:text-[#4CA5FF]';
+  if (riskClass === 'Moderate') return 'border-[#60A5FA]/35 bg-[#2563EB]/10 text-[#1D5AD1] dark:text-[#60A5FA]';
   if (riskClass === 'Elevated') return 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300';
   return 'border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300';
 };
@@ -101,19 +101,19 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
     <motion.article
       layout={motionEnabled ? 'position' : false}
       transition={motionEnabled ? { type: 'spring', stiffness: 360, damping: 32 } : { duration: 0 }}
-      className="flex min-w-0 flex-col rounded-xl border border-[rgba(11,16,32,0.1)] bg-white p-4 transition-colors hover:border-[#3478F6]/40 dark:border-[rgba(155,177,215,0.14)] dark:bg-[#10182B]"
+      className="flex min-w-0 flex-col rounded-md border border-[rgba(28,25,21,0.1)] bg-[#FCFBF7] p-4 transition-colors hover:border-[#2563EB]/40 dark:border-[rgba(244,239,229,0.14)] dark:bg-[#201E1A]"
     >
       {/* Card Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-[#3478F6]/12 px-1.5 font-mono-tabular text-[11px] font-bold text-[#1D5AD1] dark:text-[#4CA5FF]">
+            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-[#2563EB]/12 px-1.5 font-mono-tabular text-[11px] font-bold text-[#1D5AD1] dark:text-[#60A5FA]">
               #{rank}
             </span>
             <button
               type="button"
               onClick={() => onOpenStock(result.symbol)}
-              className="cursor-pointer font-display text-base font-bold text-[#0A1020] hover:text-[#3478F6] dark:text-[#F5F7FF] dark:hover:text-[#4CA5FF]"
+              className="cursor-pointer font-display text-base font-bold text-[#1C1915] hover:text-[#2563EB] dark:text-[#F4EFE5] dark:hover:text-[#60A5FA]"
             >
               {result.symbol}
             </button>
@@ -126,13 +126,13 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
                   ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
                   : result.source === 'delayed'
                     ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300'
-                    : 'border-slate-300 bg-slate-100 text-slate-600 dark:border-[rgba(155,177,215,0.2)] dark:bg-[#131E33] dark:text-[#A5B1C7]'
+                    : 'border-slate-300 bg-[#EBE6DA] text-slate-600 dark:border-[rgba(244,239,229,0.2)] dark:bg-[#282520] dark:text-[#C6BEB0]'
               }`}
             >
               {result.source === 'seed' ? 'Seed' : result.source === 'live' ? 'Live' : 'Delayed'}
             </span>
           </div>
-          <p className="mt-1 truncate text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+          <p className="mt-1 truncate text-xs text-[#635B50] dark:text-[#C6BEB0]">
             {result.name} · {result.sector} · {result.capTier} · {formatINR(result.price)}
           </p>
         </div>
@@ -145,8 +145,8 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
             title={compared ? 'Remove from compare' : compareDisabled ? 'Max 3 stocks in compare' : 'Add to compare (max 3)'}
             className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border px-2 text-[11px] font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
               compared
-                ? 'border-[#3478F6]/60 bg-[#3478F6]/15 text-[#1D5AD1] dark:text-[#4CA5FF]'
-                : 'border-[rgba(11,16,32,0.12)] text-[#465570] hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.16)] dark:text-[#A5B1C7] dark:hover:bg-[#131E33]'
+                ? 'border-[#2563EB]/60 bg-[#2563EB]/15 text-[#1D5AD1] dark:text-[#60A5FA]'
+                : 'border-[rgba(28,25,21,0.12)] text-[#474139] hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.16)] dark:text-[#C6BEB0] dark:hover:bg-[#282520]'
             }`}
           >
             <GitCompareArrows className="h-3 w-3" />
@@ -163,23 +163,23 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
 
       {/* Dual Meters: Match (Blue) vs Outlook (Neon Pink) */}
       <div className="mt-3.5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div className="rounded-lg border border-[#3478F6]/20 bg-[#3478F6]/[0.05] p-2.5 dark:border-[#4CA5FF]/25 dark:bg-[#0B1426]">
+        <div className="rounded-lg border border-[#2563EB]/20 bg-[#2563EB]/[0.05] p-2.5 dark:border-[#60A5FA]/25 dark:bg-[#0B1426]">
           <div className="flex items-center justify-between text-[11px]">
-            <span className="inline-flex items-center gap-1 font-semibold text-[#1D5AD1] dark:text-[#4CA5FF]">
+            <span className="inline-flex items-center gap-1 font-semibold text-[#1D5AD1] dark:text-[#60A5FA]">
               <Scale className="h-3 w-3" />
               Match (Preferences)
             </span>
-            <span className="font-mono-tabular text-sm font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+            <span className="font-mono-tabular text-sm font-bold text-[#1C1915] dark:text-[#F4EFE5]">
               {result.matchScore}/100
             </span>
           </div>
-          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-[#131E33]">
+          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#DDD6C6] dark:bg-[#282520]">
             <div
               style={{ width: `${Math.max(2, result.matchScore)}%` }}
-              className="h-full rounded-full bg-[#3478F6] transition-all duration-300 dark:bg-[#4CA5FF]"
+              className="h-full rounded-full bg-[#2563EB] transition-all duration-300 dark:bg-[#60A5FA]"
             />
           </div>
-          <div className="mt-1.5 flex items-center justify-between font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+          <div className="mt-1.5 flex items-center justify-between font-mono-tabular text-[10px] text-[#635B50] dark:text-[#C6BEB0]">
             <span>Vol {result.realizedVol60d !== null ? `${result.realizedVol60d.toFixed(1)}%` : 'N/A'}</span>
             <span>Beta {result.beta !== null ? result.beta.toFixed(2) : 'N/A'}</span>
             <span>
@@ -188,35 +188,35 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
           </div>
         </div>
 
-        <div className="rounded-lg border border-[#F16BC8]/25 bg-[#F16BC8]/[0.05] p-2.5 dark:border-[#F16BC8]/25 dark:bg-[#191124]">
+        <div className="rounded-lg border border-[#EC72C5]/25 bg-[#EC72C5]/[0.05] p-2.5 dark:border-[#EC72C5]/25 dark:bg-[#191124]">
           <div className="flex items-center justify-between gap-1 text-[11px]">
-            <span className="inline-flex items-center gap-1 font-semibold text-[#B41E8A] dark:text-[#F16BC8]">
+            <span className="inline-flex items-center gap-1 font-semibold text-[#A91E73] dark:text-[#EC72C5]">
               <Sparkles className="h-3 w-3 shrink-0" />
               Outlook ({outlookHorizonLabel})
             </span>
-            <span className="font-mono-tabular text-xs font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+            <span className="font-mono-tabular text-xs font-bold text-[#1C1915] dark:text-[#F4EFE5]">
               {mlOutlook
                 ? `${Math.round(mlOutlook.probUp * 100)}% Up · ${mlOutlook.confidence}`
                 : `${outlook.directionalProbability}% ${outlook.predictedDirection === 'Bullish' ? 'Up' : outlook.predictedDirection === 'Bearish' ? 'Dn' : 'Flat'}`}
             </span>
           </div>
-          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-[#131E33]">
+          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#DDD6C6] dark:bg-[#282520]">
             <div
               style={{
                 width: `${Math.max(4, mlOutlook ? Math.round(mlOutlook.probUp * 100) : outlook.directionalProbability)}%`,
               }}
-              className="h-full rounded-full bg-[#F16BC8] transition-all duration-300"
+              className="h-full rounded-full bg-[#EC72C5] transition-all duration-300"
             />
           </div>
-          <div className="mt-1.5 flex items-center justify-between gap-2 font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+          <div className="mt-1.5 flex items-center justify-between gap-2 font-mono-tabular text-[10px] text-[#635B50] dark:text-[#C6BEB0]">
             <span className="truncate">
               Vol band: {formatSignedPercent(lowPct)} to {formatSignedPercent(highPct)}
             </span>
             <span
               className={`shrink-0 rounded px-1 py-px text-[9px] font-semibold ${
                 mlOutlook?.isMl
-                  ? 'bg-[#F16BC8]/15 text-[#B41E8A] dark:text-[#F16BC8]'
-                  : 'bg-slate-200/80 text-slate-600 dark:bg-[#131E33] dark:text-[#A5B1C7]'
+                  ? 'bg-[#EC72C5]/15 text-[#A91E73] dark:text-[#EC72C5]'
+                  : 'bg-[#DDD6C6]/80 text-slate-600 dark:bg-[#282520] dark:text-[#C6BEB0]'
               }`}
             >
               {mlOutlook?.sourceLabel ?? 'Baseline'}
@@ -226,8 +226,8 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
       </div>
 
       {/* Sentiment Row + Trailing Returns */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[rgba(11,16,32,0.07)] bg-[#F7F9FC] px-3 py-2 text-[11px] dark:border-[rgba(155,177,215,0.1)] dark:bg-[#0D1424]">
-        <div className="flex flex-wrap items-center gap-3 font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[rgba(28,25,21,0.07)] bg-[#EFECE3] px-3 py-2 text-[11px] dark:border-[rgba(244,239,229,0.1)] dark:bg-[#1A1815]">
+        <div className="flex flex-wrap items-center gap-3 font-mono-tabular text-[#474139] dark:text-[#C6BEB0]">
           <span>
             3M:{' '}
             <strong className={result.trailingReturn3M !== null && result.trailingReturn3M >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
@@ -247,7 +247,7 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-[#6E7D96] dark:text-[#697790]">Sentiment:</span>
+          <span className="text-[#635B50] dark:text-[#9D9587]">Sentiment:</span>
           {sentiment ? (
             <span
               title={sentiment.rationale}
@@ -268,13 +268,13 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
             </span>
           ) : (
             <>
-              <span className="text-[#6E7D96] dark:text-[#A5B1C7]">Not scored</span>
+              <span className="text-[#635B50] dark:text-[#C6BEB0]">Not scored</span>
               {canAutoScoreSentiment && (
                 <button
                   type="button"
                   disabled={sentimentLoading}
                   onClick={onScoreSentiment}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#F16BC8]/40 bg-[#F16BC8]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#B41E8A] hover:bg-[#F16BC8]/20 disabled:opacity-50 dark:text-[#F16BC8]"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded border border-[#EC72C5]/40 bg-[#EC72C5]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#A91E73] hover:bg-[#EC72C5]/20 disabled:opacity-50 dark:text-[#EC72C5]"
                 >
                   {sentimentLoading ? <Loader2 className="h-2.5 w-2.5 animate-spin" /> : null}
                   Score
@@ -288,14 +288,14 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
       {/* Why this stock: Top 3 Signed Contribution Bars */}
       <div className="mt-3.5">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-[11px] font-semibold tracking-wide text-[#465570] uppercase dark:text-[#A5B1C7]">
+          <h3 className="text-[11px] font-semibold tracking-wide text-[#474139] uppercase dark:text-[#C6BEB0]">
             Why this stock (vs neutral 50)
           </h3>
           {sortedFactors.length > 3 && (
             <button
               type="button"
               onClick={() => setShowAllFactors((v) => !v)}
-              className="cursor-pointer text-[10px] font-medium text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+              className="cursor-pointer text-[10px] font-medium text-[#2563EB] hover:underline dark:text-[#60A5FA]"
             >
               {showAllFactors ? 'Top 3' : `All ${sortedFactors.length}`}
             </button>
@@ -307,10 +307,10 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
             const widthPct = Math.min(100, (Math.abs(factor.contribution) / maxAbsContrib) * 100);
             return (
               <div key={factor.key} className="grid grid-cols-[110px_1fr_48px] items-center gap-2 text-[11px]">
-                <span className="truncate font-medium text-[#0A1020] dark:text-[#F5F7FF]" title={factor.detail}>
+                <span className="truncate font-medium text-[#1C1915] dark:text-[#F4EFE5]" title={factor.detail}>
                   {factor.label}
                 </span>
-                <div className="relative h-2 overflow-hidden rounded-full bg-slate-200 dark:bg-[#0B1020]">
+                <div className="relative h-2 overflow-hidden rounded-full bg-[#DDD6C6] dark:bg-[#1A1815]">
                   <div
                     aria-hidden="true"
                     className="absolute top-0 bottom-0 left-1/2 w-px bg-slate-400/60 dark:bg-slate-600"
@@ -321,13 +321,13 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
                       left: positive ? '50%' : `${50 - widthPct / 2}%`,
                     }}
                     className={`absolute top-0 bottom-0 rounded-full transition-all duration-300 ${
-                      positive ? 'bg-[#3478F6] dark:bg-[#4CA5FF]' : 'bg-rose-500'
+                      positive ? 'bg-[#2563EB] dark:bg-[#60A5FA]' : 'bg-rose-500'
                     }`}
                   />
                 </div>
                 <span
                   className={`text-right font-mono-tabular font-semibold ${
-                    positive ? 'text-[#1D5AD1] dark:text-[#4CA5FF]' : 'text-rose-600 dark:text-rose-400'
+                    positive ? 'text-[#1D5AD1] dark:text-[#60A5FA]' : 'text-rose-600 dark:text-rose-400'
                   }`}
                 >
                   {positive ? '+' : ''}
@@ -340,7 +340,7 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
       </div>
 
       {/* Gemini 2-Sentence Match Explanation */}
-      <div className="mt-3 rounded-lg border border-[#F16BC8]/25 bg-[#F16BC8]/[0.04] p-2.5">
+      <div className="mt-3 rounded-lg border border-[#EC72C5]/25 bg-[#EC72C5]/[0.04] p-2.5">
         {explanation ? (
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-2">
@@ -352,25 +352,25 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
                 type="button"
                 onClick={onExplain}
                 disabled={explainLoading}
-                className="cursor-pointer text-[10px] font-medium text-[#B41E8A] hover:underline dark:text-[#F16BC8]"
+                className="cursor-pointer text-[10px] font-medium text-[#A91E73] hover:underline dark:text-[#EC72C5]"
               >
                 Refresh
               </button>
             </div>
-            <p className="text-[11px] leading-relaxed text-[#465570] dark:text-[#A5B1C7]">
+            <p className="text-[11px] leading-relaxed text-[#474139] dark:text-[#C6BEB0]">
               {explanation.explanation}
             </p>
           </div>
         ) : (
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+            <span className="text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
               2-sentence numeric summary from matched factors
             </span>
             <button
               type="button"
               disabled={explainLoading}
               onClick={onExplain}
-              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[#F16BC8]/45 bg-[#F16BC8]/12 px-2 py-1 text-[10px] font-semibold text-[#B41E8A] hover:bg-[#F16BC8]/20 disabled:opacity-50 dark:text-[#F16BC8]"
+              className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-md border border-[#EC72C5]/45 bg-[#EC72C5]/12 px-2 py-1 text-[10px] font-semibold text-[#A91E73] hover:bg-[#EC72C5]/20 disabled:opacity-50 dark:text-[#EC72C5]"
             >
               {explainLoading ? (
                 <Loader2 className="h-3 w-3 animate-spin" />
@@ -385,8 +385,8 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
 
       {/* 3 Alternatives */}
       {alternatives.length > 0 && (
-        <div className="mt-3.5 border-t border-[rgba(11,16,32,0.08)] pt-3 dark:border-[rgba(155,177,215,0.12)]">
-          <div className="text-[10px] font-semibold tracking-wide text-[#6E7D96] uppercase dark:text-[#697790]">
+        <div className="mt-3.5 border-t border-[rgba(28,25,21,0.08)] pt-3 dark:border-[rgba(244,239,229,0.12)]">
+          <div className="text-[10px] font-semibold tracking-wide text-[#635B50] uppercase dark:text-[#9D9587]">
             Alternatives to consider
           </div>
           <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-3">
@@ -395,18 +395,18 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
                 key={`${result.symbol}-${alt.kind}`}
                 type="button"
                 onClick={() => onOpenStock(alt.symbol)}
-                className="flex cursor-pointer flex-col rounded-md border border-[rgba(11,16,32,0.09)] bg-[#F7F9FC] px-2 py-1.5 text-left transition-colors hover:border-[#3478F6]/45 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#0D1424]"
+                className="flex cursor-pointer flex-col rounded-md border border-[rgba(28,25,21,0.09)] bg-[#EFECE3] px-2 py-1.5 text-left transition-colors hover:border-[#2563EB]/45 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#1A1815]"
               >
-                <span className="truncate text-[9px] text-[#6E7D96] dark:text-[#697790]">
+                <span className="truncate text-[9px] text-[#635B50] dark:text-[#9D9587]">
                   {alt.label}
                 </span>
-                <span className="mt-0.5 flex items-center justify-between gap-1 text-[11px] font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                <span className="mt-0.5 flex items-center justify-between gap-1 text-[11px] font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                   <span>{alt.symbol}</span>
-                  <span className="font-mono-tabular text-[10px] text-[#3478F6] dark:text-[#4CA5FF]">
+                  <span className="font-mono-tabular text-[10px] text-[#2563EB] dark:text-[#60A5FA]">
                     {alt.matchScore}
                   </span>
                 </span>
-                <span className="truncate font-mono-tabular text-[9px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                <span className="truncate font-mono-tabular text-[9px] text-[#635B50] dark:text-[#C6BEB0]">
                   {alt.metricLabel}
                 </span>
               </button>
@@ -416,12 +416,12 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
       )}
 
       {/* Card Footer Action */}
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(11,16,32,0.06)] pt-2.5 dark:border-[rgba(155,177,215,0.09)]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(28,25,21,0.06)] pt-2.5 dark:border-[rgba(244,239,229,0.09)]">
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => openOrderTicket({ symbol: result.symbol, side: 'BUY', quantity: 1 })}
-            className="cursor-pointer rounded border border-[#3478F6]/40 bg-[#3478F6]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1D5AD1] hover:bg-[#3478F6]/20 dark:text-[#4CA5FF]"
+            className="cursor-pointer rounded border border-[#2563EB]/40 bg-[#2563EB]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1D5AD1] hover:bg-[#2563EB]/20 dark:text-[#60A5FA]"
           >
             Paper Buy
           </button>
@@ -436,7 +436,7 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
         <button
           type="button"
           onClick={() => onOpenStock(result.symbol)}
-          className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+          className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-[#2563EB] hover:underline dark:text-[#60A5FA]"
         >
           Open research terminal
           <ArrowRight className="h-3.5 w-3.5" />

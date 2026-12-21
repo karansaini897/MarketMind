@@ -371,15 +371,15 @@ export const CommandPalette: React.FC = () => {
   const groupIcon = (group: PaletteItem['group']) => {
     switch (group) {
       case 'Quick Actions':
-        return <Zap className="h-3.5 w-3.5 text-[#F16BC8]" />;
+        return <Zap className="h-3.5 w-3.5 text-[#EC72C5]" />;
       case 'Stocks':
-        return <TrendingUp className="h-3.5 w-3.5 text-[#4CA5FF]" />;
+        return <TrendingUp className="h-3.5 w-3.5 text-[#60A5FA]" />;
       case 'Indices':
-        return <Activity className="h-3.5 w-3.5 text-[#48D9E8]" />;
+        return <Activity className="h-3.5 w-3.5 text-[#4CC9D6]" />;
       case 'News Topics':
         return <Newspaper className="h-3.5 w-3.5 text-amber-500" />;
       default:
-        return <Compass className="h-3.5 w-3.5 text-[#697790]" />;
+        return <Compass className="h-3.5 w-3.5 text-[#9D9587]" />;
     }
   };
 
@@ -397,7 +397,7 @@ export const CommandPalette: React.FC = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setCommandOpen(false)}
-            className="fixed inset-0 bg-[#070A12]/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#141311]/70"
           />
 
           <motion.div
@@ -407,10 +407,10 @@ export const CommandPalette: React.FC = () => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={motionEnabled ? { opacity: 0, scale: 0.96, y: -10 } : { opacity: 0 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-[rgba(11,16,32,0.12)] bg-white shadow-2xl focus:outline-none dark:border-[rgba(155,177,215,0.16)] dark:bg-[#10182B]"
+            className="relative z-10 w-full max-w-xl overflow-hidden rounded-lg border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] focus:outline-none dark:border-[rgba(244,239,229,0.16)] dark:bg-[#201E1A]"
           >
-            <div className="flex items-center border-b border-[rgba(11,16,32,0.09)] px-4 dark:border-[rgba(155,177,215,0.12)]">
-              <Search className="h-4 w-4 shrink-0 text-[#6E7D96] dark:text-[#697790]" />
+            <div className="flex items-center border-b border-[rgba(28,25,21,0.09)] px-4 dark:border-[rgba(244,239,229,0.12)]">
+              <Search className="h-4 w-4 shrink-0 text-[#635B50] dark:text-[#9D9587]" />
               <input
                 ref={inputRef}
                 type="text"
@@ -435,22 +435,22 @@ export const CommandPalette: React.FC = () => {
                 }}
                 placeholder='Search, run "paper buy 10 INFY", or ask "Compare INFY and TCS"'
                 aria-label="Search or enter natural language command"
-                className="h-12 w-full bg-transparent px-3 text-sm text-[#0A1020] placeholder:text-[#6E7D96] focus:outline-none dark:text-[#F5F7FF] dark:placeholder:text-[#697790]"
+                className="h-12 w-full bg-transparent px-3 text-sm text-[#1C1915] placeholder:text-[#635B50] focus:outline-none dark:text-[#F4EFE5] dark:placeholder:text-[#9D9587]"
               />
               <button
                 type="button"
                 onClick={() => setCommandOpen(false)}
                 aria-label="Close command palette"
-                className="rounded-md p-1 text-[#6E7D96] hover:text-[#0A1020] dark:text-[#697790] dark:hover:text-[#F5F7FF]"
+                className="rounded-md p-1 text-[#635B50] hover:text-[#1C1915] dark:text-[#9D9587] dark:hover:text-[#F4EFE5]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {isNaturalLanguage && (
-              <div className="border-b border-[rgba(11,16,32,0.08)] bg-[#F16BC8]/6 px-4 py-2.5 dark:border-[rgba(155,177,215,0.1)]">
+              <div className="border-b border-[rgba(28,25,21,0.08)] bg-[#EC72C5]/6 px-4 py-2.5 dark:border-[rgba(244,239,229,0.1)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#B41E8A] dark:text-[#F16BC8]">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#A91E73] dark:text-[#EC72C5]">
                     <Sparkles className="h-3.5 w-3.5" />
                     Natural-language command detected
                   </span>
@@ -458,7 +458,7 @@ export const CommandPalette: React.FC = () => {
                     type="button"
                     disabled={aiLoading}
                     onClick={() => void interpretWithGemini()}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#F16BC8]/45 bg-[#F16BC8]/15 px-2.5 py-1 text-[11px] font-semibold text-[#B41E8A] hover:bg-[#F16BC8]/25 disabled:opacity-60 dark:text-[#F16BC8]"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#EC72C5]/45 bg-[#EC72C5]/15 px-2.5 py-1 text-[11px] font-semibold text-[#A91E73] hover:bg-[#EC72C5]/25 disabled:opacity-60 dark:text-[#EC72C5]"
                   >
                     {aiLoading ? 'Interpreting...' : 'Interpret with Gemini'}
                   </button>
@@ -471,33 +471,33 @@ export const CommandPalette: React.FC = () => {
                 )}
 
                 {pendingAction && (
-                  <div className="mt-2.5 rounded-lg border border-[#F16BC8]/40 bg-white p-3 text-xs dark:bg-[#10182B]">
+                  <div className="mt-2.5 rounded-lg border border-[#EC72C5]/40 bg-[#FCFBF7] p-3 text-xs dark:bg-[#201E1A]">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-mono-tabular text-[10px] font-semibold uppercase text-[#B41E8A] dark:text-[#F16BC8]">
+                      <span className="font-mono-tabular text-[10px] font-semibold uppercase text-[#A91E73] dark:text-[#EC72C5]">
                         Action: {pendingAction.name}
                       </span>
-                      <span className="text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                      <span className="text-[10px] text-[#635B50] dark:text-[#C6BEB0]">
                         Confirm before running
                       </span>
                     </div>
-                    <p className="mt-1 font-medium text-[#0A1020] dark:text-[#F5F7FF]">
+                    <p className="mt-1 font-medium text-[#1C1915] dark:text-[#F4EFE5]">
                       {pendingAction.explanation}
                     </p>
-                    <p className="mt-1 font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                    <p className="mt-1 font-mono-tabular text-[10px] text-[#635B50] dark:text-[#C6BEB0]">
                       {JSON.stringify(pendingAction.args)}
                     </p>
                     <div className="mt-2.5 flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => executeCommandAction(pendingAction)}
-                        className="cursor-pointer rounded-md bg-[#3478F6] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#2563EB]"
+                        className="cursor-pointer rounded-md bg-[#2563EB] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#2563EB]"
                       >
                         Execute Action
                       </button>
                       <button
                         type="button"
                         onClick={() => setPendingAction(null)}
-                        className="cursor-pointer rounded-md border border-[rgba(11,16,32,0.12)] px-2.5 py-1 text-[11px] text-[#465570] dark:border-[rgba(155,177,215,0.15)] dark:text-[#A5B1C7]"
+                        className="cursor-pointer rounded-md border border-[rgba(28,25,21,0.12)] px-2.5 py-1 text-[11px] text-[#474139] dark:border-[rgba(244,239,229,0.15)] dark:text-[#C6BEB0]"
                       >
                         Cancel
                       </button>
@@ -508,14 +508,14 @@ export const CommandPalette: React.FC = () => {
             )}
 
             {!query && recentSearches.length > 0 && (
-              <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-2 text-[11px] text-[#6E7D96] dark:border-[rgba(155,177,215,0.08)] dark:text-[#A5B1C7]">
+              <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-2 text-[11px] text-[#635B50] dark:border-[rgba(244,239,229,0.08)] dark:text-[#C6BEB0]">
                 <span>Recent:</span>
                 {recentSearches.map((term) => (
                   <button
                     key={term}
                     type="button"
                     onClick={() => setQuery(term)}
-                    className="cursor-pointer font-mono-tabular text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+                    className="cursor-pointer font-mono-tabular text-[#2563EB] hover:underline dark:text-[#60A5FA]"
                   >
                     {term}
                   </button>
@@ -525,7 +525,7 @@ export const CommandPalette: React.FC = () => {
 
             <div className="max-h-84 overflow-y-auto py-1.5">
               {filtered.length === 0 ? (
-                <div className="px-4 py-8 text-center text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                <div className="px-4 py-8 text-center text-xs text-[#635B50] dark:text-[#C6BEB0]">
                   <BarChart3 className="mx-auto mb-2 h-5 w-5 opacity-50" />
                   No exact ticker match for "{query}". Click "Interpret with Gemini" above to translate it into an action.
                 </div>
@@ -540,30 +540,30 @@ export const CommandPalette: React.FC = () => {
                       onClick={() => selectItem(item)}
                       className={`flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors ${
                         active
-                          ? 'bg-[#3478F6]/10 text-[#0A1020] dark:bg-[#1A2942] dark:text-[#F5F7FF]'
-                          : 'text-[#465570] hover:bg-[#EDF2FA] dark:text-[#A5B1C7] dark:hover:bg-[#131E33]'
+                          ? 'bg-[#2563EB]/10 text-[#1C1915] dark:bg-[#312D27] dark:text-[#F4EFE5]'
+                          : 'text-[#474139] hover:bg-[#EBE6DA] dark:text-[#C6BEB0] dark:hover:bg-[#282520]'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-3">
-                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[rgba(11,16,32,0.1)] bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.14)] dark:bg-[#131E33]">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[rgba(28,25,21,0.1)] bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.14)] dark:bg-[#282520]">
                           {groupIcon(item.group)}
                         </span>
                         <div className="min-w-0">
-                          <div className="truncate text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                          <div className="truncate text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                             {item.title}
                           </div>
-                          <div className="truncate text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                          <div className="truncate text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                             {item.group} · {item.subtitle}
                           </div>
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
                         {item.meta && (
-                          <span className="font-mono-tabular text-[11px] text-[#465570] dark:text-[#A5B1C7]">
+                          <span className="font-mono-tabular text-[11px] text-[#474139] dark:text-[#C6BEB0]">
                             {item.meta}
                           </span>
                         )}
-                        <ArrowRight className="h-3.5 w-3.5 text-[#697790]" />
+                        <ArrowRight className="h-3.5 w-3.5 text-[#9D9587]" />
                       </div>
                     </button>
                   );
@@ -571,9 +571,9 @@ export const CommandPalette: React.FC = () => {
               )}
             </div>
 
-            <div className="flex items-center justify-between border-t border-[rgba(11,16,32,0.09)] bg-[#EDF2FA]/70 px-4 py-2 text-[11px] text-[#6E7D96] dark:border-[rgba(155,177,215,0.12)] dark:bg-[#0B1020] dark:text-[#A5B1C7]">
+            <div className="flex items-center justify-between border-t border-[rgba(28,25,21,0.09)] bg-[#EBE6DA]/70 px-4 py-2 text-[11px] text-[#635B50] dark:border-[rgba(244,239,229,0.12)] dark:bg-[#1A1815] dark:text-[#C6BEB0]">
               <span className="inline-flex items-center gap-1.5">
-                <Sparkles className="h-3 w-3 text-[#F16BC8]" />
+                <Sparkles className="h-3 w-3 text-[#EC72C5]" />
                 <span>Navigate with ↑ ↓ and Enter · Esc to close</span>
               </span>
               <span className="font-mono-tabular">AI Command Router</span>

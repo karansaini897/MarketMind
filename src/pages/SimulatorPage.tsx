@@ -142,15 +142,15 @@ export const SimulatorPage: React.FC = () => {
   return (
     <PageTransition>
       <div className="space-y-6">
-        <div className="flex flex-col justify-between gap-4 border-b border-[rgba(11,16,32,0.08)] pb-4 lg:flex-row lg:items-end dark:border-[rgba(155,177,215,0.12)]">
+        <div className="flex flex-col justify-between gap-4 border-b border-[rgba(28,25,21,0.08)] pb-4 lg:flex-row lg:items-end dark:border-[rgba(244,239,229,0.12)]">
           <div>
             <div className="flex items-center gap-2.5">
-              <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
+              <h1 className="font-display text-2xl font-bold tracking-tight text-[#1C1915] dark:text-[#F4EFE5]">
                 What-If Scenario Simulator
               </h1>
               <AISignalTag label="Hypothetical Stress" compact />
             </div>
-            <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
+            <p className="mt-1 text-sm text-[#474139] dark:text-[#C6BEB0]">
               Model interest rate, crude oil, inflation, and FX shocks against your simulated portfolio trajectory.
             </p>
           </div>
@@ -159,28 +159,28 @@ export const SimulatorPage: React.FC = () => {
             <button
               type="button"
               onClick={() => applyPreset('hike')}
-              className="cursor-pointer rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-3 py-1.5 text-xs font-medium hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.15)] dark:bg-[#10182B] dark:hover:bg-[#1A2942]"
+              className="cursor-pointer rounded-lg border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] px-3 py-1.5 text-xs font-medium hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.15)] dark:bg-[#201E1A] dark:hover:bg-[#312D27]"
             >
               Rate Hike Stress
             </button>
             <button
               type="button"
               onClick={() => applyPreset('oil')}
-              className="cursor-pointer rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-3 py-1.5 text-xs font-medium hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.15)] dark:bg-[#10182B] dark:hover:bg-[#1A2942]"
+              className="cursor-pointer rounded-lg border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] px-3 py-1.5 text-xs font-medium hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.15)] dark:bg-[#201E1A] dark:hover:bg-[#312D27]"
             >
               Crude Supply Shock
             </button>
             <button
               type="button"
               onClick={() => applyPreset('rally')}
-              className="cursor-pointer rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-3 py-1.5 text-xs font-medium hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.15)] dark:bg-[#10182B] dark:hover:bg-[#1A2942]"
+              className="cursor-pointer rounded-lg border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] px-3 py-1.5 text-xs font-medium hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.15)] dark:bg-[#201E1A] dark:hover:bg-[#312D27]"
             >
               Soft-Landing Rally
             </button>
             <button
               type="button"
               onClick={() => applyPreset('reset')}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-3 py-1.5 text-xs font-medium text-[#465570] hover:bg-[#EDF2FA] dark:border-[rgba(155,177,215,0.15)] dark:bg-[#10182B] dark:text-[#A5B1C7]"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] px-3 py-1.5 text-xs font-medium text-[#474139] hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.15)] dark:bg-[#201E1A] dark:text-[#C6BEB0]"
             >
               <RotateCcw className="h-3 w-3" />
               Reset
@@ -190,11 +190,11 @@ export const SimulatorPage: React.FC = () => {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Macro Sliders */}
-          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="flex items-center justify-between border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
+          <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 lg:col-span-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+            <div className="flex items-center justify-between border-b border-[rgba(28,25,21,0.08)] pb-3 dark:border-[rgba(244,239,229,0.12)]">
               <div className="flex items-center gap-2">
-                <Sliders className="h-4 w-4 text-[#3478F6] dark:text-[#4CA5FF]" />
-                <h2 className="font-display text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                <Sliders className="h-4 w-4 text-[#2563EB] dark:text-[#60A5FA]" />
+                <h2 className="font-display text-sm font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                   Hypothetical Macro Levers
                 </h2>
               </div>
@@ -270,11 +270,11 @@ export const SimulatorPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor={`slider-${ctrl.key}`}
-                      className="font-medium text-[#465570] dark:text-[#A5B1C7]"
+                      className="font-medium text-[#474139] dark:text-[#C6BEB0]"
                     >
                       {ctrl.label}
                     </label>
-                    <span className="font-mono-tabular font-semibold text-[#3478F6] dark:text-[#4CA5FF]">
+                    <span className="font-mono-tabular font-semibold text-[#2563EB] dark:text-[#60A5FA]">
                       {ctrl.fmt(inputs[ctrl.key])}
                     </span>
                   </div>
@@ -291,7 +291,7 @@ export const SimulatorPage: React.FC = () => {
                         [ctrl.key]: Number(e.target.value),
                       }))
                     }
-                    className="mt-1.5 w-full accent-[#3478F6]"
+                    className="mt-1.5 w-full accent-[#2563EB]"
                   />
                 </div>
               ))}
@@ -299,7 +299,7 @@ export const SimulatorPage: React.FC = () => {
               <div>
                 <label
                   htmlFor="sector-tilt-select"
-                  className="block font-medium text-[#465570] dark:text-[#A5B1C7]"
+                  className="block font-medium text-[#474139] dark:text-[#C6BEB0]"
                 >
                   Hypothetical Sector Rotation Tailwind
                 </label>
@@ -309,7 +309,7 @@ export const SimulatorPage: React.FC = () => {
                   onChange={(e) =>
                     setInputs((prev) => ({ ...prev, sectorTilt: e.target.value }))
                   }
-                  className="mt-1.5 h-9 w-full rounded-lg border border-[rgba(11,16,32,0.12)] bg-[#EDF2FA]/60 px-3 text-xs text-[#0A1020] dark:border-[rgba(155,177,215,0.15)] dark:bg-[#131E33] dark:text-[#F5F7FF]"
+                  className="mt-1.5 h-9 w-full rounded-lg border border-[rgba(28,25,21,0.12)] bg-[#EBE6DA]/60 px-3 text-xs text-[#1C1915] dark:border-[rgba(244,239,229,0.15)] dark:bg-[#282520] dark:text-[#F4EFE5]"
                 >
                   <option value="None">None (Neutral Sector Weights)</option>
                   {overview.sectors.map((s) => (
@@ -324,13 +324,13 @@ export const SimulatorPage: React.FC = () => {
 
           {/* Outputs: What-If Trajectory Cone + Baseline vs Modified + Sector Difference */}
           <div className="flex flex-col gap-6 lg:col-span-7">
-            <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
+            <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(28,25,21,0.08)] pb-3 dark:border-[rgba(244,239,229,0.12)]">
                 <div>
-                  <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                     Simulated What-If Trajectory ({activePortfolio.name})
                   </h2>
-                  <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                  <p className="text-xs text-[#635B50] dark:text-[#C6BEB0]">
                     Baseline Bull/Bear volatility cone vs custom macro shock trajectory
                   </p>
                 </div>
@@ -353,26 +353,26 @@ export const SimulatorPage: React.FC = () => {
               </div>
 
               <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-3.5 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]">
-                  <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                <div className="rounded-md border border-[rgba(28,25,21,0.08)] bg-[#EBE6DA]/70 p-3.5 dark:border-[rgba(244,239,229,0.12)] dark:bg-[#282520]">
+                  <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">
                     Baseline Value
                   </div>
-                  <div className="mt-1 font-mono-tabular text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <div className="mt-1 font-mono-tabular text-base font-bold text-[#1C1915] dark:text-[#F4EFE5]">
                     {formatINR(output.baselinePortfolioValue, 0)}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[#F16BC8]/35 bg-[#F16BC8]/10 p-3.5">
-                  <div className="text-[11px] text-[#C83D9A] dark:text-[#F16BC8]">
+                <div className="rounded-md border border-[#EC72C5]/35 bg-[#EC72C5]/10 p-3.5">
+                  <div className="text-[11px] text-[#C83D9A] dark:text-[#EC72C5]">
                     Shocked Scenario Value
                   </div>
-                  <div className="mt-1 font-mono-tabular text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <div className="mt-1 font-mono-tabular text-base font-bold text-[#1C1915] dark:text-[#F4EFE5]">
                     {formatINR(output.simulatedPortfolioValue, 0)}
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-3.5 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]">
-                  <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                <div className="rounded-md border border-[rgba(28,25,21,0.08)] bg-[#EBE6DA]/70 p-3.5 dark:border-[rgba(244,239,229,0.12)] dark:bg-[#282520]">
+                  <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">
                     Net Scenario Impact
                   </div>
                   <div className="mt-1 flex items-center gap-2 font-mono-tabular text-base font-bold">
@@ -381,27 +381,27 @@ export const SimulatorPage: React.FC = () => {
                       formatted={formatSignedPercent(output.portfolioDeltaPct)}
                     />
                   </div>
-                  <div className="mt-0.5 font-mono-tabular text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                  <div className="mt-0.5 font-mono-tabular text-[11px] text-[#635B50] dark:text-[#C6BEB0]">
                     {deltaValue >= 0 ? '+' : ''}
                     {formatINR(deltaValue, 0)} vs baseline
                   </div>
                 </div>
               </div>
 
-              <div className="mt-4 rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#F4F6FB]/80 p-4 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]">
+              <div className="mt-4 rounded-md border border-[rgba(28,25,21,0.08)] bg-[#F6F3EC]/80 p-4 dark:border-[rgba(244,239,229,0.12)] dark:bg-[#282520]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <span className="text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                     Scenario Narrative
                   </span>
                   <div className="flex items-center gap-2">
-                    <div className="inline-flex rounded-md border border-[rgba(11,16,32,0.12)] p-0.5 text-[10px] font-semibold dark:border-[rgba(155,177,215,0.15)]">
+                    <div className="inline-flex rounded-md border border-[rgba(28,25,21,0.12)] p-0.5 text-[10px] font-semibold dark:border-[rgba(244,239,229,0.15)]">
                       <button
                         type="button"
                         onClick={() => void handleGenerateNarrative('en')}
                         className={`cursor-pointer rounded px-2 py-0.5 ${
                           narrativeLang === 'en'
-                            ? 'bg-[#3478F6] text-white'
-                            : 'text-[#6E7D96] dark:text-[#A5B1C7]'
+                            ? 'bg-[#2563EB] text-white'
+                            : 'text-[#635B50] dark:text-[#C6BEB0]'
                         }`}
                       >
                         EN
@@ -411,8 +411,8 @@ export const SimulatorPage: React.FC = () => {
                         onClick={() => void handleGenerateNarrative('hi')}
                         className={`cursor-pointer rounded px-2 py-0.5 ${
                           narrativeLang === 'hi'
-                            ? 'bg-[#3478F6] text-white'
-                            : 'text-[#6E7D96] dark:text-[#A5B1C7]'
+                            ? 'bg-[#2563EB] text-white'
+                            : 'text-[#635B50] dark:text-[#C6BEB0]'
                         }`}
                       >
                         HI
@@ -422,7 +422,7 @@ export const SimulatorPage: React.FC = () => {
                       type="button"
                       disabled={narrativeLoading}
                       onClick={() => void handleGenerateNarrative(narrativeLang)}
-                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-[#F16BC8]/45 bg-[#F16BC8]/12 px-2.5 text-[11px] font-semibold text-[#B41E8A] hover:bg-[#F16BC8]/20 disabled:opacity-60 whitespace-nowrap dark:text-[#F16BC8]"
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-[#EC72C5]/45 bg-[#EC72C5]/12 px-2.5 text-[11px] font-semibold text-[#A91E73] hover:bg-[#EC72C5]/20 disabled:opacity-60 whitespace-nowrap dark:text-[#EC72C5]"
                     >
                       {narrativeLoading ? (
                         <RefreshCw className="h-3 w-3 animate-spin" />
@@ -438,11 +438,11 @@ export const SimulatorPage: React.FC = () => {
                     AI unavailable: {narrativeError}
                   </p>
                 )}
-                <p className="mt-2 text-xs leading-relaxed text-[#465570] dark:text-[#A5B1C7]">
+                <p className="mt-2 text-xs leading-relaxed text-[#474139] dark:text-[#C6BEB0]">
                   {aiNarrative ? aiNarrative.narrative : output.narrative}
                 </p>
                 {aiNarrative && (
-                  <p className="mt-1.5 text-[11px] font-medium text-[#0A1020] dark:text-[#F5F7FF]">
+                  <p className="mt-1.5 text-[11px] font-medium text-[#1C1915] dark:text-[#F4EFE5]">
                     Takeaway: {aiNarrative.keyTakeaway}
                   </p>
                 )}
@@ -453,8 +453,8 @@ export const SimulatorPage: React.FC = () => {
             </section>
 
             {/* Sector Difference Chart */}
-            <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+            <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+              <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                 Sector Sensitivity Impact
               </h2>
               <div className="mt-4 space-y-2.5">
@@ -463,10 +463,10 @@ export const SimulatorPage: React.FC = () => {
                   const barW = Math.min(100, Math.abs(sec.deltaPct) * 5);
                   return (
                     <div key={sec.sector} className="grid grid-cols-12 items-center gap-3 text-xs">
-                      <span className="col-span-3 font-medium text-[#0A1020] dark:text-[#F5F7FF]">
+                      <span className="col-span-3 font-medium text-[#1C1915] dark:text-[#F4EFE5]">
                         {sec.sector}
                       </span>
-                      <div className="col-span-7 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-[#0B1020]">
+                      <div className="col-span-7 h-2 overflow-hidden rounded-full bg-[#EBE6DA] dark:bg-[#1A1815]">
                         <div
                           style={{ width: `${barW}%` }}
                           className={`h-full rounded-full transition-all duration-200 ${
@@ -490,13 +490,13 @@ export const SimulatorPage: React.FC = () => {
         </div>
 
         {/* Stock Level Breakdown */}
-        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-          <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+        <section className="rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]">
+          <h2 className="font-display text-base font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
             Simulated Stock-by-Stock Price Impact
           </h2>
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.12)] dark:text-[#697790]">
+              <thead className="border-b border-[rgba(28,25,21,0.08)] text-[#635B50] dark:border-[rgba(244,239,229,0.12)] dark:text-[#9D9587]">
                 <tr>
                   <th className="pb-2.5 font-medium">Stock</th>
                   <th className="pb-2.5 font-medium">Sector</th>
@@ -505,20 +505,20 @@ export const SimulatorPage: React.FC = () => {
                   <th className="pb-2.5 text-right font-medium">Difference</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.08)]">
+              <tbody className="divide-y divide-[rgba(28,25,21,0.06)] dark:divide-[rgba(244,239,229,0.08)]">
                 {output.stockImpacts.map((s) => (
-                  <tr key={s.symbol} className="hover:bg-[#EDF2FA]/70 dark:hover:bg-[#131E33]">
-                    <td className="py-2.5 font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  <tr key={s.symbol} className="hover:bg-[#EBE6DA]/70 dark:hover:bg-[#282520]">
+                    <td className="py-2.5 font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                       {s.symbol}{' '}
-                      <span className="font-normal text-[#6E7D96] dark:text-[#A5B1C7]">
+                      <span className="font-normal text-[#635B50] dark:text-[#C6BEB0]">
                         · {s.name}
                       </span>
                     </td>
-                    <td className="py-2.5 text-[#465570] dark:text-[#A5B1C7]">{s.sector}</td>
-                    <td className="py-2.5 text-right font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
+                    <td className="py-2.5 text-[#474139] dark:text-[#C6BEB0]">{s.sector}</td>
+                    <td className="py-2.5 text-right font-mono-tabular text-[#474139] dark:text-[#C6BEB0]">
                       {formatINR(s.baselinePrice)}
                     </td>
-                    <td className="py-2.5 text-right font-mono-tabular font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    <td className="py-2.5 text-right font-mono-tabular font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                       {formatINR(s.simulatedPrice)}
                     </td>
                     <td className="py-2.5 text-right">

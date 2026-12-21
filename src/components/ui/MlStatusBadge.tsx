@@ -21,7 +21,7 @@ export const MlStatusBadge: React.FC<{
 }> = ({ status, trainedAt, ageDays, compact = false }) => {
   if (status === 'loading') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(11,16,32,0.12)] bg-slate-100 px-2 py-0.5 text-[10.5px] font-medium text-[#465570] dark:border-[rgba(155,177,215,0.16)] dark:bg-[#131E33] dark:text-[#A5B1C7]">
+      <span className="inline-flex items-center gap-1.5 rounded-md border border-[rgba(28,25,21,0.12)] bg-[#EBE6DA] px-2 py-0.5 text-[10.5px] font-medium text-[#474139] dark:border-[rgba(244,239,229,0.16)] dark:bg-[#282520] dark:text-[#C6BEB0]">
         <Loader2 className="h-3 w-3 animate-spin" />
         Loading ML artifacts
       </span>
@@ -30,7 +30,7 @@ export const MlStatusBadge: React.FC<{
 
   if (status === 'ready') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-md border border-[#F16BC8]/35 bg-[#F16BC8]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#B41E8A] dark:text-[#F16BC8]">
+      <span className="inline-flex items-center gap-1.5 rounded-md border border-[#EC72C5]/35 bg-[#EC72C5]/10 px-2 py-0.5 text-[10.5px] font-semibold text-[#A91E73] dark:text-[#EC72C5]">
         <CheckCircle2 className="h-3 w-3 shrink-0" />
         {compact ? `ML · ${formatShortDate(trainedAt)}` : `ML artifacts loaded · Trained ${formatShortDate(trainedAt)}`}
       </span>

@@ -29,37 +29,37 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
           y="1"
           width="24"
           height="24"
-          rx="6"
-          className="fill-[#0B1020] stroke-[#9BB1D7]/25 dark:fill-[#10182B] dark:stroke-[#9BB1D7]/20"
-          strokeWidth="1.2"
+          rx="4"
+          className="fill-[#1C1915] stroke-[#A89F91]/30 dark:fill-[#201E1A] dark:stroke-[#F4EFE5]/20"
+          strokeWidth="1"
         />
-        {/* Historical trajectory in Electric Blue */}
+        {/* Historical trajectory in Blue */}
         <path
           d="M5.5 17.5L10.2 12.6L13.5 14.5L15.6 11.4"
-          stroke="#4CA5FF"
-          strokeWidth="1.8"
+          stroke="#60A5FA"
+          strokeWidth="1.7"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        {/* AI signal vector in Neon Pink */}
+        {/* AI signal vector in Pink */}
         <path
           d="M15.6 11.4L20.5 7.5"
-          stroke="#F16BC8"
-          strokeWidth="1.8"
+          stroke="#EC72C5"
+          strokeWidth="1.7"
           strokeLinecap="round"
           strokeDasharray="2 2"
         />
-        <circle cx="15.6" cy="11.4" r="1.8" fill="#F5F7FF" stroke="#3478F6" strokeWidth="1" />
-        <circle cx="20.5" cy="7.5" r="1.5" fill="#F16BC8" />
+        <circle cx="15.6" cy="11.4" r="1.7" fill="#F4EFE5" stroke="#2563EB" strokeWidth="1" />
+        <circle cx="20.5" cy="7.5" r="1.4" fill="#EC72C5" />
       </svg>
 
       {!collapsed && (
         <span className="inline-flex flex-col leading-none">
-          <span className="font-display text-[14.5px] font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
+          <span className="font-display text-[16px] font-semibold tracking-tight text-[#1C1915] dark:text-[#F4EFE5]">
             MarketPulse AI
           </span>
           {showTagline && (
-            <span className="mt-0.5 text-[9.5px] font-medium tracking-[0.06em] text-[#52627C] dark:text-[#A5B1C7]">
+            <span className="mt-0.5 text-[10px] font-normal tracking-[0.02em] text-[#635B50] dark:text-[#9D9587]">
               See the signal. Understand the market.
             </span>
           )}
