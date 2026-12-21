@@ -3,13 +3,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AlertCircle, ArrowRight, Sparkles } from 'lucide-react';
 import {
   getMarketIndices,
-  getModelComparison,
+  getModelConsensus,
   getPredictions,
   getStockList,
   getTechnicalSnapshot,
 } from '../services/marketService';
+import { useMlArtifacts } from '../hooks/useMlArtifacts';
 import type { PredictionHorizon } from '../types/market';
-import { detectModelDisagreement } from '../utils/analytics';
 import {
   createLedgerEntry,
   loadLocalLedger,
@@ -30,6 +30,7 @@ import {
   DirectionIndicator,
   SignedDeltaText,
 } from '../components/ui/SignalBadges';
+import { MlStatusBadge } from '../components/ui/MlStatusBadge';
 import { useApp } from '../context/AppContext';
 
 export const PredictionsPage: React.FC = () => {
@@ -65,13 +66,32 @@ export const PredictionsPage: React.FC = () => {
     [stocks, symbol]
   );
 
+  const mlState = useMlArtifacts();
   const prediction = useMemo(() => getPredictions(symbol, horizon), [symbol, horizon]);
-  const models = useMemo(() => getModelComparison(symbol, horizon), [symbol, horizon]);
-  const disagreement = useMemo(() => detectModelDisagreement(models), [models]);
+  const consensus = useMemo(
+    () => getModelConsensus(symbol, horizon),
+    [symbol, horizon, mlState.status, mlState.trainedAt]
+  );
+  const mlProbBullCount = consensus.models.filter((m) => m.direction === 'Bullish').length;
+  const mlProbBearCount = consensus.models.filter((m) => m.direction === 'Bearish').length;
+  const mlProbNeutCount = consensus.models.filter((m) => m.direction === 'Neutral').length;
   const techSnap = useMemo(
     () => (matchedStock ? getTechnicalSnapshot(matchedStock.symbol) : null),
     [matchedStock]
   );
+  const primaryMlWithFeatures = useMemo(
+    () => consensus.models.find((m) => m.topFeatures.length > 0) ?? null,
+    [consensus.models]
+  );
+  const displayDirection = consensus.available && consensus.consensusDirection
+    ? consensus.consensusDirection
+    : prediction.predictedDirection;
+  const displayProbPct = consensus.available && consensus.consensusProbUp !== null
+    ? Math.round(consensus.consensusProbUp * 100)
+    : prediction.directionalProbability;
+  const displayConfidence = consensus.available && consensus.consensusConfidence
+    ? consensus.consensusConfidence
+    : prediction.confidenceTier;
 
   const expectedDeltaPct =
     ((prediction.centralTarget - prediction.currentPrice) / prediction.currentPrice) * 100;
@@ -98,14 +118,19 @@ export const PredictionsPage: React.FC = () => {
         {/* Header & Controls */}
         <div className="flex flex-col justify-between gap-4 border-b border-[rgba(11,16,32,0.08)] pb-4 lg:flex-row lg:items-end dark:border-[rgba(155,177,215,0.12)]">
           <div>
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
               <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
                 AI Predictions & Reasoning
               </h1>
               <AISignalTag label="Volatility-Based Range" compact />
+              <MlStatusBadge
+                status={mlState.status}
+                trainedAt={mlState.trainedAt}
+                ageDays={mlState.ageDays}
+              />
             </div>
             <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
-              Realized volatility range cone (not a price target), factor attributions, and immutable ledger recording.
+              Realized volatility range cone (not a price target), ML probability and direction when loaded, and immutable ledger recording.
             </p>
           </div>
 
@@ -155,11 +180,11 @@ export const PredictionsPage: React.FC = () => {
                   symbol: prediction.symbol,
                   horizon,
                   priceAtCreation: prediction.currentPrice,
-                  direction: prediction.predictedDirection,
+                  direction: displayDirection,
                   rangeLow: prediction.expectedLow,
                   rangeHigh: prediction.expectedHigh,
-                  statedConfidencePct: prediction.directionalProbability,
-                  modelId: 'volatility-cone-v1',
+                  statedConfidencePct: displayProbPct,
+                  modelId: consensus.available ? `ml-${consensus.mlHorizon}` : 'volatility-cone-v1',
                 });
                 const existing = loadLocalLedger();
                 if (!existing.some((e) => e.hash === entry.hash)) {
@@ -191,15 +216,17 @@ export const PredictionsPage: React.FC = () => {
           </div>
 
           <div>
-            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">Predicted Direction</div>
+            <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
+              {consensus.available ? `ML Direction (${consensus.mlHorizon})` : 'Baseline Direction'}
+            </div>
             <div className="mt-1 text-sm">
-              <DirectionIndicator direction={prediction.predictedDirection} />
+              <DirectionIndicator direction={displayDirection} />
             </div>
           </div>
 
           <div>
             <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
-              AI Central ({horizon})
+              Cone Midpoint ({horizon})
             </div>
             <div className="mt-1 flex items-center gap-2 font-mono-tabular text-sm font-bold text-[#C83D9A] dark:text-[#F16BC8]">
               <span>{formatTarget(prediction.centralTarget)}</span>
@@ -213,28 +240,28 @@ export const PredictionsPage: React.FC = () => {
 
           <div>
             <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
-              Uncertainty Cone
+              1-Sigma Vol Cone
             </div>
             <div className="mt-1 font-mono-tabular text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
-              {formatTarget(prediction.expectedLow, 0)} – {formatTarget(prediction.expectedHigh, 0)}
+              {formatTarget(prediction.expectedLow, 0)} - {formatTarget(prediction.expectedHigh, 0)}
             </div>
           </div>
 
           <div>
             <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
-              Model Confidence
+              {consensus.available ? 'ML Prob(Up) & Conf.' : 'Vol-Derived Score'}
             </div>
             <div className="mt-1 text-sm font-semibold text-[#3478F6] dark:text-[#4CA5FF]">
-              {prediction.confidenceTier} ({prediction.directionalProbability}%)
+              {displayConfidence} ({displayProbPct}%)
             </div>
           </div>
 
           <div>
             <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
-              Risk · Model Spread
+              Risk Class · Source
             </div>
             <div className="mt-1 text-xs font-medium text-[#465570] dark:text-[#A5B1C7]">
-              {prediction.riskClass} · {disagreement.spreadPct}% spread
+              {prediction.riskClass} · {consensus.source === 'ml' ? 'ML Artifact' : consensus.source === 'ml-stale' ? 'ML (Stale)' : 'Rule Baseline'}
             </div>
           </div>
         </SignalSweepPanel>
@@ -271,25 +298,27 @@ export const PredictionsPage: React.FC = () => {
             {/* Confidence & Model Agreement Matrix */}
             <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
               <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
-                Confidence & Model Alignment
+                {consensus.available ? 'ML Probability Consensus' : 'Rule Baseline Consensus'}
               </h2>
               <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-                Measures cross-feature alignment across realized volatility, never profit probability.
+                {consensus.available
+                  ? `Trained classifier probability of positive ${consensus.mlHorizon} forward return. Not a price target.`
+                  : 'ML artifacts are not loaded. Showing deterministic candle-based rule signals (zero random noise).'}
               </p>
 
               <div className="mt-4 rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-4 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]">
                 <div className="flex items-baseline justify-between">
                   <span className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-                    Directional Alignment
+                    {consensus.available ? 'Ensemble Prob(Up)' : 'Baseline Tilt'}
                   </span>
                   <span className="font-mono-tabular text-2xl font-bold text-[#C83D9A] dark:text-[#F16BC8]">
-                    {prediction.directionalProbability}%
+                    {displayProbPct}%
                   </span>
                 </div>
 
                 <div className="mt-3 grid grid-cols-3 gap-1.5">
                   {(['Low', 'Moderate', 'High'] as const).map((tier) => {
-                    const active = prediction.confidenceTier === tier;
+                    const active = displayConfidence === tier;
                     return (
                       <div
                         key={tier}
@@ -306,11 +335,11 @@ export const PredictionsPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* 7-Model Mini Consensus */}
+              {/* Per-Model Probability Votes */}
               <div className="mt-4 space-y-2 border-t border-[rgba(11,16,32,0.08)] pt-4 dark:border-[rgba(155,177,215,0.12)]">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
-                    7-Architecture Votes
+                    {consensus.models.length} {consensus.available ? 'ML Models' : 'Rule Baselines'}
                   </span>
                   <button
                     type="button"
@@ -323,14 +352,29 @@ export const PredictionsPage: React.FC = () => {
                 </div>
                 <div className="flex items-center justify-between font-mono-tabular text-xs text-[#465570] dark:text-[#A5B1C7]">
                   <span className="text-emerald-600 dark:text-emerald-400">
-                    Bull: {disagreement.bullishCount}
+                    Bull: {mlProbBullCount}
                   </span>
-                  <span>Neutral: {disagreement.neutralCount}</span>
+                  <span>Neutral: {mlProbNeutCount}</span>
                   <span className="text-rose-600 dark:text-rose-400">
-                    Bear: {disagreement.bearishCount}
+                    Bear: {mlProbBearCount}
                   </span>
                 </div>
-                <div className="flex justify-between text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                <div className="space-y-1.5 pt-1">
+                  {consensus.models.map((m) => (
+                    <div key={m.modelKey} className="flex items-center justify-between text-[11px]">
+                      <span className="truncate text-[#0A1020] dark:text-[#F5F7FF]">
+                        {m.modelLabel}
+                      </span>
+                      <div className="flex shrink-0 items-center gap-2 font-mono-tabular">
+                        <span className="text-[#465570] dark:text-[#A5B1C7]">
+                          {(m.probUp * 100).toFixed(1)}%
+                        </span>
+                        <DirectionIndicator direction={m.direction} compact />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex justify-between pt-1 text-[11px] text-[#6E7D96] dark:text-[#697790]">
                   <span>Generation Anchor</span>
                   <span className="font-mono-tabular">{prediction.generationDate}</span>
                 </div>
@@ -352,15 +396,55 @@ export const PredictionsPage: React.FC = () => {
                   Why is the model predicting this?
                 </h2>
                 <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-                  Illustrative signed factor weights (associative feature importance, not causal SHAP).
+                  {primaryMlWithFeatures
+                    ? `${primaryMlWithFeatures.modelLabel} ${primaryMlWithFeatures.topFeatures.some((f) => f.signed) ? 'SHAP signed contributions' : 'feature importances (unsigned)'}.`
+                    : 'Deterministic volatility & technical factors behind the baseline range cone.'}
                 </p>
               </div>
-              <AISignalTag label="Attribution" compact />
+              <AISignalTag
+                label={primaryMlWithFeatures ? (primaryMlWithFeatures.topFeatures.some((f) => f.signed) ? 'SHAP' : 'Importances') : 'Volatility Factors'}
+                compact
+              />
             </div>
 
-            <div className="mt-4">
-              <SignedAttributionChart contributions={prediction.contributions} />
-            </div>
+            {primaryMlWithFeatures ? (
+              <div className="mt-4 space-y-2.5">
+                {primaryMlWithFeatures.topFeatures.map((feat) => {
+                  const isSigned = feat.signed !== false && feat.signedContribution !== 0;
+                  const maxImp = Math.max(0.01, ...primaryMlWithFeatures.topFeatures.map((f) => f.importance));
+                  const pct = Math.min(100, (feat.importance / maxImp) * 100);
+                  const positive = feat.signedContribution >= 0;
+                  return (
+                    <div key={feat.feature} className="grid grid-cols-[130px_1fr_72px] items-center gap-3 text-xs">
+                      <span className="truncate font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
+                        {feat.feature}
+                      </span>
+                      <div className="relative h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-[#0B1020]">
+                        <div
+                          style={{ width: `${pct}%` }}
+                          className={`h-full rounded-full ${
+                            !isSigned
+                              ? 'bg-[#3478F6] dark:bg-[#4CA5FF]'
+                              : positive
+                                ? 'bg-emerald-500'
+                                : 'bg-rose-500'
+                          }`}
+                        />
+                      </div>
+                      <span className="text-right font-mono-tabular text-[11px] text-[#465570] dark:text-[#A5B1C7]">
+                        {isSigned
+                          ? `${positive ? '+' : ''}${feat.signedContribution.toFixed(4)}`
+                          : `${feat.importance.toFixed(4)}`}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="mt-4">
+                <SignedAttributionChart contributions={prediction.contributions} />
+              </div>
+            )}
           </section>
 
           <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">

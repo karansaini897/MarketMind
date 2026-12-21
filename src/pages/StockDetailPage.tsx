@@ -3,13 +3,15 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import {
   fetchStockHistoryWithMeta,
-  getModelComparison,
+  getModelConsensus,
   getPredictionHistory,
   getPredictions,
   getStockDetails,
   getStockHistory,
   getStockList,
 } from '../services/marketService';
+import { useMlArtifacts } from '../hooks/useMlArtifacts';
+import { MlStatusBadge } from '../components/ui/MlStatusBadge';
 import {
   requestExplainMove,
   type ExplainMoveData,
@@ -146,13 +148,14 @@ export const StockDetailPage: React.FC = () => {
     [candles, stock.symbol, stock.name, stock.sector, indicators]
   );
 
+  const mlState = useMlArtifacts();
   const prediction = useMemo(
     () => getPredictions(stock.symbol, preferences.defaultHorizon),
     [stock.symbol, stock.price, preferences.defaultHorizon, liveCandles]
   );
-  const models = useMemo(
-    () => getModelComparison(stock.symbol, preferences.defaultHorizon),
-    [stock.symbol, stock.price, preferences.defaultHorizon, liveCandles]
+  const consensus = useMemo(
+    () => getModelConsensus(stock.symbol, preferences.defaultHorizon),
+    [stock.symbol, preferences.defaultHorizon, mlState.status, mlState.trainedAt]
   );
   const stockHistoryLogs = useMemo(
     () => getPredictionHistory().filter((h) => h.symbol === stock.symbol),
@@ -478,10 +481,13 @@ export const StockDetailPage: React.FC = () => {
           </section>
 
           <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
-                Model Consensus
-              </h2>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  {consensus.available ? 'ML Model Consensus' : 'Rule Baseline Consensus'}
+                </h2>
+                <MlStatusBadge status={mlState.status} trainedAt={mlState.trainedAt} compact />
+              </div>
               <button
                 type="button"
                 onClick={() => navigate(`/models?symbol=${stock.symbol}`)}
@@ -490,21 +496,26 @@ export const StockDetailPage: React.FC = () => {
                 Open Model Arena
               </button>
             </div>
+            <p className="mt-1 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+              Directional probability for {consensus.mlHorizon} forward return, not a price target.
+            </p>
             <div className="mt-3 divide-y divide-[rgba(11,16,32,0.06)] text-xs dark:divide-[rgba(155,177,215,0.08)]">
-              {models.slice(0, 5).map((m) => (
-                <div key={m.modelId} className="flex items-center justify-between py-2.5">
+              {consensus.models.slice(0, 5).map((m) => (
+                <div key={m.modelKey} className="flex items-center justify-between py-2.5">
                   <div>
                     <div className="font-medium text-[#0A1020] dark:text-[#F5F7FF]">
-                      {m.modelName}
+                      {m.modelLabel}
                     </div>
                     <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
-                      Demo Acc {m.directionalAccuracy}%
+                      {m.testAccuracy !== null
+                        ? `${m.source === 'baseline' ? 'Hit rate' : 'Test acc'} ${(m.testAccuracy * 100).toFixed(1)}%`
+                        : m.family}
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <DirectionIndicator direction={m.predictedDirection} compact />
+                    <DirectionIndicator direction={m.direction} compact />
                     <span className="font-mono-tabular font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
-                      {formatINR(m.centralEstimate)}
+                      {(m.probUp * 100).toFixed(1)}% Up
                     </span>
                   </div>
                 </div>

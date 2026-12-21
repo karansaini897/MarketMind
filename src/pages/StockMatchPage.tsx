@@ -42,9 +42,12 @@ import {
   type StockMatchFeatures,
   type StockMatchWeights,
 } from '../utils/stockmatch';
+import { useMlArtifacts } from '../hooks/useMlArtifacts';
+import { getMlForecast } from '../services/providers/mlProvider';
 import { PageTransition, useMotionEnabled } from '../components/motion/MotionPrimitives';
 import { StockMatchCard } from '../components/stockmatch/StockMatchCard';
 import { AISignalTag } from '../components/ui/SignalBadges';
+import { MlStatusBadge } from '../components/ui/MlStatusBadge';
 
 const RISK_OPTIONS: MatchRiskTolerance[] = ['Low', 'Moderate', 'High'];
 const HORIZON_OPTIONS: MatchHorizon[] = ['1W', '1M', '3M', '6M+'];
@@ -68,6 +71,7 @@ function mapHorizonToForecast(h: MatchHorizon): { horizon: PredictionHorizon; la
 export const StockMatchPage: React.FC = () => {
   const navigate = useNavigate();
   const motionEnabled = useMotionEnabled();
+  const mlState = useMlArtifacts();
   const {
     stockMatchPrefs,
     updateStockMatchPrefs,
@@ -347,7 +351,13 @@ export const StockMatchPage: React.FC = () => {
               A high match score is not a return guarantee.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">
+            <MlStatusBadge
+              status={mlState.status}
+              trainedAt={mlState.trainedAt}
+              ageDays={mlState.ageDays}
+              compact
+            />
             <span
               className={`rounded-md border px-2 py-1 font-mono-tabular text-[11px] font-medium ${
                 fundSource === 'live'
@@ -697,6 +707,29 @@ export const StockMatchPage: React.FC = () => {
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
             {visibleMatches.map((match, idx) => {
               const outlook = buildVolatilityRangeForecast(match.symbol, forecastCfg.horizon);
+              const mlFc = getMlForecast(match.symbol, forecastCfg.horizon);
+              const mlOutlook =
+                mlFc.available &&
+                mlFc.consensusProbUp !== null &&
+                mlFc.consensusDirection !== null &&
+                mlFc.consensusConfidence !== null
+                  ? {
+                      probUp: mlFc.consensusProbUp,
+                      direction: mlFc.consensusDirection,
+                      confidence: mlFc.consensusConfidence,
+                      sourceLabel:
+                        mlFc.source === 'ml-stale'
+                          ? `ML stale (${mlFc.mlHorizon})`
+                          : `ML (${mlFc.mlHorizon})`,
+                      isMl: true,
+                    }
+                  : {
+                      probUp: outlook.directionalProbability / 100,
+                      direction: outlook.predictedDirection,
+                      confidence: outlook.confidenceTier,
+                      sourceLabel: 'Baseline',
+                      isMl: false,
+                    };
               const alternatives = findMatchAlternatives(match, ranked.all);
               const explainCacheKey = `${match.symbol}:${match.matchScore}:${stockMatchPrefs.riskTolerance}:${stockMatchPrefs.horizon}:${stockMatchPrefs.styles.join(',')}`;
               return (
@@ -706,6 +739,7 @@ export const StockMatchPage: React.FC = () => {
                   result={match}
                   outlook={outlook}
                   outlookHorizonLabel={forecastCfg.label}
+                  mlOutlook={mlOutlook}
                   alternatives={alternatives}
                   preferences={stockMatchPrefs}
                   sentiment={sentimentBySymbol[match.symbol]}

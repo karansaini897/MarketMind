@@ -1,11 +1,17 @@
 import React, { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, TrendingDown } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, TrendingDown } from 'lucide-react';
 import {
   getCandlesBySymbol,
   getMarketIndices,
   getStockList,
 } from '../services/marketService';
+import { useMlArtifacts } from '../hooks/useMlArtifacts';
+import {
+  ML_MODEL_FAMILIES,
+  ML_MODEL_LABELS,
+  type MlHorizonKey,
+} from '../services/providers/mlProvider';
 import {
   runAllBacktests,
   type QuantStrategyId,
@@ -14,6 +20,8 @@ import {
 import { formatSignedPercent } from '../utils/formatters';
 import { PageTransition } from '../components/motion/MotionPrimitives';
 import { AISignalTag, SignedDeltaText } from '../components/ui/SignalBadges';
+import { MlStatusBadge } from '../components/ui/MlStatusBadge';
+import { CalibrationPlot } from '../components/charts/CalibrationPlot';
 
 const STRATEGY_COLORS: Record<QuantStrategyId, string> = {
   momentum: '#A78BFA',
@@ -21,6 +29,12 @@ const STRATEGY_COLORS: Record<QuantStrategyId, string> = {
   vol_regime: '#10B981',
   naive: '#F59E0B',
   buy_hold: '#4CA5FF',
+};
+
+const ML_MODEL_COLORS: Record<string, string> = {
+  xgboost: '#F16BC8',
+  random_forest: '#48D9E8',
+  lstm: '#A78BFA',
 };
 
 const EquityCurveChart: React.FC<{
@@ -148,6 +162,8 @@ export const ModelArenaPage: React.FC = () => {
         ? initialParam
         : 'RELIANCE'
   );
+  const mlState = useMlArtifacts();
+  const [mlHorizon, setMlHorizon] = useState<MlHorizonKey>('5D');
   const [txCostBps, setTxCostBps] = useState(10); // 0.10% per trade side
   const [activeIds, setActiveIds] = useState<QuantStrategyId[]>([
     'momentum',
@@ -156,6 +172,35 @@ export const ModelArenaPage: React.FC = () => {
     'naive',
     'buy_hold',
   ]);
+
+  const mlModelsPresent = useMemo(() => {
+    if (!mlState.metrics) return [];
+    return Object.keys(mlState.metrics.perModel).filter((k) =>
+      Boolean(mlState.metrics?.perModel[k]?.[mlHorizon])
+    );
+  }, [mlState.metrics, mlHorizon]);
+
+  const mlAvailableHorizons = useMemo<MlHorizonKey[]>(() => {
+    if (!mlState.metrics) return ['1D', '5D', '21D'];
+    const set = new Set<string>();
+    for (const hMap of Object.values(mlState.metrics.perModel)) {
+      for (const h of Object.keys(hMap)) set.add(h);
+    }
+    const ordered: MlHorizonKey[] = ['1D', '5D', '21D'].filter((h) => set.has(h)) as MlHorizonKey[];
+    return ordered.length > 0 ? ordered : ['5D'];
+  }, [mlState.metrics]);
+
+  const calibrationSeries = useMemo(() => {
+    if (!mlState.metrics) return [];
+    return mlModelsPresent.map((mKey) => ({
+      key: mKey,
+      label: ML_MODEL_LABELS[mKey] ?? mKey,
+      color: ML_MODEL_COLORS[mKey] ?? '#F16BC8',
+      bins: mlState.metrics!.perModel[mKey][mlHorizon].calibration,
+    }));
+  }, [mlState.metrics, mlModelsPresent, mlHorizon]);
+
+  const mlBaselines = mlState.metrics?.baselines?.[mlHorizon] ?? null;
 
   const candles = useMemo(() => {
     const idx = indices.find((i) => i.symbol === symbol);
@@ -187,14 +232,19 @@ export const ModelArenaPage: React.FC = () => {
               <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
                 Quant Model Arena
               </h1>
-              <AISignalTag label="Walk-Forward Backtest" compact />
+              <AISignalTag label="ML vs Rule Baselines" compact />
+              <MlStatusBadge
+                status={mlState.status}
+                trainedAt={mlState.trainedAt}
+                ageDays={mlState.ageDays}
+              />
             </div>
             <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
-              5 transparent rules evaluated strictly with no lookahead bias and configurable transaction costs, benchmarked against Buy & Hold.
+              Trained ML classifiers (test window only, with calibration curves) displayed strictly alongside five transparent rule baselines.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 lg:shrink-0 lg:flex-nowrap">
             <select
               aria-label="Select stock or index for backtest"
               value={symbol}
@@ -236,6 +286,215 @@ export const ModelArenaPage: React.FC = () => {
               </span>
             </label>
           </div>
+        </div>
+
+        {/* SECTION A: TRAINED ML MODELS (OUT-OF-SAMPLE TEST WINDOW) */}
+        <section className="space-y-4 rounded-xl border border-[#F16BC8]/25 bg-white p-5 dark:border-[#F16BC8]/25 dark:bg-[#10182B]">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded bg-[#F16BC8]/15 px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#B41E8A] uppercase dark:text-[#F16BC8]">
+                  Trained ML Models
+                </span>
+                <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                  Out-of-Sample Test Window Evaluation
+                </h2>
+              </div>
+              {mlState.metrics ? (
+                <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                  Version {mlState.metrics.modelVersion} · Trained{' '}
+                  {new Date(mlState.metrics.trainedAt).toLocaleDateString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                  })}{' '}
+                  · Data window {mlState.metrics.dataWindow.start} to {mlState.metrics.dataWindow.end} (
+                  {mlState.metrics.dataWindow.symbolsTrained} NSE tickers, test{' '}
+                  {mlState.metrics.splits.test.start} to {mlState.metrics.splits.test.end})
+                </p>
+              ) : (
+                <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                  Static artifacts are loaded from /models/metrics.json and /models/predictions.json (no synthetic ML metrics are ever generated in-app).
+                </p>
+              )}
+            </div>
+
+            {mlState.metrics && (
+              <div className="flex items-center gap-1 rounded-lg border border-[rgba(11,16,32,0.1)] bg-[#F7F9FC] p-1 dark:border-[rgba(155,177,215,0.14)] dark:bg-[#0B1020]">
+                {mlAvailableHorizons.map((h) => (
+                  <button
+                    key={h}
+                    type="button"
+                    onClick={() => setMlHorizon(h)}
+                    className={`cursor-pointer rounded px-2.5 py-1 font-mono-tabular text-[11px] font-semibold transition-colors ${
+                      mlHorizon === h
+                        ? 'bg-[#F16BC8] text-[#0A1020]'
+                        : 'text-[#6E7D96] hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:text-[#F5F7FF]'
+                    }`}
+                  >
+                    {h}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {!mlState.metrics ? (
+            <div className="flex flex-col gap-3 rounded-xl border border-dashed border-amber-500/40 bg-amber-500/10 p-5 text-xs text-amber-900 sm:flex-row sm:items-center sm:justify-between dark:text-amber-200">
+              <div className="flex items-start gap-2.5">
+                <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                <div>
+                  <div className="font-semibold">
+                    {mlState.status === 'invalid' ? 'ML artifacts invalid' : 'ML artifacts not loaded'}
+                  </div>
+                  <p className="mt-0.5 leading-relaxed opacity-90">
+                    Run <code className="rounded bg-black/10 px-1 py-0.5 font-mono-tabular">ml/train.ipynb</code> in Google Colab,
+                    copy the generated <code className="rounded bg-black/10 px-1 py-0.5 font-mono-tabular">metrics.json</code> and{' '}
+                    <code className="rounded bg-black/10 px-1 py-0.5 font-mono-tabular">predictions.json</code> into{' '}
+                    <code className="rounded bg-black/10 px-1 py-0.5 font-mono-tabular">public/models/</code>, and commit them. See{' '}
+                    <code className="rounded bg-black/10 px-1 py-0.5 font-mono-tabular">ml/README.md</code>. Only the five rule baselines below are active right now.
+                  </p>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-5">
+              {/* Trained Model Cards */}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                {mlModelsPresent.map((mKey) => {
+                  const m = mlState.metrics!.perModel[mKey][mlHorizon];
+                  const beatsBase = mlState.metrics!.beatsBaseline?.[mKey]?.[mlHorizon] ?? false;
+                  const beatsBH = m.backtest.cagrPct > m.backtest.buyHoldCagrPct;
+                  return (
+                    <article
+                      key={mKey}
+                      className="rounded-xl border border-[rgba(11,16,32,0.1)] bg-[#F7F9FC] p-4 dark:border-[rgba(155,177,215,0.14)] dark:bg-[#0B1020]"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span
+                              className="h-2.5 w-2.5 rounded-full"
+                              style={{ backgroundColor: ML_MODEL_COLORS[mKey] ?? '#F16BC8' }}
+                            />
+                            <h3 className="font-display text-sm font-bold text-[#0A1020] dark:text-[#F5F7FF]">
+                              {ML_MODEL_LABELS[mKey] ?? mKey}
+                            </h3>
+                          </div>
+                          <div className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#697790]">
+                            {ML_MODEL_FAMILIES[mKey] ?? 'Trained Classifier'} · {mlHorizon} test (n={m.sampleCount})
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-3 grid grid-cols-3 gap-2 font-mono-tabular text-[11px]">
+                        <div className="rounded bg-white p-2 dark:bg-[#10182B]">
+                          <div className="text-[10px] text-[#6E7D96] dark:text-[#697790]">Acc / Bal</div>
+                          <div className="font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                            {(m.accuracy * 100).toFixed(1)}% / {(m.balancedAccuracy * 100).toFixed(1)}%
+                          </div>
+                        </div>
+                        <div className="rounded bg-white p-2 dark:bg-[#10182B]">
+                          <div className="text-[10px] text-[#6E7D96] dark:text-[#697790]">AUC / Brier</div>
+                          <div className="font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                            {m.rocAuc.toFixed(3)} / {m.brierScore.toFixed(3)}
+                          </div>
+                        </div>
+                        <div className="rounded bg-white p-2 dark:bg-[#10182B]">
+                          <div className="text-[10px] text-[#6E7D96] dark:text-[#697790]">Prec / Rec</div>
+                          <div className="font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                            {(m.precision * 100).toFixed(0)}% / {(m.recall * 100).toFixed(0)}%
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
+                        <span>CAGR {m.backtest.cagrPct.toFixed(1)}% (B&H {m.backtest.buyHoldCagrPct.toFixed(1)}%)</span>
+                        <span>Sharpe {m.backtest.sharpe.toFixed(2)} · DD -{m.backtest.maxDrawdownPct.toFixed(1)}%</span>
+                      </div>
+
+                      <div className="mt-3 space-y-1 border-t border-[rgba(11,16,32,0.08)] pt-2.5 text-[11px] dark:border-[rgba(155,177,215,0.12)]">
+                        {!beatsBase ? (
+                          <div className="flex items-center gap-1.5 font-medium text-amber-700 dark:text-amber-300">
+                            <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                            Does not beat the simple baseline out of sample.
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                            Beats naive baseline accuracy and Brier score.
+                          </div>
+                        )}
+                        {!beatsBH ? (
+                          <div className="flex items-center gap-1.5 font-medium text-rose-700 dark:text-rose-400">
+                            <TrendingDown className="h-3.5 w-3.5 shrink-0" />
+                            Does not beat Buy & Hold after 0.1% cost.
+                          </div>
+                        ) : (
+                          <div className="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-400">
+                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                            Beats Buy & Hold CAGR after 0.1% cost.
+                          </div>
+                        )}
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+
+              {/* Calibration Plot + Naive Baseline Comparison */}
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+                <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-[#F7F9FC] p-4 lg:col-span-7 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#0B1020]">
+                  <h3 className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    10-Bin Calibration Curve ({mlHorizon} Test Window)
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                    Well-calibrated classifiers hug the diagonal line. Outputs are directional probabilities, never price targets.
+                  </p>
+                  <div className="mt-3">
+                    <CalibrationPlot series={calibrationSeries} />
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-[#F7F9FC] p-4 lg:col-span-5 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#0B1020]">
+                  <h3 className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    Naive Controls ({mlHorizon} Test Window)
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                    Simple controls trained models must exceed to prove real edge.
+                  </p>
+                  <div className="mt-3 space-y-2 text-xs">
+                    {mlBaselines &&
+                      Object.entries(mlBaselines).map(([bKey, bm]) => (
+                        <div
+                          key={bKey}
+                          className="rounded-lg border border-[rgba(11,16,32,0.08)] bg-white p-3 dark:border-[rgba(155,177,215,0.1)] dark:bg-[#10182B]"
+                        >
+                          <div className="font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                            {ML_MODEL_LABELS[bKey] ?? bKey}
+                          </div>
+                          <div className="mt-1 grid grid-cols-3 gap-2 font-mono-tabular text-[11px] text-[#465570] dark:text-[#A5B1C7]">
+                            <span>Acc {(bm.accuracy * 100).toFixed(1)}%</span>
+                            <span>Brier {bm.brierScore.toFixed(3)}</span>
+                            <span>CAGR {bm.backtest.cagrPct.toFixed(1)}%</span>
+                          </div>
+                        </div>
+                      ))}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* SECTION B: 5 TRANSPARENT RULE BASELINES (WALK-FORWARD SINGLE TICKER) */}
+        <div className="flex flex-wrap items-center gap-2 pt-2">
+          <span className="rounded bg-[#3478F6]/12 px-1.5 py-0.5 font-mono-tabular text-[10px] font-bold text-[#1D5AD1] uppercase dark:text-[#4CA5FF]">
+            Rule Baselines
+          </span>
+          <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+            5 Transparent Non-ML Rules on {symbol}
+          </h2>
         </div>
 
         {/* Honest Verdict Banner */}

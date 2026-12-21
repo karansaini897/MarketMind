@@ -21,24 +21,24 @@ import {
   useMotionEnabled,
 } from '../components/motion/MotionPrimitives';
 import {
-  ModelComparisonChart,
   PredictionFanChart,
   SignedAttributionChart,
 } from '../components/charts/DataVisuals';
 import { AISignalTag, DirectionIndicator, SignedDeltaText } from '../components/ui/SignalBadges';
+import { MlStatusBadge } from '../components/ui/MlStatusBadge';
 import {
   buildSeedFundamentals,
   buildVolatilityRangeForecast,
   getMarketOverview,
-  getModelComparison,
+  getModelConsensus,
   getPredictionHistory,
   getPredictions,
   getStockList,
   getTechnicalSnapshot,
 } from '../services/marketService';
+import { useMlArtifacts } from '../hooks/useMlArtifacts';
 import type { PredictionHorizon } from '../types/market';
 import { formatINR, formatSignedPercent } from '../utils/formatters';
-import { detectModelDisagreement } from '../utils/analytics';
 import { DEFAULT_STOCKMATCH_PREFERENCES, rankStockMatches } from '../utils/stockmatch';
 
 export const LandingPage: React.FC = () => {
@@ -60,12 +60,15 @@ export const LandingPage: React.FC = () => {
     () => getPredictions(demoSymbol, demoHorizon),
     [demoSymbol, demoHorizon]
   );
+  const mlState = useMlArtifacts();
   const demoTech = useMemo(() => getTechnicalSnapshot(demoSymbol), [demoSymbol]);
-  const demoModels = useMemo(
-    () => getModelComparison(demoSymbol, demoHorizon),
-    [demoSymbol, demoHorizon]
+  const demoConsensus = useMemo(
+    () => getModelConsensus(demoSymbol, demoHorizon),
+    [demoSymbol, demoHorizon, mlState.status, mlState.trainedAt]
   );
-  const disagreement = useMemo(() => detectModelDisagreement(demoModels), [demoModels]);
+  const bullVotes = demoConsensus.models.filter((m) => m.direction === 'Bullish').length;
+  const bearVotes = demoConsensus.models.filter((m) => m.direction === 'Bearish').length;
+  const neutVotes = demoConsensus.models.filter((m) => m.direction === 'Neutral').length;
 
   const hitCount = history.filter((h) => h.outcome !== 'Missed').length;
   const hitRatePct = Math.round((hitCount / history.length) * 100);
@@ -401,29 +404,43 @@ export const LandingPage: React.FC = () => {
         </div>
       </section>
 
-      {/* 02. Multi-Model Comparison & Disagreement */}
+      {/* 02. Real ML / Baseline Consensus */}
       <section id="model-arena" className="border-b border-[rgba(155,177,215,0.12)] py-16">
         <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <p className="font-mono-tabular text-xs font-medium text-[#4CA5FF]">
-                02 / MULTI-MODEL DIVERGENCE
+                02 / {demoConsensus.available ? 'TRAINED ML CONSENSUS' : 'RULE BASELINE CONSENSUS'}
               </p>
               <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#F5F7FF] sm:text-3xl">
-                Compare seven architectures side by side.
+                {demoConsensus.available
+                  ? 'Honest out-of-sample probabilities.'
+                  : 'Transparent rules, zero fake consensus.'}
               </h2>
+              <div className="mt-3">
+                <MlStatusBadge
+                  status={mlState.status}
+                  trainedAt={mlState.trainedAt}
+                  ageDays={mlState.ageDays}
+                />
+              </div>
               <p className="mt-3 text-sm leading-relaxed text-[#A5B1C7]">
-                Linear models, tree ensembles, recurrent networks, and temporal transformers rarely
-                agree completely. MARKETMIND exposes forecast dispersion explicitly so you see
-                regime sensitivity before trusting any point estimate.
+                {demoConsensus.available
+                  ? `Showing calibrated ${demoConsensus.mlHorizon} directional probabilities loaded from static Colab artifacts. Models are benchmarked against naive baselines and Buy & Hold.`
+                  : 'When trained ML artifacts are not loaded in /models/, MARKETMIND falls back strictly to five deterministic candle-based rules rather than random noise.'}
               </p>
               <div className="mt-5 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
                 <div className="font-semibold">
-                  {disagreement.hasDisagreement
-                    ? 'Model Disagreement Detected'
-                    : 'Model Alignment Check'}
+                  {bullVotes > 0 && bearVotes > 0
+                    ? 'Directional Disagreement Detected'
+                    : 'Consensus Alignment Summary'}
                 </div>
-                <p className="mt-1 leading-relaxed text-amber-100/80">{disagreement.summary}</p>
+                <p className="mt-1 leading-relaxed text-amber-100/80">
+                  {demoSymbol} ({demoConsensus.mlHorizon}): {bullVotes} bullish, {neutVotes} neutral, {bearVotes} bearish.
+                  {demoConsensus.consensusProbUp !== null
+                    ? ` Mean probability of positive return: ${(demoConsensus.consensusProbUp * 100).toFixed(1)}% (not a price target).`
+                    : ''}
+                </p>
               </div>
               <div className="mt-6">
                 <MagneticButton onClick={() => navigate('/models')} variant="secondary">
@@ -434,37 +451,64 @@ export const LandingPage: React.FC = () => {
             </div>
 
             <div className="space-y-4 lg:col-span-7">
-              <div className="rounded-xl border border-[rgba(155,177,215,0.13)] bg-[#10182B] p-4">
-                <ModelComparisonChart
-                  models={demoModels}
-                  selectedIds={demoModels.map((m) => m.modelId)}
-                />
+              <div className="rounded-xl border border-[rgba(155,177,215,0.13)] bg-[#10182B] p-5">
+                <div className="flex items-center justify-between text-xs text-[#A5B1C7]">
+                  <span className="font-semibold text-[#F5F7FF]">
+                    {demoSymbol} Prob(Up) by {demoConsensus.available ? 'Trained Model' : 'Rule Baseline'} ({demoConsensus.mlHorizon})
+                  </span>
+                  <span className="font-mono-tabular text-[10px]">50% = coin flip</span>
+                </div>
+                <div className="mt-4 space-y-3">
+                  {demoConsensus.models.map((m) => {
+                    const pct = Math.round(m.probUp * 100);
+                    return (
+                      <div key={m.modelKey} className="grid grid-cols-[140px_1fr_42px] items-center gap-3 text-xs sm:grid-cols-[195px_1fr_48px]">
+                        <span className="truncate font-medium text-[#F5F7FF]">{m.modelLabel}</span>
+                        <div className="relative h-2.5 overflow-hidden rounded-full bg-[#0B1020]">
+                          <div
+                            aria-hidden="true"
+                            className="absolute top-0 bottom-0 left-1/2 w-px bg-slate-500/70"
+                          />
+                          <div
+                            style={{ width: `${Math.max(4, pct)}%` }}
+                            className={`h-full rounded-full ${
+                              m.source === 'baseline' ? 'bg-[#4CA5FF]' : 'bg-[#F16BC8]'
+                            }`}
+                          />
+                        </div>
+                        <span className="text-right font-mono-tabular text-[#F5F7FF]">{pct}%</span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
               <div className="overflow-hidden rounded-xl border border-[rgba(155,177,215,0.13)] bg-[#10182B]">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-[rgba(155,177,215,0.12)] bg-[#131E33] text-[#A5B1C7]">
                     <tr>
-                      <th className="px-4 py-2.5 font-medium">Architecture</th>
+                      <th className="px-4 py-2.5 font-medium">Model / Rule</th>
                       <th className="px-4 py-2.5 font-medium">Direction</th>
-                      <th className="px-4 py-2.5 text-right font-medium">Estimate ({demoHorizon})</th>
-                      <th className="px-4 py-2.5 text-right font-medium">Demo Accuracy</th>
+                      <th className="px-4 py-2.5 text-right font-medium">Prob(Up)</th>
+                      <th className="px-4 py-2.5 text-right font-medium">
+                        {demoConsensus.available ? 'Test Acc' : 'Hit Rate'}
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[rgba(155,177,215,0.08)]">
-                    {demoModels.slice(0, 5).map((m) => (
-                      <tr key={m.modelId} className="hover:bg-[#1A2942]/60">
+                    {demoConsensus.models.slice(0, 5).map((m) => (
+                      <tr key={m.modelKey} className="hover:bg-[#1A2942]/60">
                         <td className="px-4 py-2.5">
-                          <span className="font-medium text-[#F5F7FF]">{m.modelName}</span>
+                          <span className="font-medium text-[#F5F7FF]">{m.modelLabel}</span>
                           <span className="ml-2 text-[11px] text-[#697790]">{m.family}</span>
                         </td>
                         <td className="px-4 py-2.5">
-                          <DirectionIndicator direction={m.predictedDirection} compact />
+                          <DirectionIndicator direction={m.direction} compact />
                         </td>
                         <td className="px-4 py-2.5 text-right font-mono-tabular text-[#F5F7FF]">
-                          {formatINR(m.centralEstimate)}
+                          {(m.probUp * 100).toFixed(1)}%
                         </td>
                         <td className="px-4 py-2.5 text-right font-mono-tabular text-[#A5B1C7]">
-                          {m.directionalAccuracy.toFixed(1)}%
+                          {m.testAccuracy !== null ? `${(m.testAccuracy * 100).toFixed(1)}%` : 'N/A'}
                         </td>
                       </tr>
                     ))}

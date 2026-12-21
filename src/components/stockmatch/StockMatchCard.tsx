@@ -25,6 +25,13 @@ interface StockMatchCardProps {
   result: StockMatchResult;
   outlook: StockPrediction;
   outlookHorizonLabel: string;
+  mlOutlook?: {
+    probUp: number;
+    direction: 'Bullish' | 'Bearish' | 'Neutral';
+    confidence: 'Low' | 'Moderate' | 'High';
+    sourceLabel: string;
+    isMl: boolean;
+  };
   alternatives: StockMatchAlternative[];
   preferences: StockMatchPreferences;
   sentiment: NewsSentimentItem | undefined;
@@ -54,6 +61,7 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
   result,
   outlook,
   outlookHorizonLabel,
+  mlOutlook,
   alternatives,
   sentiment,
   sentimentLoading,
@@ -179,26 +187,38 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
         </div>
 
         <div className="rounded-lg border border-[#F16BC8]/25 bg-[#F16BC8]/[0.05] p-2.5 dark:border-[#F16BC8]/25 dark:bg-[#191124]">
-          <div className="flex items-center justify-between text-[11px]">
+          <div className="flex items-center justify-between gap-1 text-[11px]">
             <span className="inline-flex items-center gap-1 font-semibold text-[#B41E8A] dark:text-[#F16BC8]">
-              <Sparkles className="h-3 w-3" />
-              Outlook ({outlookHorizonLabel} Vol Band)
+              <Sparkles className="h-3 w-3 shrink-0" />
+              Outlook ({outlookHorizonLabel})
             </span>
             <span className="font-mono-tabular text-xs font-bold text-[#0A1020] dark:text-[#F5F7FF]">
-              {outlook.directionalProbability}% {outlook.predictedDirection === 'Bullish' ? 'Up' : outlook.predictedDirection === 'Bearish' ? 'Dn' : 'Flat'}
+              {mlOutlook
+                ? `${Math.round(mlOutlook.probUp * 100)}% Up · ${mlOutlook.confidence}`
+                : `${outlook.directionalProbability}% ${outlook.predictedDirection === 'Bullish' ? 'Up' : outlook.predictedDirection === 'Bearish' ? 'Dn' : 'Flat'}`}
             </span>
           </div>
           <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-[#131E33]">
             <div
-              style={{ width: `${Math.max(4, outlook.directionalProbability)}%` }}
+              style={{
+                width: `${Math.max(4, mlOutlook ? Math.round(mlOutlook.probUp * 100) : outlook.directionalProbability)}%`,
+              }}
               className="h-full rounded-full bg-[#F16BC8] transition-all duration-300"
             />
           </div>
-          <div className="mt-1.5 flex items-center justify-between font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
-            <span>
-              Range: {formatSignedPercent(lowPct)} to {formatSignedPercent(highPct)}
+          <div className="mt-1.5 flex items-center justify-between gap-2 font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+            <span className="truncate">
+              Vol band: {formatSignedPercent(lowPct)} to {formatSignedPercent(highPct)}
             </span>
-            <span>Not a target</span>
+            <span
+              className={`shrink-0 rounded px-1 py-px text-[9px] font-semibold ${
+                mlOutlook?.isMl
+                  ? 'bg-[#F16BC8]/15 text-[#B41E8A] dark:text-[#F16BC8]'
+                  : 'bg-slate-200/80 text-slate-600 dark:bg-[#131E33] dark:text-[#A5B1C7]'
+              }`}
+            >
+              {mlOutlook?.sourceLabel ?? 'Baseline'}
+            </span>
           </div>
         </div>
       </div>

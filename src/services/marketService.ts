@@ -1,7 +1,5 @@
 import {
-  buildModelComparisons,
   buildRiskMetrics,
-  buildStockPrediction,
   CORRELATION_DATA,
   DEFAULT_PORTFOLIOS,
   HISTORICAL_FORECASTS,
@@ -20,7 +18,6 @@ import type {
   HistoricalForecastRecord,
   MarketIndex,
   MarketOverviewData,
-  ModelForecast,
   NewsArticle,
   PredictionHorizon,
   RiskMetrics,
@@ -49,7 +46,9 @@ import {
 } from '../utils/analytics';
 import { computeTechnicalSnapshot } from '../utils/indicators';
 import { LiveMarketProvider } from './providers/liveProvider';
+import { getMlForecast, type MlForecastResult } from './providers/mlProvider';
 import { SeedMarketProvider, fetchWithProviderFallback } from './providers/seedProvider';
+import { buildBaselineConsensus } from '../utils/mlBaseline';
 
 /**
  * Runtime data-source state replacing hardcoded DEMO_MODE = true.
@@ -682,54 +681,32 @@ export function buildVolatilityRangeForecast(
 }
 
 export function getPredictions(symbolOrIndex: string, horizon: PredictionHorizon): StockPrediction {
-  // Always use the honest volatility-derived range cone rather than hardcoded multipliers
-  const key = symbolOrIndex.trim();
-  const isKnownIndex = MARKET_INDICES.some(
-    (i) => i.id.toLowerCase() === key.toLowerCase() || i.symbol.toLowerCase() === key.toLowerCase()
-  );
-  if (isKnownIndex || COMBINED_STOCK_MAP[key.toUpperCase()]) {
-    return buildVolatilityRangeForecast(key, horizon);
-  }
-  return buildStockPrediction(key.toUpperCase(), horizon);
+  // Always use the honest realized-volatility-derived range cone (zero random noise)
+  return buildVolatilityRangeForecast(symbolOrIndex.trim(), horizon);
 }
 
-export function getModelComparison(symbolOrIndex: string, horizon: PredictionHorizon): ModelForecast[] {
+/**
+ * Returns trained ML artifact consensus when /models/*.json is loaded and covers
+ * the instrument; otherwise returns deterministic rule-based consensus derived
+ * directly from historical candles (zero random noise).
+ */
+export function getModelConsensus(symbolOrIndex: string, horizon: PredictionHorizon): MlForecastResult {
   const key = symbolOrIndex.trim();
   const idx = MARKET_INDICES.find(
     (i) => i.id.toLowerCase() === key.toLowerCase() || i.symbol.toLowerCase() === key.toLowerCase()
   );
-  if (!idx) {
-    const upper = key.toUpperCase();
-    const seedKey = SEED_STOCK_MAP[upper] ? upper : 'RELIANCE';
-    const baseModels = buildModelComparisons(seedKey, horizon);
-    const seedPrice = SEED_STOCK_MAP[seedKey]?.price ?? 1000;
-    const livePrice = COMBINED_STOCK_MAP[upper]?.price ?? seedPrice;
-    const scale = seedPrice > 0 ? livePrice / seedPrice : 1;
-    if (Math.abs(scale - 1) < 0.001) return baseModels;
-    return baseModels.map((m) => ({
-      ...m,
-      symbol: upper,
-      centralEstimate: Number((m.centralEstimate * scale).toFixed(2)),
-      rangeLow: Number((m.rangeLow * scale).toFixed(2)),
-      rangeHigh: Number((m.rangeHigh * scale).toFixed(2)),
-      historicalMae: Number((m.historicalMae * scale).toFixed(1)),
-      historicalRmse: Number((m.historicalRmse * scale).toFixed(1)),
-      projectedPath: m.projectedPath.map((v) => Number((v * scale).toFixed(2))),
-    }));
+  const canonicalSymbol = idx ? idx.symbol : key.toUpperCase();
+  const ml = getMlForecast(canonicalSymbol, horizon);
+  if (ml.available) {
+    return ml;
   }
-  const baseModels = buildModelComparisons('HDFCBANK', horizon);
-  const liveIdx = getMarketIndices().find((i) => i.id === idx.id);
-  const scale = (liveIdx?.value ?? idx.value) / (SEED_STOCK_MAP.HDFCBANK?.price ?? 1740);
-  return baseModels.map((m) => ({
-    ...m,
-    symbol: idx.symbol,
-    centralEstimate: Number((m.centralEstimate * scale).toFixed(2)),
-    rangeLow: Number((m.rangeLow * scale).toFixed(2)),
-    rangeHigh: Number((m.rangeHigh * scale).toFixed(2)),
-    historicalMae: Number((m.historicalMae * scale).toFixed(1)),
-    historicalRmse: Number((m.historicalRmse * scale).toFixed(1)),
-    projectedPath: m.projectedPath.map((v) => Number((v * scale).toFixed(2))),
-  }));
+  const candles = idx ? idx.candles : getCandlesForSymbol(canonicalSymbol);
+  const baseline = buildBaselineConsensus(canonicalSymbol, horizon, candles);
+  return {
+    ...baseline,
+    status: ml.status,
+    trainedAt: ml.trainedAt,
+  };
 }
 
 export function getNewsFeed(): NewsArticle[] {
