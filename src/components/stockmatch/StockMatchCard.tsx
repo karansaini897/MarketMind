@@ -107,9 +107,20 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-[#2563EB]/12 px-1.5 font-mono-tabular text-[11px] font-bold text-[#1D5AD1] dark:text-[#60A5FA]">
+            <span
+              className={`inline-flex h-6 min-w-6 items-center justify-center rounded-md px-1.5 font-mono-tabular text-[11px] font-bold ${
+                rank === 1
+                  ? 'border border-[#9A7420]/60 bg-transparent text-[#9A7420] dark:border-[#D9B15C]/70 dark:text-[#D9B15C]'
+                  : 'bg-[#2563EB]/12 text-[#1D5AD1] dark:text-[#60A5FA]'
+              }`}
+            >
               #{rank}
             </span>
+            {rank === 1 && (
+              <span className="inline-flex items-center rounded border border-[#9A7420]/50 px-1.5 py-0.5 font-mono-tabular text-[10px] font-semibold uppercase tracking-wide text-[#9A7420] dark:border-[#D9B15C]/60 dark:text-[#D9B15C]">
+                Top match
+              </span>
+            )}
             <button
               type="button"
               onClick={() => onOpenStock(result.symbol)}

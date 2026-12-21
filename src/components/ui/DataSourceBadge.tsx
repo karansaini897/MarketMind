@@ -49,7 +49,12 @@ export const DataSourceBadge: React.FC<{
         aria-expanded={open}
         className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] px-2.5 text-[11px] font-medium whitespace-nowrap transition-colors hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.14)] dark:bg-[#201E1A] dark:hover:bg-[#312D27] ${textClass}`}
       >
-        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass}`} aria-hidden="true" />
+        <span
+          className={`h-1.5 w-1.5 shrink-0 rounded-full ${dotClass} ${
+            status.source === 'live' ? 'ambient-live-dot' : ''
+          }`}
+          aria-hidden="true"
+        />
         <span>{compact ? status.source.toUpperCase() : label}</span>
       </button>
 

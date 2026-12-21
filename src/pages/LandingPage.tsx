@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -15,8 +15,6 @@ import {
 import { DirectionIndicator, SignedDeltaText } from '../components/ui/SignalBadges';
 import { MlStatusBadge } from '../components/ui/MlStatusBadge';
 import {
-  buildSeedFundamentals,
-  buildVolatilityRangeForecast,
   getMarketOverview,
   getModelConsensus,
   getPredictionHistory,
@@ -26,8 +24,16 @@ import {
 } from '../services/marketService';
 import { useMlArtifacts } from '../hooks/useMlArtifacts';
 import type { PredictionHorizon } from '../types/market';
-import { formatINR, formatIndexValue, formatSignedPercent } from '../utils/formatters';
-import { DEFAULT_STOCKMATCH_PREFERENCES, rankStockMatches } from '../utils/stockmatch';
+import { formatINR, formatSignedPercent } from '../utils/formatters';
+
+const DualTickerTape = lazy(() => import('../components/ambient/DualTickerTape'));
+const HeroReplayChart = lazy(() => import('../components/ambient/HeroReplayChart'));
+const LiveSignalFeed = lazy(() => import('../components/ambient/LiveSignalFeed'));
+const StockMatchDemoLoop = lazy(() => import('../components/ambient/StockMatchDemoLoop'));
+const SectorHeatmapWave = lazy(() => import('../components/ambient/SectorHeatmapWave'));
+const AmbientStatNumber = lazy(() => import('../components/ambient/AmbientStatNumber'));
+const AnimatedSectionRule = lazy(() => import('../components/ambient/AnimatedSectionRule'));
+const MagneticCtaButton = lazy(() => import('../components/ambient/MagneticCtaButton'));
 
 const WORKSPACE_INDEX = [
   {
@@ -99,36 +105,6 @@ export const LandingPage: React.FC = () => {
   const hitCount = history.filter((h) => h.outcome !== 'Missed').length;
   const hitRatePct = Math.round((hitCount / history.length) * 100);
 
-  const tickerEquities = useMemo(() => stocks.slice(0, 4), [stocks]);
-
-  const previewMatches = useMemo(() => {
-    const features = stocks.slice(0, 14).map((stk) => {
-      const f = buildSeedFundamentals(stk.symbol);
-      return {
-        symbol: stk.symbol,
-        name: stk.name,
-        sector: stk.sector,
-        capTier: stk.marketCapTier,
-        price: stk.price,
-        avgVolume20d: f.avgVolume20d ?? stk.avgVolume,
-        trailingReturn1M: f.trailingReturn1M,
-        trailingReturn3M: f.trailingReturn3M,
-        trailingReturn6M: f.trailingReturn6M,
-        trailingReturn1Y: f.trailingReturn1Y,
-        realizedVol60d: f.realizedVol60d,
-        beta: f.beta,
-        maxDrawdown1Y: f.maxDrawdown1Y,
-        trailingDividendYield: f.trailingDividendYield,
-        source: f.source,
-      };
-    });
-    return rankStockMatches(features, {
-      ...DEFAULT_STOCKMATCH_PREFERENCES,
-      sectors: [],
-      capTiers: ['Large Cap'],
-    }).matches.slice(0, 3);
-  }, [stocks]);
-
   return (
     <div className="min-h-screen bg-[#F6F3EC] text-[#1C1915] dark:bg-[#141311] dark:text-[#F4EFE5]">
       {/* Masthead */}
@@ -156,74 +132,61 @@ export const LandingPage: React.FC = () => {
             </a>
           </nav>
 
-          <button
-            type="button"
-            onClick={() => navigate('/overview')}
-            className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded bg-[#1D4ED8] px-4 text-[13px] font-semibold text-[#FCFBF7] transition-colors hover:bg-[#1E40AF] whitespace-nowrap dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+          <Suspense
+            fallback={
+              <button
+                type="button"
+                onClick={() => navigate('/overview')}
+                className="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded bg-[#1D4ED8] px-4 text-[13px] font-semibold text-[#FCFBF7] whitespace-nowrap dark:bg-[#2563EB]"
+              >
+                Open Terminal
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            }
           >
-            Open Terminal
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-          </button>
+            <MagneticCtaButton
+              onClick={() => navigate('/overview')}
+              className="h-9 shrink-0 px-4 text-[13px]"
+            >
+              Open Terminal
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </MagneticCtaButton>
+          </Suspense>
         </div>
       </header>
 
-      {/* Live Ticker Strip */}
-      <div
-        aria-label="NSE market snapshot strip"
-        className="border-b border-[rgba(28,25,21,0.14)] bg-[#EFECE3] dark:border-[rgba(244,239,229,0.12)] dark:bg-[#1A1815]"
+      {/* Dual-Row Seamless Live Ticker Tape */}
+      <Suspense
+        fallback={
+          <div className="h-[58px] border-b border-[rgba(28,25,21,0.14)] bg-[#EFECE3] dark:border-[rgba(244,239,229,0.12)] dark:bg-[#1A1815]" />
+        }
       >
-        <div className="mx-auto flex max-w-[1360px] items-center gap-6 overflow-x-auto px-4 py-2 font-mono-tabular text-[11px] sm:px-6 lg:px-10">
-          <span className="shrink-0 text-[#635B50] dark:text-[#9D9587]">
-            NSE {overview.sessionStatus}
-          </span>
-          {overview.indices.map((idx) => (
-            <div key={idx.id} className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-              <span className="font-semibold text-[#1C1915] dark:text-[#F4EFE5]">{idx.symbol}</span>
-              <span className="text-[#474139] dark:text-[#C6BEB0]">{formatIndexValue(idx.value)}</span>
-              <SignedDeltaText
-                value={idx.changePercent}
-                formatted={formatSignedPercent(idx.changePercent)}
-              />
-            </div>
-          ))}
-          <span aria-hidden="true" className="h-3 w-px shrink-0 bg-[rgba(28,25,21,0.18)] dark:bg-[rgba(244,239,229,0.16)]" />
-          {tickerEquities.map((stk) => (
-            <button
-              key={stk.symbol}
-              type="button"
-              onClick={() => navigate(`/stocks/${stk.symbol}`)}
-              className="flex shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap hover:underline"
-            >
-              <span className="font-semibold text-[#1C1915] dark:text-[#F4EFE5]">{stk.symbol}</span>
-              <span className="text-[#474139] dark:text-[#C6BEB0]">{formatINR(stk.price, 0)}</span>
-              <SignedDeltaText
-                value={stk.changePercent}
-                formatted={formatSignedPercent(stk.changePercent)}
-              />
-            </button>
-          ))}
-        </div>
-      </div>
+        <DualTickerTape sessionStatus={overview.sessionStatus} />
+      </Suspense>
 
       {/* Hero: Asymmetric 12-Column Editorial Spread */}
       <section
         id="top"
         className="border-b border-[rgba(28,25,21,0.14)] dark:border-[rgba(244,239,229,0.12)]"
       >
-        <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-10 lg:py-20">
+        <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-10 lg:py-16">
           <motion.div
             initial={motionEnabled ? { opacity: 0, y: 10 } : { opacity: 1 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-7"
+            className="lg:col-span-6"
           >
             <p className="font-mono-tabular text-[11px] text-[#635B50] dark:text-[#9D9587]">
-              MarketPulse AI · See the signal. Understand the market. · Simulated & delayed NSE research
+              MarketPulse AI · Simulated & delayed NSE research
             </p>
 
-            <h1 className="mt-5 max-w-2xl font-display text-balance text-5xl font-semibold leading-[1.03] tracking-tight text-[#1C1915] sm:text-6xl lg:text-[68px] dark:text-[#F4EFE5]">
+            <h1 className="mt-5 max-w-xl font-display text-balance text-5xl font-semibold leading-[1.05] tracking-tight text-[#1C1915] sm:text-6xl lg:text-[62px] dark:text-[#F4EFE5]">
               Read the price. Inspect the forecast. Keep the receipts.
             </h1>
+
+            <p className="mt-4 text-sm font-medium text-[#9A7420] dark:text-[#D9B15C]">
+              See the signal. Understand the market.
+            </p>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-[#474139] sm:text-[17px] dark:text-[#C6BEB0]">
               Equity research across {stocks.length} NSE constituents and {overview.indices.length} benchmark
@@ -233,14 +196,26 @@ export const LandingPage: React.FC = () => {
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-5">
-              <button
-                type="button"
-                onClick={() => navigate('/overview')}
-                className="inline-flex h-10 cursor-pointer items-center gap-2 rounded bg-[#1D4ED8] px-5 text-sm font-semibold text-[#FCFBF7] transition-colors hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+              <Suspense
+                fallback={
+                  <button
+                    type="button"
+                    onClick={() => navigate('/overview')}
+                    className="inline-flex h-10 cursor-pointer items-center gap-2 rounded bg-[#1D4ED8] px-5 text-sm font-semibold text-[#FCFBF7] dark:bg-[#2563EB]"
+                  >
+                    Open Workspace
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                }
               >
-                Open Workspace
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+                <MagneticCtaButton
+                  onClick={() => navigate('/overview')}
+                  className="h-10 px-5 text-sm"
+                >
+                  Open Workspace
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </MagneticCtaButton>
+              </Suspense>
               <a
                 href="#live-spread"
                 className="border-b border-[#1C1915]/40 pb-0.5 text-sm font-medium text-[#1C1915] transition-colors hover:border-[#1D4ED8] hover:text-[#1D4ED8] dark:border-[#F4EFE5]/40 dark:text-[#F4EFE5] dark:hover:border-[#60A5FA] dark:hover:text-[#60A5FA]"
@@ -250,8 +225,42 @@ export const LandingPage: React.FC = () => {
             </div>
           </motion.div>
 
-          {/* Right 5 Cols: Hairline Ledger Spec Sheet */}
-          <div className="flex flex-col justify-end lg:col-span-5 lg:border-l lg:border-[rgba(28,25,21,0.14)] lg:pl-10 dark:lg:border-[rgba(244,239,229,0.12)]">
+          {/* Right 6 Cols: Streaming Candlestick Replay + Key Numbers Ledger */}
+          <div className="flex flex-col justify-between gap-4 lg:col-span-6 lg:border-l lg:border-[rgba(28,25,21,0.14)] lg:pl-10 dark:lg:border-[rgba(244,239,229,0.12)]">
+            <Suspense
+              fallback={
+                <div className="h-[252px] w-full rounded border border-[rgba(28,25,21,0.14)] bg-[#FCFBF7] dark:border-[rgba(244,239,229,0.12)] dark:bg-[#1A1815]" />
+              }
+            >
+              <HeroReplayChart symbol={demoSymbol} />
+            </Suspense>
+
+            <div className="grid grid-cols-3 divide-x divide-[rgba(28,25,21,0.14)] border-y border-[rgba(28,25,21,0.14)] dark:divide-[rgba(244,239,229,0.12)] dark:border-[rgba(244,239,229,0.12)]">
+              <div className="py-2.5 pr-3">
+                <div className="text-[10px] text-[#635B50] dark:text-[#9D9587]">Stocks covered</div>
+                <div className="mt-0.5 text-xl font-semibold text-[#9A7420] dark:text-[#D9B15C]">
+                  <Suspense fallback={<span className="font-mono-tabular">{stocks.length}</span>}>
+                    <AmbientStatNumber value={stocks.length} />
+                  </Suspense>
+                </div>
+              </div>
+              <div className="px-3 py-2.5">
+                <div className="text-[10px] text-[#635B50] dark:text-[#9D9587]">Models / rules</div>
+                <div className="mt-0.5 text-xl font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
+                  <Suspense fallback={<span className="font-mono-tabular">{demoConsensus.models.length}</span>}>
+                    <AmbientStatNumber value={demoConsensus.models.length} />
+                  </Suspense>
+                </div>
+              </div>
+              <div className="py-2.5 pl-3">
+                <div className="text-[10px] text-[#635B50] dark:text-[#9D9587]">Horizons</div>
+                <div className="mt-0.5 text-xl font-semibold text-[#A91E73] dark:text-[#EC72C5]">
+                  <Suspense fallback={<span className="font-mono-tabular">4</span>}>
+                    <AmbientStatNumber value={4} />
+                  </Suspense>
+                </div>
+              </div>
+            </div>
             <div className="font-mono-tabular text-[11px] text-[#635B50] dark:text-[#9D9587]">
               Edition specifications · {overview.aiCommentary.generatedAt}
             </div>
@@ -429,16 +438,25 @@ export const LandingPage: React.FC = () => {
         id="model-arena"
         className="border-b border-[rgba(28,25,21,0.14)] py-16 dark:border-[rgba(244,239,229,0.12)] lg:py-20"
       >
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
+          <Suspense
+            fallback={
+              <div className="mb-8 font-mono-tabular text-xs font-semibold text-[#9A7420] dark:text-[#D9B15C]">
+                01
+              </div>
+            }
+          >
+            <AnimatedSectionRule sectionNumber={1} label="Model Consensus" />
+          </Suspense>
+        </div>
         <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-10">
           <div className="lg:col-span-4">
-            <span className="font-mono-tabular text-xs font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
-              01
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-[#1C1915] sm:text-4xl dark:text-[#F4EFE5]">
+            <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight text-[#1C1915] sm:text-4xl dark:text-[#F4EFE5]">
               {demoConsensus.available
                 ? 'Out-of-sample probabilities, next to baselines.'
                 : 'Five deterministic rules when ML artifacts are absent.'}
             </h2>
+            <div aria-hidden="true" className="mt-3 h-px w-12 bg-[#9A7420] dark:bg-[#D9B15C]" />
             <div className="mt-4">
               <MlStatusBadge
                 status={mlState.status}
@@ -556,79 +574,37 @@ export const LandingPage: React.FC = () => {
         id="stockmatch-showcase"
         className="border-b border-[rgba(28,25,21,0.14)] bg-[#EFECE3] py-16 dark:border-[rgba(244,239,229,0.12)] dark:bg-[#1A1815] lg:py-20"
       >
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
+          <Suspense
+            fallback={
+              <div className="mb-8 font-mono-tabular text-xs font-semibold text-[#9A7420] dark:text-[#D9B15C]">
+                02
+              </div>
+            }
+          >
+            <AnimatedSectionRule sectionNumber={2} label="StockMatch Fit" />
+          </Suspense>
+        </div>
         <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-10">
           <div className="order-2 lg:order-1 lg:col-span-7">
-            <div className="divide-y divide-[rgba(28,25,21,0.14)] border-y border-[rgba(28,25,21,0.14)] dark:divide-[rgba(244,239,229,0.12)] dark:border-[rgba(244,239,229,0.12)]">
-              {previewMatches.map((m, idx) => {
-                const cone = buildVolatilityRangeForecast(m.symbol, '3M');
-                return (
-                  <button
-                    key={m.symbol}
-                    type="button"
-                    onClick={() => navigate('/stockmatch')}
-                    className="grid w-full cursor-pointer grid-cols-1 gap-4 py-5 text-left transition-colors hover:bg-[#E2DCCE]/60 sm:grid-cols-12 sm:items-center dark:hover:bg-[#282520]"
-                  >
-                    <div className="flex items-baseline gap-3 sm:col-span-5">
-                      <span className="font-mono-tabular text-xs font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
-                        0{idx + 1}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="font-display text-lg font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
-                          {m.symbol}
-                        </div>
-                        <div className="truncate text-xs text-[#635B50] dark:text-[#9D9587]">
-                          {m.sector} · {m.riskClass} risk
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2 sm:col-span-6">
-                      <div className="grid grid-cols-[90px_1fr_42px] items-center gap-2 font-mono-tabular text-[11px]">
-                        <span className="text-[#1D4ED8] dark:text-[#60A5FA]">Match Fit</span>
-                        <div className="h-1.5 bg-[#DDD6C6] dark:bg-[#312D27]">
-                          <div
-                            style={{ width: `${m.matchScore}%` }}
-                            className="h-full bg-[#1D4ED8] dark:bg-[#60A5FA]"
-                          />
-                        </div>
-                        <span className="text-right font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
-                          {m.matchScore}
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-[90px_1fr_42px] items-center gap-2 font-mono-tabular text-[11px]">
-                        <span className="text-[#A91E73] dark:text-[#EC72C5]">3M Vol Range</span>
-                        <div className="h-1.5 bg-[#DDD6C6] dark:bg-[#312D27]">
-                          <div
-                            style={{ width: `${cone.directionalProbability}%` }}
-                            className="h-full bg-[#A91E73] dark:bg-[#EC72C5]"
-                          />
-                        </div>
-                        <span className="text-right font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
-                          {cone.directionalProbability}%
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="hidden justify-end sm:col-span-1 sm:flex">
-                      <ArrowUpRight className="h-4 w-4 text-[#635B50] dark:text-[#9D9587]" aria-hidden="true" />
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
+            <Suspense
+              fallback={
+                <div className="h-[340px] border-y border-[rgba(28,25,21,0.14)] dark:border-[rgba(244,239,229,0.12)]" />
+              }
+            >
+              <StockMatchDemoLoop />
+            </Suspense>
             <p className="mt-3 text-[11px] text-[#635B50] dark:text-[#9D9587]">
-              Landing preview uses deterministic seed metrics. Inside /stockmatch, daily history and
-              trailing 12-month dividends load from the Yahoo Finance proxy where available.
+              Landing preview cycles deterministic presets every 2.5 seconds. Inside /stockmatch, daily
+              history and trailing 12-month dividends load from the Yahoo Finance proxy where available.
             </p>
           </div>
 
           <div className="order-1 lg:order-2 lg:col-span-5">
-            <span className="font-mono-tabular text-xs font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
-              02
-            </span>
-            <h2 className="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-[#1C1915] sm:text-4xl dark:text-[#F4EFE5]">
+            <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight text-[#1C1915] sm:text-4xl dark:text-[#F4EFE5]">
               Match fit is computed from your rules, not confused with a forecast.
             </h2>
+            <div aria-hidden="true" className="mt-3 h-px w-12 bg-[#9A7420] dark:bg-[#D9B15C]" />
             <p className="mt-4 text-sm leading-relaxed text-[#474139] dark:text-[#C6BEB0]">
               StockMatch ranks equities using trailing 1M, 3M, 6M, and 1Y returns, 60-day realized
               volatility, beta versus NIFTY 50, 1Y maximum drawdown, and trailing 12-month dividend
@@ -652,12 +628,43 @@ export const LandingPage: React.FC = () => {
         className="border-b border-[rgba(28,25,21,0.14)] py-16 dark:border-[rgba(244,239,229,0.12)] lg:py-20"
       >
         <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-            <div className="lg:col-span-6">
-              <span className="font-mono-tabular text-xs font-semibold text-[#0E7490] dark:text-[#4CC9D6]">
+          <Suspense
+            fallback={
+              <div className="mb-8 font-mono-tabular text-xs font-semibold text-[#9A7420] dark:text-[#D9B15C]">
                 03
-              </span>
-              <h2 className="mt-2 font-display text-3xl font-semibold leading-tight tracking-tight text-[#1C1915] sm:text-4xl dark:text-[#F4EFE5]">
+              </div>
+            }
+          >
+            <AnimatedSectionRule
+              sectionNumber={3}
+              label="Desks & Live Pulse"
+            />
+          </Suspense>
+
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-8">
+              <Suspense
+                fallback={
+                  <div className="h-[196px] rounded border border-[rgba(28,25,21,0.12)] dark:border-[rgba(244,239,229,0.12)]" />
+                }
+              >
+                <SectorHeatmapWave sectors={overview.sectors} />
+              </Suspense>
+            </div>
+            <div className="lg:col-span-4">
+              <Suspense
+                fallback={
+                  <div className="h-[340px] rounded border border-[rgba(28,25,21,0.12)] dark:border-[rgba(244,239,229,0.12)]" />
+                }
+              >
+                <LiveSignalFeed />
+              </Suspense>
+            </div>
+          </div>
+
+          <div className="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-6">
+              <h2 className="font-display text-3xl font-semibold leading-tight tracking-tight text-[#1C1915] sm:text-4xl dark:text-[#F4EFE5]">
                 Six research desks sharing one data boundary.
               </h2>
             </div>
@@ -706,14 +713,26 @@ export const LandingPage: React.FC = () => {
         id="risk-accountability"
         className="border-b border-[rgba(28,25,21,0.14)] py-14 dark:border-[rgba(244,239,229,0.12)]"
       >
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10">
+          <Suspense
+            fallback={
+              <div className="mb-8 font-mono-tabular text-xs font-semibold text-[#9A7420] dark:text-[#D9B15C]">
+                04
+              </div>
+            }
+          >
+            <AnimatedSectionRule
+              sectionNumber={4}
+              label="Accountability Ledger"
+            />
+          </Suspense>
+        </div>
         <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-10">
           <div className="lg:col-span-5">
-            <span className="font-mono-tabular text-xs font-semibold text-[#A91E73] dark:text-[#EC72C5]">
-              04
-            </span>
-            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-[#1C1915] sm:text-3xl dark:text-[#F4EFE5]">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-[#1C1915] sm:text-3xl dark:text-[#F4EFE5]">
               Every forecast logged against what happened next.
             </h2>
+            <div aria-hidden="true" className="mt-3 h-px w-12 bg-[#9A7420] dark:bg-[#D9B15C]" />
             <p className="mt-3 text-sm leading-relaxed text-[#474139] dark:text-[#C6BEB0]">
               Historical demo runs and forecast-linked paper trades stay scored by directional hit
               rate, MAE, and calibration sample size so misses stay visible.
@@ -723,26 +742,34 @@ export const LandingPage: React.FC = () => {
           <div className="grid grid-cols-2 divide-y divide-[rgba(28,25,21,0.14)] border-y border-[rgba(28,25,21,0.14)] sm:grid-cols-4 sm:divide-x sm:divide-y-0 lg:col-span-7 dark:divide-[rgba(244,239,229,0.12)] dark:border-[rgba(244,239,229,0.12)]">
             <div className="py-4 sm:px-5 sm:first:pl-0">
               <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">Demo hit rate</div>
-              <div className="mt-1 font-mono-tabular text-3xl font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
-                {hitRatePct}%
+              <div className="mt-1 text-3xl font-semibold text-[#9A7420] dark:text-[#D9B15C]">
+                <Suspense fallback={<span className="font-mono-tabular">{hitRatePct}%</span>}>
+                  <AmbientStatNumber value={hitRatePct} suffix="%" />
+                </Suspense>
               </div>
             </div>
             <div className="py-4 sm:px-5">
               <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">Logged runs</div>
-              <div className="mt-1 font-mono-tabular text-3xl font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
-                {history.length}
+              <div className="mt-1 text-3xl font-semibold text-[#1D4ED8] dark:text-[#60A5FA]">
+                <Suspense fallback={<span className="font-mono-tabular">{history.length}</span>}>
+                  <AmbientStatNumber value={history.length} />
+                </Suspense>
               </div>
             </div>
             <div className="py-4 sm:px-5">
               <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">Rule baselines</div>
-              <div className="mt-1 font-mono-tabular text-3xl font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
-                5
+              <div className="mt-1 text-3xl font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
+                <Suspense fallback={<span className="font-mono-tabular">5</span>}>
+                  <AmbientStatNumber value={5} />
+                </Suspense>
               </div>
             </div>
             <div className="py-4 sm:px-5 sm:last:pr-0">
               <div className="text-[11px] text-[#635B50] dark:text-[#9D9587]">Split embargo</div>
-              <div className="mt-1 font-mono-tabular text-3xl font-semibold text-[#A91E73] dark:text-[#EC72C5]">
-                21d
+              <div className="mt-1 text-3xl font-semibold text-[#A91E73] dark:text-[#EC72C5]">
+                <Suspense fallback={<span className="font-mono-tabular">21d</span>}>
+                  <AmbientStatNumber value={21} suffix="d" />
+                </Suspense>
               </div>
             </div>
           </div>
@@ -762,14 +789,26 @@ export const LandingPage: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={() => navigate('/overview')}
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded bg-[#1D4ED8] px-5 text-sm font-semibold text-[#FCFBF7] transition-colors hover:bg-[#1E40AF] dark:bg-[#2563EB] dark:hover:bg-[#3B82F6]"
+            <Suspense
+              fallback={
+                <button
+                  type="button"
+                  onClick={() => navigate('/overview')}
+                  className="inline-flex h-10 cursor-pointer items-center gap-2 rounded bg-[#1D4ED8] px-5 text-sm font-semibold text-[#FCFBF7] dark:bg-[#2563EB]"
+                >
+                  Open Workspace
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </button>
+              }
             >
-              Open Workspace
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
+              <MagneticCtaButton
+                onClick={() => navigate('/overview')}
+                className="h-10 px-5 text-sm"
+              >
+                Open Workspace
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </MagneticCtaButton>
+            </Suspense>
             <button
               type="button"
               onClick={() => navigate('/history')}

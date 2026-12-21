@@ -11,6 +11,7 @@ import {
   DEFAULT_STOCKMATCH_PREFERENCES,
   type StockMatchPreferences,
 } from '../utils/stockmatch';
+import { setAmbientReduced } from '../utils/ambientClock';
 import type { DataSourceMeta } from '../types/dataSource';
 import type { SimulatedPortfolio, UserPreferences } from '../types/market';
 
@@ -72,6 +73,7 @@ const STOCKMATCH_KEY = 'marketmind_stockmatch_prefs_v1';
 const DEFAULT_PREFS: UserPreferences = {
   theme: 'dark',
   reducedMotion: false,
+  reduceAmbientMotion: false,
   defaultMarket: 'NSE',
   defaultIndexId: 'nifty50',
   defaultHorizon: '1W',
@@ -181,6 +183,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     } else {
       root.classList.remove('dark');
     }
+    const reduceAmbient = Boolean(preferences.reducedMotion || preferences.reduceAmbientMotion);
+    if (reduceAmbient) {
+      root.setAttribute('data-ambient-reduced', 'true');
+    } else {
+      root.removeAttribute('data-ambient-reduced');
+    }
+    setAmbientReduced(reduceAmbient);
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify(preferences));
     } catch {

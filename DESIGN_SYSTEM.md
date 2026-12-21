@@ -32,6 +32,7 @@
 - **Blue (`#1D4ED8` / `#2563EB` light; `#3B82F6` / `#60A5FA` dark)**: Navigation active rule, interactive controls, selected instruments, and primary historical price series.
 - **Pink (`#A91E73` light; `#EC72C5` dark)**: Strictly reserved for AI forecast layers, model insight annotations, divergence markers, and Signal Sweep highlights. Never used for ordinary market up/down returns.
 - **Cyan (`#0E7490` light; `#4CC9D6` dark)**: Secondary analytical overlays and technical levels.
+- **Gold (`--brand-gold`: `#9A7420` light; `#D9B15C` dark; hover/bright `#E8C773`)**: Restrained brand highlight only (~5% of surface). Used strictly for numbered section markers (`01`, `02`, `03`, `04`), short hairline rules under section titles, primary CTA border/underline accent, the `"Top match"` badge and `#1` rank indicator in StockMatch, key landing stat highlights, and the active nav indicator dot (always paired with the blue active bar/icon so gold is never the only signal). Clearly distinct from Amber (`#F59E0B`) used for risk and model disagreement. Never used for market up/down movement, AI forecast layers, gradients, glows, or large backgrounds.
 - **Market Movement (Always paired with directional icon or sign)**: Emerald Green (`#047857` light / `#10B981` dark) for gains, Crimson Red (`#B91C1C` light / `#EF4444` dark) for declines, Amber (`#B45309` light / `#F59E0B` dark) for elevated risk and model disagreement.
 
 ## Typography

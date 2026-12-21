@@ -212,6 +212,23 @@ export const SettingsPage: React.FC = () => {
                 />
               </div>
 
+              <div className="flex items-center justify-between gap-4 border-b border-[rgba(28,25,21,0.08)] pb-4 dark:border-[rgba(244,239,229,0.1)]">
+                <div>
+                  <div className="text-sm font-medium text-[#1C1915] dark:text-[#F4EFE5]">
+                    Reduce ambient motion
+                  </div>
+                  <div className="text-xs text-[#635B50] dark:text-[#C6BEB0]">
+                    Stops all looping tickers, chart replays, scan lines, live dot pulses, and shimmer sweeps.
+                  </div>
+                </div>
+                <ToggleSquash
+                  id="toggle-reduce-ambient-motion"
+                  label="Reduce ambient motion"
+                  checked={Boolean(preferences.reduceAmbientMotion)}
+                  onChange={(checked) => updatePreferences({ reduceAmbientMotion: checked })}
+                />
+              </div>
+
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <div className="text-sm font-medium text-[#1C1915] dark:text-[#F4EFE5]">

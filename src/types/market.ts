@@ -305,6 +305,7 @@ export interface MarketOverviewData {
 export interface UserPreferences {
   theme: 'dark' | 'light';
   reducedMotion: boolean;
+  reduceAmbientMotion?: boolean;
   defaultMarket: 'NSE' | 'BSE';
   defaultIndexId: string;
   defaultHorizon: PredictionHorizon;

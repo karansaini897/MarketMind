@@ -14,6 +14,8 @@ import {
   type GroundedSource,
   type MarketBriefData,
 } from '../services/analystService';
+import { useAmbientLoopActive } from '../hooks/useAmbientAllowed';
+import { subscribeAmbientClock } from '../utils/ambientClock';
 import type { CandlePoint, ChartStyle, TimeRange } from '../types/market';
 import type { DataSourceMeta } from '../types/dataSource';
 import {
@@ -86,6 +88,24 @@ export const OverviewPage: React.FC = () => {
   const [briefError, setBriefError] = useState<string | null>(null);
   const [aiBrief, setAiBrief] = useState<MarketBriefData | null>(null);
   const [briefSources, setBriefSources] = useState<GroundedSource[]>([]);
+  const signalsSectionRef = React.useRef<HTMLElement>(null);
+  const { active: signalsAmbientActive } = useAmbientLoopActive(signalsSectionRef, {
+    disableOnMobile: true,
+  });
+  const [signalsHovered, setSignalsHovered] = useState(false);
+  const [activeSignalIdx, setActiveSignalIdx] = useState(0);
+  const signalCount = aiBrief ? aiBrief.signals.length : fallbackSignals.length;
+
+  React.useEffect(() => {
+    if (!signalsAmbientActive || signalsHovered || signalCount <= 1) return;
+    let elapsed = 0;
+    return subscribeAmbientClock((_now, dt) => {
+      elapsed += dt;
+      if (elapsed < 4500) return;
+      elapsed = 0;
+      setActiveSignalIdx((prev) => (prev + 1) % signalCount);
+    });
+  }, [signalsAmbientActive, signalsHovered, signalCount]);
 
   const handleGenerateBrief = async () => {
     setBriefLoading(true);
@@ -416,6 +436,9 @@ export const OverviewPage: React.FC = () => {
 
             {/* Signals Worth Watching */}
             <section
+              ref={signalsSectionRef}
+              onMouseEnter={() => setSignalsHovered(true)}
+              onMouseLeave={() => setSignalsHovered(false)}
               data-tour="signals-panel"
               className="flex-1 rounded-md border border-[rgba(28,25,21,0.09)] bg-[#FCFBF7] p-5 dark:border-[rgba(244,239,229,0.13)] dark:bg-[#201E1A]"
             >
@@ -444,7 +467,14 @@ export const OverviewPage: React.FC = () => {
               <div className="mt-3 divide-y divide-[rgba(28,25,21,0.07)] dark:divide-[rgba(244,239,229,0.08)]">
                   {aiBrief
                     ? aiBrief.signals.map((sig, i) => (
-                        <div key={`${sig.instrument}-${i}`} className="py-3 first:pt-1 last:pb-1">
+                        <div
+                          key={`${sig.instrument}-${i}`}
+                          className={`rounded-sm border-l-2 py-3 pl-2.5 transition-colors duration-500 first:pt-1.5 last:pb-1.5 ${
+                            signalsAmbientActive && i === activeSignalIdx
+                              ? 'border-l-[#EC72C5] bg-[#EC72C5]/[0.05]'
+                              : 'border-l-transparent'
+                          }`}
+                        >
                           <div className="flex items-center justify-between gap-2 text-xs">
                             <span className="font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                               {sig.instrument}
@@ -469,12 +499,16 @@ export const OverviewPage: React.FC = () => {
                           </p>
                         </div>
                       ))
-                    : fallbackSignals.map((sig) => (
+                    : fallbackSignals.map((sig, i) => (
                         <button
                           key={sig.id}
                           type="button"
                           onClick={() => navigate(sig.route)}
-                          className="group w-full cursor-pointer py-3 text-left transition-colors first:pt-1 last:pb-1"
+                          className={`group w-full cursor-pointer rounded-sm border-l-2 py-3 pl-2.5 text-left transition-colors duration-500 first:pt-1.5 last:pb-1.5 ${
+                            signalsAmbientActive && i === activeSignalIdx
+                              ? 'border-l-[#2563EB] bg-[#2563EB]/[0.05] dark:border-l-[#60A5FA] dark:bg-[#60A5FA]/[0.06]'
+                              : 'border-l-transparent'
+                          }`}
                         >
                           <div className="flex items-center justify-between gap-2 text-xs">
                             <span className="font-semibold text-[#1C1915] group-hover:text-[#2563EB] dark:text-[#F4EFE5] dark:group-hover:text-[#60A5FA]">

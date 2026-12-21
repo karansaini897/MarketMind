@@ -246,7 +246,17 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                             isActive ? 'text-[#2563EB] dark:text-[#60A5FA]' : ''
                           }`}
                         />
-                        {!sidebarCollapsed && <span className="relative z-10 truncate">{item.label}</span>}
+                        {!sidebarCollapsed && (
+                          <span className="relative z-10 min-w-0 flex-1 truncate">
+                            {item.label}
+                          </span>
+                        )}
+                        {isActive && !sidebarCollapsed && (
+                          <span
+                            aria-hidden="true"
+                            className="relative z-10 h-1.5 w-1.5 shrink-0 rounded-full bg-[#9A7420] dark:bg-[#D9B15C]"
+                          />
+                        )}
                       </>
                     )}
                   </NavLink>

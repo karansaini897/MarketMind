@@ -23,6 +23,8 @@
     --brand-cyan: #0E7490;
     --brand-pink: #A91E73;
     --brand-bright-pink: #BE185D;
+    --brand-gold: #9A7420;
+    --brand-gold-bright: #E8C773;
     --blue-glow: rgba(29, 78, 216, 0.08);
     --pink-glow: rgba(169, 30, 115, 0.08);
   }
@@ -44,6 +46,8 @@
     --brand-cyan: #4CC9D6;
     --brand-pink: #EC72C5;
     --brand-bright-pink: #F472B6;
+    --brand-gold: #D9B15C;
+    --brand-gold-bright: #E8C773;
     --blue-glow: rgba(59, 130, 246, 0.10);
     --pink-glow: rgba(236, 114, 197, 0.08);
   }
@@ -105,10 +109,13 @@
   border-color: var(--border-hairline);
 }
 
-/* Skeleton shimmer sweep */
+/* Skeleton shimmer sweep (6s calm loop) */
 @keyframes shimmer-sweep {
   0% {
     transform: translateX(-100%);
+  }
+  28% {
+    transform: translateX(100%);
   }
   100% {
     transform: translateX(100%);
@@ -125,8 +132,13 @@
   position: absolute;
   inset: 0;
   transform: translateX(-100%);
-  background: rgba(157, 149, 135, 0.12);
-  animation: shimmer-sweep 1.4s ease-in-out infinite;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(157, 149, 135, 0.14) 50%,
+    transparent 100%
+  );
+  animation: shimmer-sweep 6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
 }
 
 /* Signature Signal Sweep scanning highlight */
@@ -159,6 +171,113 @@
   animation: signal-sweep-pass 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1 forwards;
 }
 
+/* Ambient Motion Keyframes (transform / opacity only) */
+@keyframes ambient-live-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.ambient-live-dot {
+  animation: ambient-live-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes ambient-marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes ambient-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ambient-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: ambient-marquee-left 48s linear infinite;
+}
+
+.ambient-marquee-track-reverse {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+  animation: ambient-marquee-right 62s linear infinite;
+}
+
+.ambient-marquee-pause:hover .ambient-marquee-track,
+.ambient-marquee-pause:hover .ambient-marquee-track-reverse,
+.ambient-paused {
+  animation-play-state: paused !important;
+}
+
+@keyframes ambient-cone-breathe {
+  0%, 100% {
+    opacity: 0.16;
+  }
+  50% {
+    opacity: 0.34;
+  }
+}
+
+.ambient-cone-breathe {
+  animation: ambient-cone-breathe 6s ease-in-out infinite;
+}
+
+@keyframes ambient-cta-progress {
+  0% {
+    transform: scaleX(0);
+    opacity: 0.85;
+  }
+  82% {
+    transform: scaleX(1);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+.ambient-cta-line {
+  transform-origin: left center;
+  animation: ambient-cta-progress 4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes ambient-flash {
+  0% {
+    opacity: 0.55;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.ambient-quote-flash {
+  animation: ambient-flash 0.9s ease-out 1 forwards;
+}
+
+@media (max-width: 767px) {
+  .ambient-marquee-track,
+  .ambient-marquee-track-reverse,
+  .ambient-cone-breathe,
+  .ambient-cta-line {
+    animation: none;
+  }
+}
+
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
@@ -178,9 +297,26 @@
   background: rgba(155, 177, 215, 0.40);
 }
 
+html[data-ambient-reduced="true"] .shimmer-wave::after,
+html[data-ambient-reduced="true"] .signal-sweep-active::after,
+html[data-ambient-reduced="true"] .ambient-live-dot,
+html[data-ambient-reduced="true"] .ambient-marquee-track,
+html[data-ambient-reduced="true"] .ambient-marquee-track-reverse,
+html[data-ambient-reduced="true"] .ambient-cone-breathe,
+html[data-ambient-reduced="true"] .ambient-cta-line,
+html[data-ambient-reduced="true"] .ambient-quote-flash {
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .shimmer-wave::after,
-  .signal-sweep-active::after {
-    animation: none;
+  .signal-sweep-active::after,
+  .ambient-live-dot,
+  .ambient-marquee-track,
+  .ambient-marquee-track-reverse,
+  .ambient-cone-breathe,
+  .ambient-cta-line,
+  .ambient-quote-flash {
+    animation: none !important;
   }
 }
