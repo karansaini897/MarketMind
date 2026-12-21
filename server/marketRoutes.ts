@@ -29,10 +29,27 @@ export interface LiveCandle {
   volume: number;
 }
 
+export interface SymbolFundamentals {
+  symbol: string;
+  trailingReturn1M: number | null;
+  trailingReturn3M: number | null;
+  trailingReturn6M: number | null;
+  trailingReturn1Y: number | null;
+  realizedVol60d: number | null;
+  beta: number | null;
+  maxDrawdown1Y: number | null;
+  avgVolume20d: number | null;
+  lastClose: number | null;
+  trailingDividendYield: number | null; // percentage e.g. 1.42 means 1.42%, null if unavailable
+  source: 'live' | 'delayed' | 'seed';
+  asOf: string;
+}
+
 const quoteCache = new TTLCache<LiveQuote>({ maxEntries: 300 });
 const historyCache = new TTLCache<{ candles: LiveCandle[]; asOf: string; isDelayed: boolean }>({
   maxEntries: 200,
 });
+const fundamentalsCache = new TTLCache<SymbolFundamentals>({ maxEntries: 250 });
 
 const INDEX_YAHOO_MAP: Record<string, string> = {
   nifty50: '^NSEI',
@@ -72,13 +89,19 @@ export function toYahooSymbol(raw: string): string | null {
   return `${upper}.NS`;
 }
 
-async function fetchYahooChart(yahooSymbol: string, range: string, interval: string) {
+async function fetchYahooChart(
+  yahooSymbol: string,
+  range: string,
+  interval: string,
+  events?: string
+) {
   const url = new URL(
     `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(yahooSymbol)}`
   );
   url.searchParams.set('range', range);
   url.searchParams.set('interval', interval);
   url.searchParams.set('includePrePost', 'false');
+  if (events) url.searchParams.set('events', events);
 
   const response = await fetch(url.toString(), {
     headers: {
@@ -120,6 +143,9 @@ async function fetchYahooChart(yahooSymbol: string, range: string, interval: str
             close?: (number | null)[];
             volume?: (number | null)[];
           }>;
+        };
+        events?: {
+          dividends?: Record<string, { amount?: number; date?: number }>;
         };
       }>;
       error?: { code?: string; description?: string };
@@ -195,6 +221,142 @@ function parseCandles(payload: Awaited<ReturnType<typeof fetchYahooChart>>): Liv
     });
   }
   return Array.from(byDate.values()).sort((a, b) => a.time.localeCompare(b.time));
+}
+
+function pctReturnOverBars(candles: LiveCandle[], lookbackBars: number): number | null {
+  if (candles.length < 2) return null;
+  const last = candles[candles.length - 1].close;
+  const idx = candles.length - 1 - lookbackBars;
+  if (idx < 0 || last <= 0) return null;
+  const base = candles[idx].close;
+  if (!Number.isFinite(base) || base <= 0) return null;
+  return Number((((last - base) / base) * 100).toFixed(2));
+}
+
+function computeFundamentals(
+  symbol: string,
+  candles: LiveCandle[],
+  benchmarkCandles: LiveCandle[],
+  dividends: Record<string, { amount?: number; date?: number }> | undefined,
+  source: 'live' | 'delayed',
+  asOf: string
+): SymbolFundamentals {
+  const lastClose = candles.length > 0 ? candles[candles.length - 1].close : null;
+
+  // Daily returns keyed by date for aligned beta calculation
+  const stockReturns = new Map<string, number>();
+  const allReturns: number[] = [];
+  for (let i = 1; i < candles.length; i++) {
+    const prev = candles[i - 1].close;
+    const curr = candles[i].close;
+    if (prev > 0 && curr > 0) {
+      const r = (curr - prev) / prev;
+      stockReturns.set(candles[i].time, r);
+      allReturns.push(r);
+    }
+  }
+
+  // Realized 60d annualized volatility (%)
+  let realizedVol60d: number | null = null;
+  const trailing60 = allReturns.slice(-60);
+  if (trailing60.length >= 15) {
+    const mean = trailing60.reduce((a, b) => a + b, 0) / trailing60.length;
+    const variance =
+      trailing60.reduce((acc, r) => acc + (r - mean) ** 2, 0) / Math.max(1, trailing60.length - 1);
+    realizedVol60d = Number((Math.sqrt(variance) * Math.sqrt(252) * 100).toFixed(2));
+  }
+
+  // Beta vs NIFTY 50 from date-aligned daily returns
+  let beta: number | null = null;
+  if (benchmarkCandles.length >= 25) {
+    const pairs: Array<[number, number]> = [];
+    for (let i = 1; i < benchmarkCandles.length; i++) {
+      const bPrev = benchmarkCandles[i - 1].close;
+      const bCurr = benchmarkCandles[i].close;
+      const sr = stockReturns.get(benchmarkCandles[i].time);
+      if (bPrev > 0 && bCurr > 0 && typeof sr === 'number') {
+        pairs.push([sr, (bCurr - bPrev) / bPrev]);
+      }
+    }
+    if (pairs.length >= 20) {
+      const n = pairs.length;
+      const meanS = pairs.reduce((acc, p) => acc + p[0], 0) / n;
+      const meanB = pairs.reduce((acc, p) => acc + p[1], 0) / n;
+      let cov = 0;
+      let bVar = 0;
+      for (const [sr, br] of pairs) {
+        cov += (sr - meanS) * (br - meanB);
+        bVar += (br - meanB) ** 2;
+      }
+      if (bVar > 0) {
+        beta = Number((cov / bVar).toFixed(2));
+      }
+    }
+  }
+
+  // Max drawdown 1Y (%)
+  let maxDrawdown1Y: number | null = null;
+  if (candles.length >= 5) {
+    let peak = candles[0].close;
+    let maxDd = 0;
+    for (const c of candles) {
+      if (c.close > peak) peak = c.close;
+      if (peak > 0) {
+        const dd = ((c.close - peak) / peak) * 100;
+        if (dd < maxDd) maxDd = dd;
+      }
+    }
+    maxDrawdown1Y = Number(Math.abs(maxDd).toFixed(2));
+  }
+
+  // Trailing 20d average volume
+  const volSlice = candles.slice(-20).map((c) => c.volume).filter((v) => v > 0);
+  const avgVolume20d =
+    volSlice.length > 0 ? Math.round(volSlice.reduce((a, b) => a + b, 0) / volSlice.length) : null;
+
+  // Trailing 12M dividend yield = sum(dividends in last 365 days) / last close * 100
+  let trailingDividendYield: number | null = null;
+  if (dividends && typeof dividends === 'object' && lastClose && lastClose > 0) {
+    const cutoffSec = Math.floor(Date.now() / 1000) - 365 * 24 * 60 * 60;
+    let divSum = 0;
+    let found = false;
+    for (const entry of Object.values(dividends)) {
+      if (
+        entry &&
+        typeof entry.amount === 'number' &&
+        Number.isFinite(entry.amount) &&
+        entry.amount > 0 &&
+        typeof entry.date === 'number' &&
+        entry.date >= cutoffSec
+      ) {
+        divSum += entry.amount;
+        found = true;
+      }
+    }
+    if (found) {
+      trailingDividendYield = Number(((divSum / lastClose) * 100).toFixed(2));
+    }
+  }
+
+  const trailingReturn1Y =
+    pctReturnOverBars(candles, 252) ??
+    (candles.length >= 180 ? pctReturnOverBars(candles, candles.length - 1) : null);
+
+  return {
+    symbol: symbol.toUpperCase(),
+    trailingReturn1M: pctReturnOverBars(candles, 21),
+    trailingReturn3M: pctReturnOverBars(candles, 63),
+    trailingReturn6M: pctReturnOverBars(candles, 126),
+    trailingReturn1Y,
+    realizedVol60d,
+    beta,
+    maxDrawdown1Y,
+    avgVolume20d,
+    lastClose,
+    trailingDividendYield,
+    source,
+    asOf,
+  };
 }
 
 export function createMarketRouter(): Router {
@@ -329,10 +491,131 @@ export function createMarketRouter(): Router {
     }
   });
 
+  router.get('/fundamentals', async (req: Request, res: Response) => {
+    const rawList = String(req.query.symbols ?? '').trim();
+    if (!rawList) {
+      res.status(400).json({ error: 'Query parameter "symbols" is required.', code: 'BAD_REQUEST' });
+      return;
+    }
+
+    const requested = rawList
+      .split(',')
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean)
+      .slice(0, 60);
+
+    if (requested.length === 0) {
+      res.status(400).json({ error: 'No valid symbols supplied.', code: 'BAD_REQUEST' });
+      return;
+    }
+
+    const fundamentals: Record<string, SymbolFundamentals> = {};
+    const failed: string[] = [];
+    const missingFromCache: string[] = [];
+
+    for (const sym of requested) {
+      const yahoo = toYahooSymbol(sym);
+      if (!yahoo) {
+        failed.push(sym);
+        continue;
+      }
+      const cached = fundamentalsCache.get(`f:${yahoo}`);
+      if (cached) {
+        fundamentals[sym] = cached;
+      } else {
+        missingFromCache.push(sym);
+      }
+    }
+
+    if (missingFromCache.length > 0) {
+      // Load NIFTY 50 daily 1Y benchmark once for beta calculation
+      let benchmarkCandles: LiveCandle[] = [];
+      const benchCacheKey = 'h:^NSEI:1y';
+      const cachedBench = historyCache.get(benchCacheKey);
+      if (cachedBench) {
+        benchmarkCandles = cachedBench.candles;
+      } else {
+        try {
+          const benchPayload = await fetchYahooChart('^NSEI', '1y', '1d');
+          benchmarkCandles = parseCandles(benchPayload);
+          if (benchmarkCandles.length >= 5) {
+            historyCache.set(
+              benchCacheKey,
+              { candles: benchmarkCandles, asOf: new Date().toISOString(), isDelayed: true },
+              HISTORY_TTL_MS
+            );
+          }
+        } catch {
+          benchmarkCandles = [];
+        }
+      }
+
+      const batchSize = 8;
+      for (let i = 0; i < missingFromCache.length; i += batchSize) {
+        const batch = missingFromCache.slice(i, i + batchSize);
+        await Promise.all(
+          batch.map(async (sym) => {
+            const yahoo = toYahooSymbol(sym);
+            if (!yahoo) {
+              failed.push(sym);
+              return;
+            }
+            try {
+              const payload = await fetchYahooChart(yahoo, '1y', '1d', 'div');
+              const candles = parseCandles(payload);
+              if (candles.length < 15) {
+                failed.push(sym);
+                return;
+              }
+              const lastDate = candles[candles.length - 1]?.time;
+              const ageDays = lastDate
+                ? (Date.now() - new Date(`${lastDate}T10:00:00Z`).getTime()) / (1000 * 60 * 60 * 24)
+                : 999;
+              const isDelayed = ageDays > 1;
+              const asOf = new Date().toISOString();
+              const dividends = payload.chart?.result?.[0]?.events?.dividends;
+              const computed = computeFundamentals(
+                sym,
+                candles,
+                benchmarkCandles,
+                dividends,
+                isDelayed ? 'delayed' : 'live',
+                asOf
+              );
+              fundamentalsCache.set(`f:${yahoo}`, computed, HISTORY_TTL_MS);
+              historyCache.set(`h:${yahoo}:1y`, { candles, asOf, isDelayed }, HISTORY_TTL_MS);
+              fundamentals[sym] = computed;
+            } catch {
+              failed.push(sym);
+            }
+          })
+        );
+      }
+    }
+
+    if (Object.keys(fundamentals).length === 0) {
+      res.status(502).json({
+        error: 'Live fundamentals feed is currently unreachable.',
+        code: 'UPSTREAM_UNAVAILABLE',
+      });
+      return;
+    }
+
+    const anyDelayed = Object.values(fundamentals).some((f) => f.source === 'delayed');
+    res.json({
+      source: anyDelayed ? 'delayed' : 'live',
+      asOf: new Date().toISOString(),
+      ttlSeconds: HISTORY_TTL_MS / 1000,
+      fundamentals,
+      failed,
+    });
+  });
+
   router.get('/status', (_req: Request, res: Response) => {
     res.json({
       quoteCacheEntries: quoteCache.size(),
       historyCacheEntries: historyCache.size(),
+      fundamentalsCacheEntries: fundamentalsCache.size(),
       provider: 'Yahoo Finance Chart Endpoint (NSE/BSE)',
       quoteTtlSeconds: QUOTE_TTL_MS / 1000,
       historyTtlSeconds: HISTORY_TTL_MS / 1000,

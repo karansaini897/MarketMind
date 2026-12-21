@@ -59,6 +59,14 @@ const DASHBOARD_SECTIONS: PaletteItem[] = [
     searchKey: 'stock explorer screener table compare',
   },
   {
+    id: 'sec-stockmatch',
+    group: 'Sections',
+    title: 'AI StockMatch',
+    subtitle: 'Rank NIFTY 50 stocks by sector, risk, horizon, style, and cap tier',
+    route: '/stockmatch',
+    searchKey: 'ai stockmatch match screener preferences rank dividend growth stable',
+  },
+  {
     id: 'sec-predictions',
     group: 'Sections',
     title: 'AI Predictions',

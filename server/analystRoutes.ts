@@ -15,6 +15,7 @@ import {
   CommandActionSchema,
   ExplainMoveSchema,
   MarketBriefSchema,
+  MatchExplainSchema,
   NewsSentimentSchema,
   parseAndValidateJson,
   PortfolioSummarySchema,
@@ -76,6 +77,7 @@ const COMMAND_TOOLS = [
             '/overview',
             '/markets',
             '/explorer',
+            '/stockmatch',
             '/predictions',
             '/news',
             '/models',
@@ -723,6 +725,113 @@ export function createAnalystRouter(): Router {
       res.json({ ...cleaned, generatedAt, cached: false });
     } catch (err) {
       sendAiError(res, err);
+    }
+  });
+
+  // 7. StockMatch 2-sentence explanation strictly using supplied numeric factors
+  router.post('/match-explain', async (req: Request, res: Response) => {
+    const body = req.body ?? {};
+    const symbol = String(body.symbol ?? '').trim().toUpperCase().slice(0, 20);
+    const sector = String(body.sector ?? '').trim().slice(0, 60);
+    const matchScore = Number(body.matchScore);
+    const riskClass = String(body.riskClass ?? '').trim().slice(0, 24);
+    const components = Array.isArray(body.components) ? body.components.slice(0, 8) : [];
+    const preferences = body.preferences && typeof body.preferences === 'object' ? body.preferences : {};
+
+    if (!symbol || !Number.isFinite(matchScore) || components.length === 0) {
+      res.status(400).json({
+        error: 'symbol, matchScore, and numeric components[] are required.',
+        code: 'BAD_REQUEST',
+      });
+      return;
+    }
+
+    const buildTemplateFallback = (): string => {
+      const sorted = [...components]
+        .filter((c): c is { label?: string; score?: number; contribution?: number } => Boolean(c && typeof c === 'object'))
+        .sort((a, b) => Number(b.contribution ?? 0) - Number(a.contribution ?? 0));
+      const top = sorted[0];
+      const second = sorted[1];
+      const lowest = sorted[sorted.length - 1];
+      const topText = top
+        ? `${String(top.label ?? 'top factor')} (score ${Math.round(Number(top.score ?? 0))}/100)`
+        : 'overall factor alignment';
+      const secondText = second
+        ? ` and ${String(second.label ?? 'secondary factor')} (${Math.round(Number(second.score ?? 0))}/100)`
+        : '';
+      const dragText = lowest
+        ? `${String(lowest.label ?? 'remaining factor')} is the lowest component at ${Math.round(Number(lowest.score ?? 0))}/100`
+        : 'no single factor dominated';
+      return stripEmDashes(
+        `${symbol} (${sector || 'NSE'}) scored ${Math.round(matchScore)}/100 in the ${riskClass || 'Moderate'} risk class, led by ${topText}${secondText}. ${dragText}, and this fit score describes preference alignment rather than expected future returns.`
+      );
+    };
+
+    const cacheKey = hashCacheKey('match-explain', { symbol, matchScore, riskClass, components, preferences });
+    const cached = analystCache.get(cacheKey);
+    if (cached) {
+      res.json({ ...(cached.data as object), generatedAt: cached.generatedAt, cached: true });
+      return;
+    }
+
+    try {
+      const ai = getGeminiClient();
+      const systemInstruction = [
+        ANALYST_BASE_SYSTEM_INSTRUCTION,
+        'Explain why this stock matched the user preference filters in EXACTLY 2 sentences.',
+        'Use ONLY the numeric factors and preferences supplied in the prompt. Never invent earnings, news, prices, or percentages.',
+        'NEVER use buy, sell, hold, recommend, target, or guaranteed-return language.',
+        'Never use em dashes.',
+      ].join('\n');
+
+      const prompt = [
+        `Stock: ${symbol} (${sector})`,
+        `Match Score: ${matchScore}/100, Risk Class: ${riskClass}`,
+        `Factor Breakdown: ${JSON.stringify(components)}`,
+        `User Preferences: ${JSON.stringify(preferences)}`,
+        'Return strict JSON: { "explanation": "<exactly 2 concise sentences>" }',
+      ].join('\n');
+
+      const validated = await callWithSingleRetry(async () => {
+        const interaction = await withTimeout(
+          ai.interactions.create({
+            model: GEMINI_MODEL,
+            input: prompt,
+            system_instruction: systemInstruction,
+            generation_config: { thinking_level: 'low' },
+            store: false,
+            response_format: {
+              type: 'text',
+              mime_type: 'application/json',
+              schema: {
+                type: 'object',
+                properties: {
+                  explanation: { type: 'string' },
+                },
+                required: ['explanation'],
+              },
+            },
+          }),
+          15_000,
+          'StockMatch Explanation'
+        );
+        return parseAndValidateJson(interaction.output_text, MatchExplainSchema);
+      });
+
+      const cleaned = {
+        explanation: stripEmDashes(validated.explanation),
+        source: 'ai' as const,
+      };
+      const generatedAt = new Date().toISOString();
+      analystCache.set(cacheKey, { data: cleaned, generatedAt }, GEMINI_TTL_MS);
+      res.json({ ...cleaned, generatedAt, cached: false });
+    } catch {
+      const fallback = {
+        explanation: buildTemplateFallback(),
+        source: 'template' as const,
+      };
+      const generatedAt = new Date().toISOString();
+      res.json({ ...fallback, generatedAt, cached: false });
     }
   });
 

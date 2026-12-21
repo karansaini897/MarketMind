@@ -226,3 +226,31 @@ export function requestPortfolioSummary(
 ): Promise<AnalystResponse<PortfolioSummaryData>> {
   return postJson<PortfolioSummaryData>('/api/analyst/portfolio-summary', { metrics });
 }
+
+export interface MatchExplainData {
+  explanation: string;
+  source: 'ai' | 'template';
+}
+
+export function requestMatchExplain(payload: {
+  symbol: string;
+  sector: string;
+  matchScore: number;
+  riskClass: string;
+  components: Array<{
+    key: string;
+    label: string;
+    score: number;
+    weight: number;
+    contribution: number;
+  }>;
+  preferences: {
+    sectors: string[];
+    riskTolerance: string;
+    horizon: string;
+    styles: string[];
+    capTiers: string[];
+  };
+}): Promise<AnalystResponse<MatchExplainData>> {
+  return postJson<MatchExplainData>('/api/analyst/match-explain', payload, 18_000);
+}

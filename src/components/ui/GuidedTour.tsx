@@ -12,6 +12,11 @@ const TOUR_STEPS = [
     target: '[data-tour="data-source"]',
   },
   {
+    title: 'AI StockMatch',
+    body: 'Set your sector, risk tolerance, horizon, style, and cap-tier filters to rank NIFTY 50 equities. Match fit (Blue) is always kept separate from the volatility outlook cone (Pink).',
+    target: null,
+  },
+  {
     title: 'Natural-Language Command Bar',
     body: 'Press Ctrl/Cmd + K (or /) and type plain English like "Compare INFY and TCS over 6M" or "Oil up 20% scenario". Gemini shows the parsed action before running.',
     target: '[data-tour="command-bar"]',

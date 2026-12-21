@@ -7,6 +7,10 @@ import {
   subscribeDataSource,
 } from '../services/marketService';
 import { loadLocalLedger, saveLocalLedger, scoreLedgerEntries } from '../utils/ledger';
+import {
+  DEFAULT_STOCKMATCH_PREFERENCES,
+  type StockMatchPreferences,
+} from '../utils/stockmatch';
 import type { DataSourceMeta } from '../types/dataSource';
 import type { SimulatedPortfolio, UserPreferences } from '../types/market';
 
@@ -54,12 +58,16 @@ interface AppContextValue {
   addRecentSearch: (term: string) => void;
   dataSource: DataSourceMeta;
   refreshMarketData: () => Promise<void>;
+  stockMatchPrefs: StockMatchPreferences;
+  updateStockMatchPrefs: (patch: Partial<StockMatchPreferences>) => void;
+  resetStockMatchPrefs: () => void;
 }
 
 const PREFS_KEY = 'marketmind_prefs_v1';
 const WATCHLIST_KEY = 'marketmind_watchlist_v1';
 const PORTFOLIOS_KEY = 'marketmind_portfolios_v1';
 const RECENT_KEY = 'marketmind_recent_searches_v1';
+const STOCKMATCH_KEY = 'marketmind_stockmatch_prefs_v1';
 
 const DEFAULT_PREFS: UserPreferences = {
   theme: 'dark',
@@ -129,6 +137,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [recentSearches, setRecentSearches] = useState<string[]>(() =>
     loadStorage<string[]>(RECENT_KEY, ['RELIANCE', 'HDFCBANK', 'INFY'])
   );
+  const [stockMatchPrefs, setStockMatchPrefs] = useState<StockMatchPreferences>(() => {
+    const saved = loadStorage<Partial<StockMatchPreferences>>(STOCKMATCH_KEY, {});
+    return {
+      ...DEFAULT_STOCKMATCH_PREFERENCES,
+      ...saved,
+      weights: {
+        ...DEFAULT_STOCKMATCH_PREFERENCES.weights,
+        ...(saved.weights ?? {}),
+      },
+    };
+  });
 
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>(INITIAL_NOTIFICATIONS);
@@ -192,6 +211,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       // ignore
     }
   }, [recentSearches]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STOCKMATCH_KEY, JSON.stringify(stockMatchPrefs));
+    } catch {
+      // ignore
+    }
+  }, [stockMatchPrefs]);
 
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -290,6 +317,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setRecentSearches((prev) => [clean, ...prev.filter((t) => t !== clean)].slice(0, 6));
   }, []);
 
+  const updateStockMatchPrefs = useCallback((patch: Partial<StockMatchPreferences>) => {
+    setStockMatchPrefs((prev) => ({
+      ...prev,
+      ...patch,
+      weights: patch.weights ? { ...prev.weights, ...patch.weights } : prev.weights,
+    }));
+  }, []);
+
+  const resetStockMatchPrefs = useCallback(() => {
+    setStockMatchPrefs({
+      ...DEFAULT_STOCKMATCH_PREFERENCES,
+      weights: { ...DEFAULT_STOCKMATCH_PREFERENCES.weights },
+    });
+  }, []);
+
   const value = useMemo<AppContextValue>(
     () => ({
       preferences,
@@ -319,6 +361,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addRecentSearch,
       dataSource,
       refreshMarketData,
+      stockMatchPrefs,
+      updateStockMatchPrefs,
+      resetStockMatchPrefs,
     }),
     [
       preferences,
@@ -344,6 +389,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       addRecentSearch,
       dataSource,
       refreshMarketData,
+      stockMatchPrefs,
+      updateStockMatchPrefs,
+      resetStockMatchPrefs,
     ]
   );
 

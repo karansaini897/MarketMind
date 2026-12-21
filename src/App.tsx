@@ -17,6 +17,9 @@ const ExplorerPage = lazy(() =>
 const StockDetailPage = lazy(() =>
   import('./pages/StockDetailPage').then((m) => ({ default: m.StockDetailPage }))
 );
+const StockMatchPage = lazy(() =>
+  import('./pages/StockMatchPage').then((m) => ({ default: m.StockMatchPage }))
+);
 const PredictionsPage = lazy(() =>
   import('./pages/PredictionsPage').then((m) => ({ default: m.PredictionsPage }))
 );
@@ -98,6 +101,16 @@ const AppRoutes: React.FC = () => {
               <AppShell>
                 <Suspense fallback={<RouteLoadingFallback />}>
                   <StockDetailPage />
+                </Suspense>
+              </AppShell>
+            }
+          />
+          <Route
+            path="/stockmatch"
+            element={
+              <AppShell>
+                <Suspense fallback={<RouteLoadingFallback />}>
+                  <StockMatchPage />
                 </Suspense>
               </AppShell>
             }

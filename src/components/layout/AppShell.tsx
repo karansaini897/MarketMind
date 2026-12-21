@@ -15,6 +15,7 @@ import {
   Menu,
   Moon,
   Newspaper,
+  Scale,
   Settings,
   ShieldAlert,
   Sliders,
@@ -54,6 +55,7 @@ const NAV_GROUPS: NavGroup[] = [
   {
     group: 'INTELLIGENCE',
     items: [
+      { to: '/stockmatch', label: 'AI StockMatch', icon: Scale },
       { to: '/predictions', label: 'AI Predictions', icon: Sparkles },
       { to: '/news', label: 'News Intelligence', icon: Newspaper },
       { to: '/models', label: 'Model Arena', icon: Cpu },

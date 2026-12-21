@@ -805,3 +805,153 @@ export function getNormalizedStockComparison(
 export function getSignalsWorthWatching(): MarketSignalObservation[] {
   return deriveSignalsWorthWatching(getMarketOverview(), COMBINED_STOCKS);
 }
+
+export interface FundamentalsRecord {
+  symbol: string;
+  trailingReturn1M: number | null;
+  trailingReturn3M: number | null;
+  trailingReturn6M: number | null;
+  trailingReturn1Y: number | null;
+  realizedVol60d: number | null;
+  beta: number | null;
+  maxDrawdown1Y: number | null;
+  avgVolume20d: number | null;
+  lastClose: number | null;
+  trailingDividendYield: number | null;
+  source: 'live' | 'delayed' | 'seed';
+  asOf: string;
+}
+
+function pctFromCandles(candles: CandlePoint[], bars: number): number | null {
+  if (candles.length < 2) return null;
+  const idx = candles.length - 1 - bars;
+  if (idx < 0) return null;
+  const base = candles[idx]?.close ?? 0;
+  const last = candles[candles.length - 1]?.close ?? 0;
+  if (base <= 0 || last <= 0) return null;
+  return Number((((last - base) / base) * 100).toFixed(2));
+}
+
+export function buildSeedFundamentals(symbol: string): FundamentalsRecord {
+  const upper = symbol.toUpperCase();
+  const stock = COMBINED_STOCK_MAP[upper];
+  const candles = getCandlesForSymbol(upper);
+  const returns: number[] = [];
+  for (let i = 1; i < candles.length; i++) {
+    const prev = candles[i - 1].close;
+    const curr = candles[i].close;
+    if (prev > 0 && curr > 0) returns.push((curr - prev) / prev);
+  }
+  const trailing60 = returns.slice(-60);
+  let realizedVol60d: number | null = stock?.volatilityAnnualized ?? null;
+  if (trailing60.length >= 15) {
+    const mean = trailing60.reduce((a, b) => a + b, 0) / trailing60.length;
+    const variance =
+      trailing60.reduce((acc, r) => acc + (r - mean) ** 2, 0) / Math.max(1, trailing60.length - 1);
+    realizedVol60d = Number((Math.sqrt(variance) * Math.sqrt(252) * 100).toFixed(2));
+  }
+  let maxDrawdown1Y: number | null = null;
+  if (candles.length >= 5) {
+    let peak = candles[0].close;
+    let maxDd = 0;
+    for (const c of candles) {
+      if (c.close > peak) peak = c.close;
+      if (peak > 0) {
+        const dd = ((c.close - peak) / peak) * 100;
+        if (dd < maxDd) maxDd = dd;
+      }
+    }
+    maxDrawdown1Y = Number(Math.abs(maxDd).toFixed(2));
+  }
+  const volSlice = candles.slice(-20).map((c) => c.volume).filter((v) => v > 0);
+  const avgVolume20d =
+    volSlice.length > 0
+      ? Math.round(volSlice.reduce((a, b) => a + b, 0) / volSlice.length)
+      : stock?.avgVolume ?? null;
+
+  return {
+    symbol: upper,
+    trailingReturn1M: pctFromCandles(candles, 21),
+    trailingReturn3M: pctFromCandles(candles, 63),
+    trailingReturn6M: pctFromCandles(candles, 126),
+    trailingReturn1Y:
+      pctFromCandles(candles, 252) ??
+      (candles.length >= 60 ? pctFromCandles(candles, candles.length - 1) : null),
+    realizedVol60d,
+    beta: stock?.beta ?? null,
+    maxDrawdown1Y,
+    avgVolume20d,
+    lastClose: stock?.price ?? (candles[candles.length - 1]?.close ?? null),
+    // Seed data never fabricates dividend yield
+    trailingDividendYield: null,
+    source: 'seed',
+    asOf: runtimeStatus.asOf,
+  };
+}
+
+export async function fetchStockFundamentals(symbols: string[]): Promise<{
+  records: Record<string, FundamentalsRecord>;
+  source: 'live' | 'delayed' | 'seed';
+  asOf: string;
+  failedCount: number;
+}> {
+  const unique = Array.from(new Set(symbols.map((s) => s.toUpperCase()).filter(Boolean)));
+  const fallbackRecords: Record<string, FundamentalsRecord> = {};
+  for (const sym of unique) {
+    fallbackRecords[sym] = buildSeedFundamentals(sym);
+  }
+
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 14_000);
+    const res = await fetch(`/api/market/fundamentals?symbols=${encodeURIComponent(unique.join(','))}`, {
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) {
+      return {
+        records: fallbackRecords,
+        source: 'seed',
+        asOf: new Date().toISOString(),
+        failedCount: unique.length,
+      };
+    }
+    const payload = (await res.json()) as {
+      source?: 'live' | 'delayed';
+      asOf?: string;
+      fundamentals?: Record<string, FundamentalsRecord>;
+      failed?: string[];
+    };
+    const merged: Record<string, FundamentalsRecord> = { ...fallbackRecords };
+    if (payload.fundamentals) {
+      for (const [sym, rec] of Object.entries(payload.fundamentals)) {
+        if (rec && typeof rec.symbol === 'string') {
+          merged[sym.toUpperCase()] = rec;
+          // Keep COMBINED_STOCK_MAP spot price consistent with latest close when live
+          const existing = COMBINED_STOCK_MAP[sym.toUpperCase()];
+          if (existing && rec.lastClose && rec.lastClose > 0 && rec.source !== 'seed') {
+            if (Math.abs(existing.price - rec.lastClose) / rec.lastClose > 0.05) {
+              const updated = { ...existing, price: rec.lastClose };
+              COMBINED_STOCK_MAP[sym.toUpperCase()] = updated;
+              const pos = COMBINED_STOCKS.findIndex((s) => s.symbol === sym.toUpperCase());
+              if (pos >= 0) COMBINED_STOCKS[pos] = updated;
+            }
+          }
+        }
+      }
+    }
+    return {
+      records: merged,
+      source: payload.source === 'live' ? 'live' : payload.source === 'delayed' ? 'delayed' : 'seed',
+      asOf: payload.asOf ?? new Date().toISOString(),
+      failedCount: Array.isArray(payload.failed) ? payload.failed.length : 0,
+    };
+  } catch {
+    return {
+      records: fallbackRecords,
+      source: 'seed',
+      asOf: new Date().toISOString(),
+      failedCount: unique.length,
+    };
+  }
+}

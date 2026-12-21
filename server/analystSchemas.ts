@@ -78,6 +78,12 @@ export const PortfolioSummarySchema = z.object({
 
 export type PortfolioSummaryResponse = z.infer<typeof PortfolioSummarySchema>;
 
+export const MatchExplainSchema = z.object({
+  explanation: z.string().min(20).max(520),
+});
+
+export type MatchExplainResponse = z.infer<typeof MatchExplainSchema>;
+
 export const CommandActionSchema = z.discriminatedUnion('name', [
   z.object({
     name: z.literal('navigate'),
@@ -86,6 +92,7 @@ export const CommandActionSchema = z.discriminatedUnion('name', [
         '/overview',
         '/markets',
         '/explorer',
+        '/stockmatch',
         '/predictions',
         '/news',
         '/models',

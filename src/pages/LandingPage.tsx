@@ -6,6 +6,7 @@ import {
   BarChart2,
   Cpu,
   Newspaper,
+  Scale,
   ShieldCheck,
   Sparkles,
   TrendingUp,
@@ -26,6 +27,8 @@ import {
 } from '../components/charts/DataVisuals';
 import { AISignalTag, DirectionIndicator, SignedDeltaText } from '../components/ui/SignalBadges';
 import {
+  buildSeedFundamentals,
+  buildVolatilityRangeForecast,
   getMarketOverview,
   getModelComparison,
   getPredictionHistory,
@@ -36,6 +39,7 @@ import {
 import type { PredictionHorizon } from '../types/market';
 import { formatINR, formatSignedPercent } from '../utils/formatters';
 import { detectModelDisagreement } from '../utils/analytics';
+import { DEFAULT_STOCKMATCH_PREFERENCES, rankStockMatches } from '../utils/stockmatch';
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
@@ -65,6 +69,34 @@ export const LandingPage: React.FC = () => {
 
   const hitCount = history.filter((h) => h.outcome !== 'Missed').length;
   const hitRatePct = Math.round((hitCount / history.length) * 100);
+
+  const previewMatches = useMemo(() => {
+    const features = stocks.slice(0, 14).map((stk) => {
+      const f = buildSeedFundamentals(stk.symbol);
+      return {
+        symbol: stk.symbol,
+        name: stk.name,
+        sector: stk.sector,
+        capTier: stk.marketCapTier,
+        price: stk.price,
+        avgVolume20d: f.avgVolume20d ?? stk.avgVolume,
+        trailingReturn1M: f.trailingReturn1M,
+        trailingReturn3M: f.trailingReturn3M,
+        trailingReturn6M: f.trailingReturn6M,
+        trailingReturn1Y: f.trailingReturn1Y,
+        realizedVol60d: f.realizedVol60d,
+        beta: f.beta,
+        maxDrawdown1Y: f.maxDrawdown1Y,
+        trailingDividendYield: f.trailingDividendYield,
+        source: f.source,
+      };
+    });
+    return rankStockMatches(features, {
+      ...DEFAULT_STOCKMATCH_PREFERENCES,
+      sectors: [],
+      capTiers: ['Large Cap'],
+    }).matches.slice(0, 3);
+  }, [stocks]);
 
   return (
     <div className="min-h-screen bg-[#070A12] text-[#F5F7FF]">
@@ -527,6 +559,96 @@ export const LandingPage: React.FC = () => {
               </p>
             </button>
           </div>
+        </div>
+      </section>
+
+      {/* Hero Feature Showcase: AI StockMatch */}
+      <section
+        id="stockmatch-showcase"
+        className="border-b border-[rgba(155,177,215,0.12)] bg-[#0A101E] py-16"
+      >
+        <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+            <div className="max-w-2xl">
+              <p className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-medium text-[#4CA5FF]">
+                <Scale className="h-3.5 w-3.5" />
+                HERO FEATURE / AI STOCKMATCH
+              </p>
+              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-[#F5F7FF] sm:text-3xl">
+                Match to your rules. Never confused with a forecast.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-[#A5B1C7]">
+                Filter NIFTY 50 stocks by sector, risk tolerance, horizon, style, and cap tier. Every
+                card keeps preference fit (Blue) strictly separate from the statistical volatility
+                outlook range (Pink), with transparent signed factor bars.
+              </p>
+            </div>
+            <div className="shrink-0">
+              <MagneticButton onClick={() => navigate('/stockmatch')} variant="primary">
+                Launch AI StockMatch
+                <ArrowRight className="h-4 w-4" />
+              </MagneticButton>
+            </div>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
+            {previewMatches.map((m, idx) => {
+              const cone = buildVolatilityRangeForecast(m.symbol, '3M');
+              return (
+                <button
+                  key={m.symbol}
+                  type="button"
+                  onClick={() => navigate('/stockmatch')}
+                  className="cursor-pointer rounded-xl border border-[rgba(155,177,215,0.15)] bg-[#10182B] p-5 text-left transition-colors hover:border-[#4CA5FF]/50"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-2 font-display text-base font-bold text-[#F5F7FF]">
+                      <span className="rounded bg-[#3478F6]/20 px-1.5 py-0.5 font-mono-tabular text-[11px] text-[#4CA5FF]">
+                        #{idx + 1}
+                      </span>
+                      {m.symbol}
+                    </span>
+                    <span className="font-mono-tabular text-[11px] text-[#A5B1C7]">
+                      {m.riskClass} Risk
+                    </span>
+                  </div>
+                  <p className="mt-1 truncate text-xs text-[#697790]">
+                    {m.name} · {m.sector}
+                  </p>
+                  <div className="mt-4 space-y-2.5 text-[11px]">
+                    <div>
+                      <div className="flex justify-between font-mono-tabular">
+                        <span className="text-[#4CA5FF]">Match Fit</span>
+                        <span className="font-bold text-[#F5F7FF]">{m.matchScore}/100</span>
+                      </div>
+                      <div className="mt-1 h-1.5 rounded-full bg-[#0B1020]">
+                        <div
+                          style={{ width: `${m.matchScore}%` }}
+                          className="h-full rounded-full bg-[#4CA5FF]"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <div className="flex justify-between font-mono-tabular">
+                        <span className="text-[#F16BC8]">3M Vol Outlook</span>
+                        <span className="text-[#F5F7FF]">{cone.directionalProbability}%</span>
+                      </div>
+                      <div className="mt-1 h-1.5 rounded-full bg-[#0B1020]">
+                        <div
+                          style={{ width: `${cone.directionalProbability}%` }}
+                          className="h-full rounded-full bg-[#F16BC8]"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-4 text-[11px] text-[#697790]">
+            Preview uses seed-derived metrics; live /stockmatch loads Yahoo Finance daily history
+            and trailing 12-month dividends where available. A high match score is not a return guarantee.
+          </p>
         </div>
       </section>
 
