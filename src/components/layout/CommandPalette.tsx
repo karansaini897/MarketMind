@@ -15,6 +15,10 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 import { getMarketIndices, getNewsFeed, getStockList } from '../../services/marketService';
+import {
+  requestCommandInterpretation,
+  type CommandAction,
+} from '../../services/analystService';
 import { formatINR, formatIndexValue, formatSignedPercent } from '../../utils/formatters';
 import { useMotionEnabled } from '../motion/MotionPrimitives';
 
@@ -74,9 +78,9 @@ const DASHBOARD_SECTIONS: PaletteItem[] = [
     id: 'sec-models',
     group: 'Sections',
     title: 'Model Arena',
-    subtitle: 'Compare 7 ML/DL architectures and disagreement signals',
+    subtitle: 'Compare 5 walk-forward quant models vs Buy & Hold',
     route: '/models',
-    searchKey: 'model arena xgboost lstm transformer ensemble disagreement',
+    searchKey: 'model arena momentum mean reversion volatility naive backtest buy and hold',
   },
   {
     id: 'sec-risk',
@@ -127,7 +131,69 @@ export const CommandPalette: React.FC = () => {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [pendingAction, setPendingAction] = useState<CommandAction | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const isNaturalLanguage = useMemo(() => {
+    const trimmed = query.trim();
+    return trimmed.split(/\s+/).length >= 3;
+  }, [query]);
+
+  const interpretWithGemini = async () => {
+    const trimmed = query.trim();
+    if (trimmed.length < 3) return;
+    setAiLoading(true);
+    setAiError(null);
+    setPendingAction(null);
+    const res = await requestCommandInterpretation(trimmed);
+    setAiLoading(false);
+    if (res.ok) {
+      setPendingAction(res.data);
+    } else {
+      setAiError(res.error);
+    }
+  };
+
+  const executeCommandAction = (action: CommandAction) => {
+    setCommandOpen(false);
+    setPendingAction(null);
+    switch (action.name) {
+      case 'navigate':
+        navigate(action.args.route);
+        return;
+      case 'openStock': {
+        const sym = action.args.symbol.toUpperCase();
+        const tab = action.args.tab ?? 'overview';
+        if (tab === 'predictions') navigate(`/predictions?symbol=${sym}`);
+        else if (tab === 'models') navigate(`/models?symbol=${sym}`);
+        else if (tab === 'risk') navigate(`/risk?symbol=${sym}`);
+        else navigate(`/stocks/${sym}`);
+        return;
+      }
+      case 'compare': {
+        const syms = action.args.symbols.map((s) => s.toUpperCase()).join(',');
+        navigate(`/explorer?compare=${encodeURIComponent(syms)}&range=${action.args.range ?? '3M'}`);
+        return;
+      }
+      case 'runScenario': {
+        const qs = new URLSearchParams();
+        if (action.args.interestRateBpsDelta) qs.set('rate', String(action.args.interestRateBpsDelta));
+        if (action.args.crudeOilDeltaPct) qs.set('oil', String(action.args.crudeOilDeltaPct));
+        if (action.args.inflationDeltaPct) qs.set('inflation', String(action.args.inflationDeltaPct));
+        if (action.args.niftyShockPct) qs.set('nifty', String(action.args.niftyShockPct));
+        if (action.args.sectorTilt && action.args.sectorTilt !== 'None') {
+          qs.set('sector', action.args.sectorTilt);
+        }
+        navigate(`/simulator?${qs.toString()}`);
+        return;
+      }
+      case 'openPortfolioMetric':
+        navigate(`/portfolio?focus=${action.args.focus}`);
+        return;
+    }
+  };
 
   const allItems = useMemo<PaletteItem[]>(() => {
     const stockList = getStockList();
@@ -178,7 +244,7 @@ export const CommandPalette: React.FC = () => {
     const stocks: PaletteItem[] = stockList.map((s) => ({
       id: `stk-${s.symbol}`,
       group: 'Stocks',
-      title: `${s.symbol} — ${s.name}`,
+      title: `${s.symbol} · ${s.name}`,
       subtitle: `${s.sector} · ${s.industry}`,
       meta: `${formatINR(s.price)} (${formatSignedPercent(s.changePercent)})`,
       route: `/stocks/${s.symbol}`,
@@ -233,6 +299,8 @@ export const CommandPalette: React.FC = () => {
     if (commandOpen) {
       setQuery('');
       setActiveIndex(0);
+      setAiError(null);
+      setPendingAction(null);
       setTimeout(() => inputRef.current?.focus(), 40);
     }
   }, [commandOpen]);
@@ -335,8 +403,8 @@ export const CommandPalette: React.FC = () => {
                     selectItem(filtered[activeIndex]);
                   }
                 }}
-                placeholder="Search stocks, NIFTY indices, quick actions, or news..."
-                aria-label="Search commands"
+                placeholder='Search or ask: "Compare INFY and TCS over 6M" or "Oil up 20% scenario"'
+                aria-label="Search or enter natural language command"
                 className="h-12 w-full bg-transparent px-3 text-sm text-[#0A1020] placeholder:text-[#6E7D96] focus:outline-none dark:text-[#F5F7FF] dark:placeholder:text-[#697790]"
               />
               <button
@@ -348,6 +416,66 @@ export const CommandPalette: React.FC = () => {
                 <X className="h-4 w-4" />
               </button>
             </div>
+
+            {isNaturalLanguage && (
+              <div className="border-b border-[rgba(11,16,32,0.08)] bg-[#F16BC8]/6 px-4 py-2.5 dark:border-[rgba(155,177,215,0.1)]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#B41E8A] dark:text-[#F16BC8]">
+                    <Sparkles className="h-3.5 w-3.5" />
+                    Natural-language command detected
+                  </span>
+                  <button
+                    type="button"
+                    disabled={aiLoading}
+                    onClick={() => void interpretWithGemini()}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-[#F16BC8]/45 bg-[#F16BC8]/15 px-2.5 py-1 text-[11px] font-semibold text-[#B41E8A] hover:bg-[#F16BC8]/25 disabled:opacity-60 dark:text-[#F16BC8]"
+                  >
+                    {aiLoading ? 'Interpreting...' : 'Interpret with Gemini'}
+                  </button>
+                </div>
+
+                {aiError && (
+                  <p className="mt-2 text-[11px] text-amber-700 dark:text-amber-300">
+                    AI unavailable: {aiError}
+                  </p>
+                )}
+
+                {pendingAction && (
+                  <div className="mt-2.5 rounded-lg border border-[#F16BC8]/40 bg-white p-3 text-xs dark:bg-[#10182B]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-mono-tabular text-[10px] font-semibold uppercase text-[#B41E8A] dark:text-[#F16BC8]">
+                        Action: {pendingAction.name}
+                      </span>
+                      <span className="text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                        Confirm before running
+                      </span>
+                    </div>
+                    <p className="mt-1 font-medium text-[#0A1020] dark:text-[#F5F7FF]">
+                      {pendingAction.explanation}
+                    </p>
+                    <p className="mt-1 font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                      {JSON.stringify(pendingAction.args)}
+                    </p>
+                    <div className="mt-2.5 flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => executeCommandAction(pendingAction)}
+                        className="cursor-pointer rounded-md bg-[#3478F6] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#2563EB]"
+                      >
+                        Execute Action
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPendingAction(null)}
+                        className="cursor-pointer rounded-md border border-[rgba(11,16,32,0.12)] px-2.5 py-1 text-[11px] text-[#465570] dark:border-[rgba(155,177,215,0.15)] dark:text-[#A5B1C7]"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {!query && recentSearches.length > 0 && (
               <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-2 text-[11px] text-[#6E7D96] dark:border-[rgba(155,177,215,0.08)] dark:text-[#A5B1C7]">
@@ -369,7 +497,7 @@ export const CommandPalette: React.FC = () => {
               {filtered.length === 0 ? (
                 <div className="px-4 py-8 text-center text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
                   <BarChart3 className="mx-auto mb-2 h-5 w-5 opacity-50" />
-                  No matching tickers, indices, or intelligence views for "{query}".
+                  No exact ticker match for "{query}". Click "Interpret with Gemini" above to translate it into an action.
                 </div>
               ) : (
                 filtered.map((item, idx) => {
@@ -418,7 +546,7 @@ export const CommandPalette: React.FC = () => {
                 <Sparkles className="h-3 w-3 text-[#F16BC8]" />
                 <span>Navigate with ↑ ↓ and Enter · Esc to close</span>
               </span>
-              <span className="font-mono-tabular">Simulated Demo Dataset</span>
+              <span className="font-mono-tabular">AI Command Router</span>
             </div>
           </motion.div>
         </div>

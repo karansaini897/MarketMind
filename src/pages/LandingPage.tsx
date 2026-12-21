@@ -347,7 +347,7 @@ export const LandingPage: React.FC = () => {
                 <AISignalTag label="Model Weights" compact />
               </div>
               <p className="mt-1 text-xs text-[#697790]">
-                Illustrative relative model attributions — not proven causal effects.
+                Illustrative relative model attributions (not proven causal effects).
               </p>
 
               <div className="mt-4">
@@ -576,7 +576,7 @@ export const LandingPage: React.FC = () => {
         <div className="mx-auto max-w-[1280px] px-4 text-center sm:px-6 lg:px-8">
           <Sparkles className="mx-auto h-6 w-6 text-[#F16BC8]" />
           <h2 className="mx-auto mt-4 max-w-2xl font-display text-balance text-2xl font-bold tracking-tight text-[#F5F7FF] sm:text-3xl">
-            Step into MARKETMIND — The Intelligence Exchange.
+            Step into MARKETMIND: The Intelligence Exchange.
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm text-[#A5B1C7]">
             All prices, predictions, and news briefs in this build run on deterministic simulated
@@ -598,7 +598,7 @@ export const LandingPage: React.FC = () => {
       {/* Quiet Footer */}
       <footer className="border-t border-[rgba(155,177,215,0.12)] py-8">
         <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 px-4 text-xs text-[#697790] sm:flex-row sm:px-6 lg:px-8">
-          <span>MARKETMIND — THE INTELLIGENCE EXCHANGE · See the signal. Understand the market.</span>
+          <span>MARKETMIND: THE INTELLIGENCE EXCHANGE · See the signal. Understand the market.</span>
           <span>Simulated Demo Environment · Not investment advice</span>
         </div>
       </footer>

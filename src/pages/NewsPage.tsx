@@ -1,11 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, HelpCircle, Newspaper } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, HelpCircle, Newspaper, RefreshCw, Sparkles } from 'lucide-react';
 import { getMarketOverview, getNewsFeed } from '../services/marketService';
+import { requestNewsSentiment, type NewsSentimentItem } from '../services/analystService';
 import type { Direction, NewsArticle } from '../types/market';
 import { PageTransition, TabPillGuide } from '../components/motion/MotionPrimitives';
 import { EventImpactMap, SentimentTimelineChart } from '../components/charts/DataVisuals';
-import { AISignalTag, DemoDisclosure, DirectionIndicator } from '../components/ui/SignalBadges';
+import { AISignalTag, DirectionIndicator } from '../components/ui/SignalBadges';
+import { useApp } from '../context/AppContext';
 
 const CATEGORIES: ('All' | NewsArticle['category'])[] = [
   'All',
@@ -23,6 +25,7 @@ const CATEGORIES: ('All' | NewsArticle['category'])[] = [
 export const NewsPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const { pushToast } = useApp();
   const articles = getNewsFeed();
   const overview = getMarketOverview();
 
@@ -30,6 +33,37 @@ export const NewsPage: React.FC = () => {
   const [category, setCategory] = useState<'All' | NewsArticle['category']>('All');
   const [sentimentFilter, setSentimentFilter] = useState<'All' | Direction>('All');
   const [selectedId, setSelectedId] = useState(initialId);
+  const [scoring, setScoring] = useState(false);
+  const [scoreError, setScoreError] = useState<string | null>(null);
+  const [aiScores, setAiScores] = useState<Record<string, NewsSentimentItem>>({});
+
+  const handleScoreWithGemini = async () => {
+    setScoring(true);
+    setScoreError(null);
+    const res = await requestNewsSentiment(
+      articles.map((a) => ({ id: a.id, headline: a.headline, summary: a.summary }))
+    );
+    setScoring(false);
+    if (res.ok) {
+      const next: Record<string, NewsSentimentItem> = {};
+      for (const item of res.data.items) {
+        next[item.id] = item;
+      }
+      setAiScores(next);
+      pushToast({
+        type: 'success',
+        title: 'Gemini sentiment scoring complete',
+        description: `Scored ${res.data.items.length} headlines with rationale and entity tags.`,
+      });
+    } else {
+      setScoreError(res.error);
+      pushToast({
+        type: 'warning',
+        title: 'AI sentiment unavailable',
+        description: res.error,
+      });
+    }
+  };
 
   const filtered = useMemo(() => {
     return articles.filter((a) => {
@@ -68,11 +102,30 @@ export const NewsPage: React.FC = () => {
               <AISignalTag label="Editorial Synthesis" compact />
             </div>
             <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
-              Curated simulated headlines mapped across sector exposure, market expectations, and causal uncertainty.
+              Sample briefings mapped across sector exposure; score live tone, rationales, and entities with Gemini.
             </p>
           </div>
-          <DemoDisclosure compact />
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleScoreWithGemini()}
+              disabled={scoring}
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#F16BC8]/45 bg-[#F16BC8]/12 px-3 text-xs font-semibold text-[#B41E8A] transition-colors hover:bg-[#F16BC8]/20 disabled:opacity-60 whitespace-nowrap dark:text-[#F16BC8]"
+            >
+              {scoring ? (
+                <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" />
+              )}
+              {scoring ? 'Scoring...' : 'Score with Gemini'}
+            </button>
+          </div>
         </div>
+        {scoreError && (
+          <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-800 dark:text-amber-300">
+            AI unavailable: {scoreError} Showing baseline editorial sentiment labels.
+          </div>
+        )}
 
         {/* Editorial Sentiment Ribbon + Macro Trend */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
@@ -193,7 +246,15 @@ export const NewsPage: React.FC = () => {
                       <span className="text-[#6E7D96] dark:text-[#A5B1C7]">
                         {art.source} · {art.timestamp}
                       </span>
-                      <DirectionIndicator direction={art.sentiment} compact />
+                      <div className="flex items-center gap-2">
+                        {aiScores[art.id] && (
+                          <span className="font-mono-tabular text-[10px] font-semibold text-[#B41E8A] dark:text-[#F16BC8]">
+                            AI {aiScores[art.id].score >= 0 ? '+' : ''}
+                            {aiScores[art.id].score.toFixed(2)}
+                          </span>
+                        )}
+                        <DirectionIndicator direction={aiScores[art.id]?.label ?? art.sentiment} compact />
+                      </div>
                     </div>
                   </button>
                 );
@@ -219,6 +280,35 @@ export const NewsPage: React.FC = () => {
             <p className="mt-2.5 text-sm leading-relaxed text-[#465570] dark:text-[#A5B1C7]">
               {activeArticle.summary}
             </p>
+
+            {aiScores[activeArticle.id] && (
+              <div className="mt-4 rounded-xl border border-[#F16BC8]/35 bg-[#F16BC8]/8 p-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-semibold text-[#B41E8A] dark:text-[#F16BC8]">
+                    Gemini Sentiment Score: {aiScores[activeArticle.id].score >= 0 ? '+' : ''}
+                    {aiScores[activeArticle.id].score.toFixed(2)} ({aiScores[activeArticle.id].label})
+                  </span>
+                  <span className="text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                    AI-generated, not advice
+                  </span>
+                </div>
+                <p className="mt-1.5 text-[#465570] dark:text-[#F5F7FF]/90">
+                  {aiScores[activeArticle.id].rationale}
+                </p>
+                {aiScores[activeArticle.id].entities.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {aiScores[activeArticle.id].entities.map((ent) => (
+                      <span
+                        key={ent}
+                        className="rounded-md border border-[#F16BC8]/30 bg-white/70 px-2 py-0.5 font-mono-tabular text-[10px] text-[#0A1020] dark:bg-[#10182B] dark:text-[#F5F7FF]"
+                      >
+                        {ent}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
             <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/8 p-4">

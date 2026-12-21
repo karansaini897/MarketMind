@@ -31,6 +31,7 @@ interface FinancialChartProps {
   loading?: boolean;
   label?: string;
   expandable?: boolean;
+  onCandleClick?: (candle: CandlePoint) => void;
 }
 
 const ChartCanvas: React.FC<{
@@ -40,7 +41,8 @@ const ChartCanvas: React.FC<{
   height: number;
   isDark: boolean;
   onHoverChange: (point: CandlePoint | null) => void;
-}> = ({ candles, chartStyle, indicators, height, isDark, onHoverChange }) => {
+  onCandleClick?: (point: CandlePoint) => void;
+}> = ({ candles, chartStyle, indicators, height, isDark, onHoverChange, onCandleClick }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
 
@@ -222,6 +224,14 @@ const ChartCanvas: React.FC<{
       if (match) onHoverChange(match);
     });
 
+    if (onCandleClick) {
+      chart.subscribeClick((param) => {
+        if (!param.time) return;
+        const match = candleByTime.get(String(param.time));
+        if (match) onCandleClick(match);
+      });
+    }
+
     chart.timeScale().fitContent();
 
     const resizeObserver = new ResizeObserver((entries) => {
@@ -238,9 +248,15 @@ const ChartCanvas: React.FC<{
       chart.remove();
       chartRef.current = null;
     };
-  }, [candles, chartStyle, indicators, height, isDark, candleByTime, onHoverChange]);
+  }, [candles, chartStyle, indicators, height, isDark, candleByTime, onHoverChange, onCandleClick]);
 
-  return <div ref={containerRef} data-testid="financial-chart-canvas" className="w-full" />;
+  return (
+    <div
+      ref={containerRef}
+      data-testid="financial-chart-canvas"
+      className={`w-full ${onCandleClick ? 'cursor-pointer' : ''}`}
+    />
+  );
 };
 
 export const FinancialChart: React.FC<FinancialChartProps> = ({
@@ -252,6 +268,7 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
   loading = false,
   label = 'Price Chart',
   expandable = true,
+  onCandleClick,
 }) => {
   const { preferences } = useApp();
   const isDark = preferences.theme === 'dark';
@@ -333,6 +350,7 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
           height={height}
           isDark={isDark}
           onHoverChange={setHovered}
+          onCandleClick={onCandleClick}
         />
       </div>
 
@@ -350,7 +368,7 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
                   {label}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-[#A5B1C7]">
-                  Interactive OHLCV inspection · Simulated NSE Data
+                  Interactive OHLCV inspection {onCandleClick ? '· Click any candle to explain the move' : ''}
                 </p>
               </div>
               <button
@@ -370,6 +388,7 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
               height={500}
               isDark={isDark}
               onHoverChange={setHovered}
+              onCandleClick={onCandleClick}
             />
           </div>
         </div>

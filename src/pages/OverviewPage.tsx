@@ -1,13 +1,20 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, RefreshCw } from 'lucide-react';
+import { ArrowRight, ExternalLink, RefreshCw, Sparkles } from 'lucide-react';
 import {
+  fetchStockHistoryWithMeta,
   getIndexHistory,
   getMarketOverview,
   getSignalsWorthWatching,
   getStockList,
 } from '../services/marketService';
-import type { ChartStyle, TimeRange } from '../types/market';
+import {
+  requestMarketBrief,
+  type GroundedSource,
+  type MarketBriefData,
+} from '../services/analystService';
+import type { CandlePoint, ChartStyle, TimeRange } from '../types/market';
+import type { DataSourceMeta } from '../types/dataSource';
 import {
   formatCompactVolume,
   formatINR,
@@ -17,7 +24,6 @@ import {
 } from '../utils/formatters';
 import {
   AnimatedNumber,
-  ButtonToProgress,
   LiquidHeart,
   PageTransition,
   SignalSweepPanel,
@@ -32,7 +38,6 @@ import {
 } from '../components/charts/DataVisuals';
 import {
   AISignalTag,
-  DemoDisclosure,
   DirectionIndicator,
   SignedDeltaText,
 } from '../components/ui/SignalBadges';
@@ -42,10 +47,10 @@ type MoverTab = 'gainers' | 'losers' | 'active' | 'unusual';
 
 export const OverviewPage: React.FC = () => {
   const navigate = useNavigate();
-  const { isWatchlisted, toggleWatchlist, pushToast, preferences } = useApp();
+  const { isWatchlisted, toggleWatchlist, pushToast, preferences, dataSource } = useApp();
   const overview = getMarketOverview();
   const stocks = getStockList();
-  const signals = useMemo(() => getSignalsWorthWatching(), []);
+  const fallbackSignals = useMemo(() => getSignalsWorthWatching(), []);
 
   const [selectedIndexId, setSelectedIndexId] = useState(preferences.defaultIndexId || 'nifty50');
   const [range, setRange] = useState<TimeRange>('3M');
@@ -55,15 +60,82 @@ export const OverviewPage: React.FC = () => {
   const [hoveredSectorId, setHoveredSectorId] = useState<string>(overview.sectors[0].id);
   const [summaryRefreshTime, setSummaryRefreshTime] = useState(overview.aiCommentary.generatedAt);
   const [sweepKey, setSweepKey] = useState(0);
+  const [briefLoading, setBriefLoading] = useState(false);
+  const [briefError, setBriefError] = useState<string | null>(null);
+  const [aiBrief, setAiBrief] = useState<MarketBriefData | null>(null);
+  const [briefSources, setBriefSources] = useState<GroundedSource[]>([]);
+
+  const handleGenerateBrief = async () => {
+    setBriefLoading(true);
+    setBriefError(null);
+    const res = await requestMarketBrief({
+      indices: overview.indices.map((i) => ({
+        symbol: i.symbol,
+        value: i.value,
+        changePercent: i.changePercent,
+      })),
+      sectors: overview.sectors.map((s) => ({
+        name: s.name,
+        changePercent: s.changePercent,
+        advancing: s.advancing,
+        declining: s.declining,
+      })),
+      breadth: overview.breadth,
+      dataSource: dataSource.source,
+    });
+    setBriefLoading(false);
+    setSweepKey((k) => k + 1);
+    if (res.ok) {
+      setAiBrief(res.data);
+      setBriefSources(res.sources ?? []);
+      setSummaryRefreshTime(
+        new Date(res.generatedAt ?? Date.now()).toLocaleTimeString('en-IN', {
+          hour: '2-digit',
+          minute: '2-digit',
+        }) + ' IST (Gemini)'
+      );
+      pushToast({
+        type: 'success',
+        title: 'Gemini daily brief refreshed',
+        description: `Generated ${res.data.signals.length} grounded signals.`,
+      });
+    } else {
+      setBriefError(res.error);
+      pushToast({
+        type: 'warning',
+        title: 'AI unavailable, using deterministic scan',
+        description: res.error,
+      });
+    }
+  };
 
   const activeIndex = useMemo(
     () => overview.indices.find((i) => i.id === selectedIndexId) ?? overview.indices[0],
     [overview.indices, selectedIndexId]
   );
 
+  const [liveIndexCandles, setLiveIndexCandles] = useState<CandlePoint[] | null>(null);
+  const [indexHistoryMeta, setIndexHistoryMeta] = useState<DataSourceMeta | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    setLiveIndexCandles(null);
+    setIndexHistoryMeta(null);
+    fetchStockHistoryWithMeta(activeIndex.id, range).then((res) => {
+      if (!active) return;
+      if (res.candles.length >= 5) {
+        setLiveIndexCandles(res.candles);
+        setIndexHistoryMeta(res.meta);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [activeIndex.id, range]);
+
   const indexCandles = useMemo(
-    () => getIndexHistory(activeIndex.id, range),
-    [activeIndex.id, range]
+    () => liveIndexCandles ?? getIndexHistory(activeIndex.id, range),
+    [liveIndexCandles, activeIndex.id, range]
   );
 
   const handleRangeChange = (next: TimeRange) => {
@@ -104,14 +176,12 @@ export const OverviewPage: React.FC = () => {
               See the signal. Understand the market across benchmark indices, breadth, and sector flow.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 whitespace-nowrap text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
             <span>{overview.asOfDate}</span>
             <span aria-hidden="true">·</span>
             <span>Session: {overview.sessionStatus}</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono-tabular">Updated {overview.lastUpdated}</span>
-            <span aria-hidden="true">·</span>
-            <DemoDisclosure compact />
           </div>
         </div>
 
@@ -169,7 +239,7 @@ export const OverviewPage: React.FC = () => {
                     {activeIndex.symbol}
                   </h2>
                   <span className="truncate text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-                    {activeIndex.name} · Simulated Index
+                    {activeIndex.name} · {(indexHistoryMeta?.source ?? 'demo').toUpperCase()}
                   </span>
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-3 text-xs">
@@ -275,30 +345,48 @@ export const OverviewPage: React.FC = () => {
                     {activeIndex.symbol} · {activeIndex.volatilityLabel} Volatility
                   </p>
                 </div>
-                <ButtonToProgress
-                  label="Refresh"
-                  runningLabel="Scanning"
-                  doneLabel="Updated"
-                  icon={<RefreshCw className="h-3.5 w-3.5" />}
-                  onRun={() => {
-                    setSweepKey((k) => k + 1);
-                    setSummaryRefreshTime('16 Dec 2026, 15:35 IST (Demo)');
-                    pushToast({
-                      type: 'info',
-                      title: 'Intelligence scan complete',
-                      description: `Evaluated ${activeIndex.symbol} breadth, dispersion, and regime state.`,
-                    });
-                  }}
-                  className="min-w-[112px] h-8 px-3"
-                />
+                <button
+                  type="button"
+                  onClick={() => void handleGenerateBrief()}
+                  disabled={briefLoading}
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#F16BC8]/45 bg-[#F16BC8]/12 px-3 text-xs font-semibold text-[#B41E8A] transition-colors hover:bg-[#F16BC8]/20 disabled:opacity-60 whitespace-nowrap dark:text-[#F16BC8]"
+                >
+                  {briefLoading ? (
+                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Sparkles className="h-3.5 w-3.5" />
+                  )}
+                  {briefLoading ? 'Generating...' : 'Gemini Brief'}
+                </button>
               </div>
 
               <h3 className="mt-3 text-xs font-semibold text-[#3478F6] dark:text-[#4CA5FF]">
-                {overview.aiCommentary.headline}
+                {aiBrief ? aiBrief.headline : overview.aiCommentary.headline}
               </h3>
               <p className="mt-2 text-xs leading-relaxed text-[#465570] dark:text-[#A5B1C7]">
-                {overview.aiCommentary.body}
+                {aiBrief ? aiBrief.summary : overview.aiCommentary.body}
               </p>
+              {briefError && (
+                <p className="mt-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-700 dark:text-amber-300">
+                  AI unavailable: showing deterministic scan below.
+                </p>
+              )}
+              {briefSources.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {briefSources.slice(0, 3).map((src) => (
+                    <a
+                      key={src.url}
+                      href={src.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1 text-[10px] text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+                    >
+                      <span className="max-w-[120px] truncate">{src.title}</span>
+                      <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                    </a>
+                  ))}
+                </div>
+              )}
               <p className="mt-3 border-t border-[rgba(11,16,32,0.08)] pt-2.5 font-mono-tabular text-[10px] text-[#6E7D96] dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
                 Last evaluated: {summaryRefreshTime}
               </p>
@@ -312,45 +400,85 @@ export const OverviewPage: React.FC = () => {
                     Signals Worth Watching
                   </h2>
                   <p className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
-                    Deterministic anomalies across volume, rotation & breadth
+                    {aiBrief
+                      ? 'Grounded Gemini daily brief (AI-generated, not advice)'
+                      : 'Deterministic fallback scan (click Gemini Brief for grounded AI)'}
                   </p>
                 </div>
-                <AISignalTag label="Signal Scan" compact />
+                <AISignalTag label={aiBrief ? 'Grounded AI' : 'Fallback Scan'} compact />
               </div>
 
-              <div className="mt-3 divide-y divide-[rgba(11,16,32,0.07)] dark:divide-[rgba(155,177,215,0.08)]">
-                {signals.map((sig) => (
-                  <button
-                    key={sig.id}
-                    type="button"
-                    onClick={() => navigate(sig.route)}
-                    className="group w-full cursor-pointer py-3 text-left transition-colors first:pt-1 last:pb-1"
-                  >
-                    <div className="flex items-center justify-between gap-2 text-xs">
-                      <span className="font-semibold text-[#0A1020] group-hover:text-[#3478F6] dark:text-[#F5F7FF] dark:group-hover:text-[#4CA5FF]">
-                        {sig.instrument}
-                      </span>
-                      <span
-                        className={`font-mono-tabular text-[11px] font-medium ${
-                          sig.strength === 'Strong'
-                            ? 'text-[#C83D9A] dark:text-[#F16BC8]'
-                            : sig.strength === 'Moderate'
-                              ? 'text-[#0E90A0] dark:text-[#48D9E8]'
-                              : 'text-[#6E7D96] dark:text-[#697790]'
-                        }`}
-                      >
-                        {sig.strength} Signal
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs font-medium text-[#465570] dark:text-[#F5F7FF]/90">
-                      {sig.whatHappened}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
-                      {sig.whyItMatters}
-                    </p>
-                  </button>
-                ))}
-              </div>
+              <SkeletonHandoff
+                loading={briefLoading}
+                skeleton={
+                  <div className="mt-3 space-y-2.5">
+                    <div className="shimmer-wave h-12 rounded-lg bg-slate-100 dark:bg-[#131E33]" />
+                    <div className="shimmer-wave h-12 rounded-lg bg-slate-100 dark:bg-[#131E33]" />
+                    <div className="shimmer-wave h-12 rounded-lg bg-slate-100 dark:bg-[#131E33]" />
+                  </div>
+                }
+              >
+                <div className="mt-3 divide-y divide-[rgba(11,16,32,0.07)] dark:divide-[rgba(155,177,215,0.08)]">
+                  {aiBrief
+                    ? aiBrief.signals.map((sig, i) => (
+                        <div key={`${sig.instrument}-${i}`} className="py-3 first:pt-1 last:pb-1">
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                              {sig.instrument}
+                            </span>
+                            <span
+                              className={`font-mono-tabular text-[11px] font-medium ${
+                                sig.strength === 'Strong'
+                                  ? 'text-[#C83D9A] dark:text-[#F16BC8]'
+                                  : sig.strength === 'Moderate'
+                                    ? 'text-[#0E90A0] dark:text-[#48D9E8]'
+                                    : 'text-[#6E7D96] dark:text-[#697790]'
+                              }`}
+                            >
+                              {sig.strength} Signal
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs font-medium text-[#465570] dark:text-[#F5F7FF]/90">
+                            {sig.whatHappened}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                            {sig.whyItMatters}
+                          </p>
+                        </div>
+                      ))
+                    : fallbackSignals.map((sig) => (
+                        <button
+                          key={sig.id}
+                          type="button"
+                          onClick={() => navigate(sig.route)}
+                          className="group w-full cursor-pointer py-3 text-left transition-colors first:pt-1 last:pb-1"
+                        >
+                          <div className="flex items-center justify-between gap-2 text-xs">
+                            <span className="font-semibold text-[#0A1020] group-hover:text-[#3478F6] dark:text-[#F5F7FF] dark:group-hover:text-[#4CA5FF]">
+                              {sig.instrument}
+                            </span>
+                            <span
+                              className={`font-mono-tabular text-[11px] font-medium ${
+                                sig.strength === 'Strong'
+                                  ? 'text-[#C83D9A] dark:text-[#F16BC8]'
+                                  : sig.strength === 'Moderate'
+                                    ? 'text-[#0E90A0] dark:text-[#48D9E8]'
+                                    : 'text-[#6E7D96] dark:text-[#697790]'
+                              }`}
+                            >
+                              {sig.strength} Signal
+                            </span>
+                          </div>
+                          <p className="mt-1 text-xs font-medium text-[#465570] dark:text-[#F5F7FF]/90">
+                            {sig.whatHappened}
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                            {sig.whyItMatters}
+                          </p>
+                        </button>
+                      ))}
+                </div>
+              </SkeletonHandoff>
             </section>
           </div>
         </div>

@@ -1,7 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { RotateCcw, Sliders } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { RefreshCw, RotateCcw, Sliders, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { getMarketOverview, runScenarioSimulation } from '../services/marketService';
+import {
+  requestScenarioNarrative,
+  type ScenarioNarrativeData,
+} from '../services/analystService';
 import type { ScenarioInputs } from '../types/market';
 import { analyzePortfolio, buildWhatIfTrajectory } from '../utils/analytics';
 import { getStockList } from '../services/marketService';
@@ -12,7 +17,7 @@ import {
   TabPillGuide,
 } from '../components/motion/MotionPrimitives';
 import { ScenarioTrajectoryChart } from '../components/charts/DataVisuals';
-import { AISignalTag, DemoDisclosure, SignedDeltaText } from '../components/ui/SignalBadges';
+import { AISignalTag, SignedDeltaText } from '../components/ui/SignalBadges';
 
 const BASELINE_INPUTS: ScenarioInputs = {
   interestRateBpsDelta: 0,
@@ -25,6 +30,7 @@ const BASELINE_INPUTS: ScenarioInputs = {
 };
 
 export const SimulatorPage: React.FC = () => {
+  const [searchParams] = useSearchParams();
   const { portfolios, activePortfolioId, pushToast } = useApp();
   const overview = getMarketOverview();
   const stocks = getStockList();
@@ -36,12 +42,18 @@ export const SimulatorPage: React.FC = () => {
     portfolios.find((p) => p.id === activePortfolioId) ?? portfolios[0];
 
   const [horizonDays, setHorizonDays] = useState<30 | 90 | 180>(90);
-  const [inputs, setInputs] = useState<ScenarioInputs>({
+  const [inputs, setInputs] = useState<ScenarioInputs>(() => ({
     ...BASELINE_INPUTS,
-    interestRateBpsDelta: 50,
-    crudeOilDeltaPct: 12,
-    niftyShockPct: -2.5,
-  });
+    interestRateBpsDelta: Number(searchParams.get('rate') ?? 50),
+    inflationDeltaPct: Number(searchParams.get('inflation') ?? 0),
+    crudeOilDeltaPct: Number(searchParams.get('oil') ?? 12),
+    niftyShockPct: Number(searchParams.get('nifty') ?? -2.5),
+    sectorTilt: searchParams.get('sector') || 'None',
+  }));
+  const [narrativeLang, setNarrativeLang] = useState<'en' | 'hi'>('en');
+  const [narrativeLoading, setNarrativeLoading] = useState(false);
+  const [narrativeError, setNarrativeError] = useState<string | null>(null);
+  const [aiNarrative, setAiNarrative] = useState<ScenarioNarrativeData | null>(null);
 
   const output = useMemo(
     () => runScenarioSimulation(inputs, activePortfolio),
@@ -68,6 +80,28 @@ export const SimulatorPage: React.FC = () => {
   );
 
   const deltaValue = output.simulatedPortfolioValue - output.baselinePortfolioValue;
+
+  const handleGenerateNarrative = async (lang: 'en' | 'hi' = narrativeLang) => {
+    setNarrativeLang(lang);
+    setNarrativeLoading(true);
+    setNarrativeError(null);
+    const res = await requestScenarioNarrative({
+      language: lang,
+      inputs,
+      output,
+    });
+    setNarrativeLoading(false);
+    if (res.ok) {
+      setAiNarrative(res.data);
+    } else {
+      setNarrativeError(res.error);
+      pushToast({
+        type: 'warning',
+        title: 'AI narrative unavailable',
+        description: res.error,
+      });
+    }
+  };
 
   const applyPreset = (name: 'hike' | 'oil' | 'rally' | 'reset') => {
     if (name === 'hike') {
@@ -311,7 +345,6 @@ export const SimulatorPage: React.FC = () => {
                       { value: '180', label: '180D' },
                     ]}
                   />
-                  <DemoDisclosure compact />
                 </div>
               </div>
 
@@ -355,11 +388,67 @@ export const SimulatorPage: React.FC = () => {
                 </div>
               </div>
 
-              <p className="mt-4 text-xs leading-relaxed text-[#465570] dark:text-[#A5B1C7]">
-                {output.narrative}
-              </p>
+              <div className="mt-4 rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#F4F6FB]/80 p-4 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                    Scenario Narrative
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <div className="inline-flex rounded-md border border-[rgba(11,16,32,0.12)] p-0.5 text-[10px] font-semibold dark:border-[rgba(155,177,215,0.15)]">
+                      <button
+                        type="button"
+                        onClick={() => void handleGenerateNarrative('en')}
+                        className={`cursor-pointer rounded px-2 py-0.5 ${
+                          narrativeLang === 'en'
+                            ? 'bg-[#3478F6] text-white'
+                            : 'text-[#6E7D96] dark:text-[#A5B1C7]'
+                        }`}
+                      >
+                        EN
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleGenerateNarrative('hi')}
+                        className={`cursor-pointer rounded px-2 py-0.5 ${
+                          narrativeLang === 'hi'
+                            ? 'bg-[#3478F6] text-white'
+                            : 'text-[#6E7D96] dark:text-[#A5B1C7]'
+                        }`}
+                      >
+                        HI
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={narrativeLoading}
+                      onClick={() => void handleGenerateNarrative(narrativeLang)}
+                      className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-[#F16BC8]/45 bg-[#F16BC8]/12 px-2.5 text-[11px] font-semibold text-[#B41E8A] hover:bg-[#F16BC8]/20 disabled:opacity-60 whitespace-nowrap dark:text-[#F16BC8]"
+                    >
+                      {narrativeLoading ? (
+                        <RefreshCw className="h-3 w-3 animate-spin" />
+                      ) : (
+                        <Sparkles className="h-3 w-3" />
+                      )}
+                      {narrativeLoading ? 'Writing...' : 'Explain with Gemini'}
+                    </button>
+                  </div>
+                </div>
+                {narrativeError && (
+                  <p className="mt-2 text-[11px] text-amber-700 dark:text-amber-300">
+                    AI unavailable: {narrativeError}
+                  </p>
+                )}
+                <p className="mt-2 text-xs leading-relaxed text-[#465570] dark:text-[#A5B1C7]">
+                  {aiNarrative ? aiNarrative.narrative : output.narrative}
+                </p>
+                {aiNarrative && (
+                  <p className="mt-1.5 text-[11px] font-medium text-[#0A1020] dark:text-[#F5F7FF]">
+                    Takeaway: {aiNarrative.keyTakeaway}
+                  </p>
+                )}
+              </div>
               <p className="mt-2 text-[11px] text-amber-600 dark:text-amber-400">
-                Notice: Hypothetical sensitivity model using illustrative factor betas, not a market forecast.
+                Notice: Hypothetical sensitivity model using approximate factor betas, not a market forecast. AI narrative uses only the computed numbers shown above.
               </p>
             </section>
 

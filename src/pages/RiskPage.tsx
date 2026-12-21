@@ -104,7 +104,7 @@ export const RiskPage: React.FC = () => {
               >
                 {stocks.map((s) => (
                   <option key={s.symbol} value={s.symbol}>
-                    {s.symbol} — {s.name}
+                    {s.symbol} · {s.name}
                   </option>
                 ))}
               </select>
@@ -182,7 +182,7 @@ export const RiskPage: React.FC = () => {
               Contextual Risk Alerts ({risk.symbol})
             </h2>
             <span className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
-              Evidence-based flags — descriptive, not stop-loss triggers
+              Evidence-based flags (descriptive, not stop-loss triggers)
             </span>
           </div>
 

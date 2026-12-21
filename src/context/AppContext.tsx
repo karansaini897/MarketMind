@@ -1,5 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { getPortfolio } from '../services/marketService';
+import {
+  getCandlesBySymbol,
+  getDataSourceStatus,
+  getPortfolio,
+  hydrateLiveMarketData,
+  subscribeDataSource,
+} from '../services/marketService';
+import { loadLocalLedger, saveLocalLedger, scoreLedgerEntries } from '../utils/ledger';
+import type { DataSourceMeta } from '../types/dataSource';
 import type { SimulatedPortfolio, UserPreferences } from '../types/market';
 
 export interface ToastItem {
@@ -44,6 +52,8 @@ interface AppContextValue {
   setCommandOpen: (v: boolean) => void;
   recentSearches: string[];
   addRecentSearch: (term: string) => void;
+  dataSource: DataSourceMeta;
+  refreshMarketData: () => Promise<void>;
 }
 
 const PREFS_KEY = 'marketmind_prefs_v1';
@@ -125,6 +135,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
+  const [dataSource, setDataSource] = useState<DataSourceMeta>(() => getDataSourceStatus());
+
+  useEffect(() => {
+    const unsubscribe = subscribeDataSource(setDataSource);
+    void hydrateLiveMarketData();
+    const existingLedger = loadLocalLedger();
+    if (existingLedger.length > 0) {
+      const scored = scoreLedgerEntries(existingLedger, getCandlesBySymbol);
+      if (scored.newlyScoredCount > 0) {
+        saveLocalLedger(scored.entries);
+      }
+    }
+    return unsubscribe;
+  }, []);
+
+  const refreshMarketData = useCallback(async () => {
+    await hydrateLiveMarketData(true);
+  }, []);
 
   // Sync dark/light class onto <html>
   useEffect(() => {
@@ -289,6 +317,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCommandOpen,
       recentSearches,
       addRecentSearch,
+      dataSource,
+      refreshMarketData,
     }),
     [
       preferences,
@@ -312,6 +342,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       commandOpen,
       recentSearches,
       addRecentSearch,
+      dataSource,
+      refreshMarketData,
     ]
   );
 

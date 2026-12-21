@@ -1,15 +1,34 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getPredictionHistory } from '../services/marketService';
+import { ShieldCheck } from 'lucide-react';
+import { getCandlesBySymbol, getPredictionHistory } from '../services/marketService';
 import type { PredictionHorizon } from '../types/market';
+import {
+  computeCalibrationBins,
+  loadLocalLedger,
+  saveLocalLedger,
+  scoreLedgerEntries,
+} from '../utils/ledger';
 import { formatINR } from '../utils/formatters';
 import { PageTransition, TabPillGuide } from '../components/motion/MotionPrimitives';
 import { ModelPerformanceTimelineChart } from '../components/charts/DataVisuals';
-import { AISignalTag, DemoDisclosure, DirectionIndicator } from '../components/ui/SignalBadges';
+import { AISignalTag, DirectionIndicator } from '../components/ui/SignalBadges';
 
 export const PredictionHistoryPage: React.FC = () => {
   const navigate = useNavigate();
-  const records = getPredictionHistory();
+  const sampleRecords = getPredictionHistory();
+
+  const [ledgerEntries, setLedgerEntries] = useState(() => {
+    const loaded = loadLocalLedger();
+    const scored = scoreLedgerEntries(loaded, getCandlesBySymbol);
+    if (scored.newlyScoredCount > 0) saveLocalLedger(scored.entries);
+    return scored.entries;
+  });
+
+  const calibration = useMemo(
+    () => computeCalibrationBins(ledgerEntries),
+    [ledgerEntries]
+  );
 
   const [outcomeFilter, setOutcomeFilter] = useState<'All' | 'Hit' | 'Directional Hit' | 'Missed'>(
     'All'
@@ -17,24 +36,24 @@ export const PredictionHistoryPage: React.FC = () => {
   const [horizonFilter, setHorizonFilter] = useState<'All' | PredictionHorizon>('All');
 
   const filtered = useMemo(() => {
-    return records.filter((r) => {
+    return sampleRecords.filter((r) => {
       if (outcomeFilter !== 'All' && r.outcome !== outcomeFilter) return false;
       if (horizonFilter !== 'All' && r.horizon !== horizonFilter) return false;
       return true;
     });
-  }, [records, outcomeFilter, horizonFilter]);
+  }, [sampleRecords, outcomeFilter, horizonFilter]);
 
   const metrics = useMemo(() => {
-    const total = records.length;
-    const dirHits = records.filter(
+    const total = sampleRecords.length;
+    const dirHits = sampleRecords.filter(
       (r) => r.predictedDirection === r.actualDirection
     ).length;
-    const intervalHits = records.filter(
+    const intervalHits = sampleRecords.filter(
       (r) => r.actualPrice >= r.predictedLow && r.actualPrice <= r.predictedHigh
     ).length;
-    const avgMae = records.reduce((s, r) => s + r.maePoints, 0) / total;
+    const avgMae = sampleRecords.reduce((s, r) => s + r.maePoints, 0) / total;
     const rmse = Math.sqrt(
-      records.reduce((s, r) => s + r.maePoints * r.maePoints, 0) / total
+      sampleRecords.reduce((s, r) => s + r.maePoints * r.maePoints, 0) / total
     );
     return {
       total,
@@ -44,207 +63,317 @@ export const PredictionHistoryPage: React.FC = () => {
       mae: avgMae.toFixed(1),
       rmse: rmse.toFixed(1),
     };
-  }, [records]);
+  }, [sampleRecords]);
 
   return (
     <PageTransition>
       <div className="space-y-6">
         <div className="flex flex-col justify-between gap-4 border-b border-[rgba(11,16,32,0.08)] pb-4 sm:flex-row sm:items-end dark:border-[rgba(155,177,215,0.12)]">
           <div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
-                Prediction History & Accountability
+                Prediction Ledger & Calibration
               </h1>
-              <AISignalTag label="Model Audit Log" compact />
+              <AISignalTag label="Immutable Audit Log" compact />
             </div>
             <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
-              Audited log of simulated forecasts compared against subsequent simulated outcomes.
+              Hash-stamped volatility range forecasts stored locally, auto-scored after maturity, alongside calibration diagnostics.
             </p>
           </div>
-          <DemoDisclosure compact />
+          <button
+            type="button"
+            onClick={() => {
+              const res = scoreLedgerEntries(ledgerEntries, getCandlesBySymbol);
+              setLedgerEntries(res.entries);
+              saveLocalLedger(res.entries);
+            }}
+            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#3478F6]/35 bg-white px-3 text-xs font-medium text-[#3478F6] hover:bg-[#EDF2FA] dark:border-[#4CA5FF]/35 dark:bg-[#10182B] dark:text-[#4CA5FF]"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" />
+            Re-score Matured Entries
+          </button>
         </div>
 
-        {/* Performance KPIs */}
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {[
-            { label: 'Total Forecasts', value: String(metrics.total) },
-            { label: 'Directional Hits', value: `${metrics.dirHits} / ${metrics.total}` },
-            { label: 'Directional Accuracy', value: `${metrics.dirAccuracy}%`, highlight: true },
-            { label: 'Interval Coverage', value: `${metrics.intervalCoverage}%` },
-            { label: 'Mean Abs Error (MAE)', value: `₹${metrics.mae}` },
-            { label: 'Root Mean Sq (RMSE)', value: `₹${metrics.rmse}` },
-          ].map((kpi) => (
-            <div
-              key={kpi.label}
-              className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]"
-            >
-              <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">{kpi.label}</div>
-              <div
-                className={`mt-1 font-mono-tabular text-lg font-bold ${
-                  kpi.highlight
-                    ? 'text-[#3478F6] dark:text-[#4CA5FF]'
-                    : 'text-[#0A1020] dark:text-[#F5F7FF]'
-                }`}
-              >
-                {kpi.value}
-              </div>
-            </div>
-          ))}
-        </section>
-
-        {/* Chronological Error Timeline + Error Magnitude Bars */}
+        {/* User Immutable Prediction Ledger + Calibration Reliability Diagram */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-7 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
               <div>
                 <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
-                  Chronological Forecast Error Timeline
+                  Your Immutable Prediction Ledger ({ledgerEntries.length})
                 </h2>
                 <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-                  Tracking forecast error dispersion over archived dates · Green Hit / Cyan Dir. Hit / Red Missed
+                  Every entry saved from AI Predictions is locked with a deterministic hash and scored only after maturity.
                 </p>
               </div>
+              <button
+                type="button"
+                onClick={() => navigate('/predictions')}
+                className="cursor-pointer text-xs font-medium text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+              >
+                + Record Forecast
+              </button>
             </div>
-            <ModelPerformanceTimelineChart records={records} />
+
+            {ledgerEntries.length === 0 ? (
+              <div className="py-10 text-center text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+                No forecasts recorded yet. Visit <strong className="text-[#0A1020] dark:text-[#F5F7FF]">AI Predictions</strong> and click "Save to Ledger" to lock an auditable entry.
+              </div>
+            ) : (
+              <div className="mt-3 overflow-x-auto">
+                <table className="w-full min-w-[580px] text-left text-xs">
+                  <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
+                    <tr>
+                      <th className="pb-2 font-medium">Symbol</th>
+                      <th className="pb-2 font-medium">Horizon</th>
+                      <th className="pb-2 font-medium">Direction</th>
+                      <th className="pb-2 text-right font-medium">Locked Range</th>
+                      <th className="pb-2 text-right font-medium">Maturity</th>
+                      <th className="pb-2 font-medium pl-3">Status</th>
+                      <th className="pb-2 text-right font-medium">Hash</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.08)]">
+                    {ledgerEntries.map((entry) => (
+                      <tr key={entry.id}>
+                        <td className="py-2 font-semibold text-[#3478F6] dark:text-[#4CA5FF]">
+                          {entry.symbol}
+                        </td>
+                        <td className="py-2 font-mono-tabular">{entry.horizon}</td>
+                        <td className="py-2">
+                          <DirectionIndicator direction={entry.direction} compact />
+                        </td>
+                        <td className="py-2 text-right font-mono-tabular">
+                          {formatINR(entry.rangeLow, 0)} - {formatINR(entry.rangeHigh, 0)}
+                        </td>
+                        <td className="py-2 text-right font-mono-tabular text-[#6E7D96] dark:text-[#A5B1C7]">
+                          {entry.maturityDate}
+                        </td>
+                        <td className="py-2 pl-3">
+                          {entry.status === 'pending' ? (
+                            <span className="font-mono-tabular text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                              Pending
+                            </span>
+                          ) : (
+                            <span
+                              className={`font-mono-tabular text-[10px] font-semibold ${
+                                entry.insideRange
+                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  : 'text-rose-600 dark:text-rose-400'
+                              }`}
+                            >
+                              {entry.insideRange ? 'Inside Range' : 'Outside Range'}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-2 text-right font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#697790]">
+                          {entry.hash.slice(0, 8)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
           </section>
 
           <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div>
-              <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
-                Error Magnitude by Ticker (%)
-              </h2>
-              <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-                Historical simulated accuracy does not guarantee future performance.
-              </p>
+            <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+              Reliability & Calibration Verdict
+            </h2>
+            <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+              Matured ledger entries: <strong className="font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">{calibration.maturedCount}</strong>
+              {calibration.overallHitRatePct !== null
+                ? ` · Realized hit rate: ${calibration.overallHitRatePct}%`
+                : ''}
+            </p>
+
+            <div className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-800 dark:text-amber-300">
+              Verdict: {calibration.verdict}
             </div>
 
-            <div className="mt-5 flex h-40 items-end gap-2">
-              {records.map((rec) => {
-                const hPct = Math.min(100, Math.max(8, rec.errorPct * 15));
-                return (
-                  <div key={rec.id} className="flex flex-1 flex-col items-center gap-1">
-                    <span className="font-mono-tabular text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
-                      {rec.errorPct.toFixed(1)}%
-                    </span>
-                    <div className="flex h-26 w-full items-end">
-                      <div
-                        style={{ height: `${hPct}%` }}
-                        className={`w-full rounded-t ${
-                          rec.outcome === 'Missed'
-                            ? 'bg-rose-500/85'
-                            : rec.outcome === 'Directional Hit'
-                              ? 'bg-[#48D9E8]/85'
-                              : 'bg-emerald-500/85'
-                        }`}
-                      />
-                    </div>
-                    <span className="font-mono-tabular text-[9px] text-[#6E7D96] dark:text-[#697790]">
-                      {rec.symbol.slice(0, 5)}
-                    </span>
-                  </div>
-                );
-              })}
+            <div className="mt-4">
+              <svg
+                viewBox="0 0 320 180"
+                className="h-44 w-full"
+                role="img"
+                aria-label="Calibration reliability diagram comparing stated confidence to realized hit rate"
+              >
+                <line x1="40" y1="150" x2="300" y2="150" stroke="#697790" strokeOpacity="0.4" />
+                <line x1="40" y1="15" x2="40" y2="150" stroke="#697790" strokeOpacity="0.4" />
+                {/* Ideal diagonal */}
+                <line
+                  x1="40"
+                  y1="150"
+                  x2="300"
+                  y2="15"
+                  stroke="#4CA5FF"
+                  strokeDasharray="4 4"
+                  strokeOpacity="0.65"
+                />
+                <text x="296" y="28" textAnchor="end" className="fill-[#6E7D96] text-[9px]">
+                  Perfect calibration
+                </text>
+                {calibration.bins.map((bin) => {
+                  if (bin.realizedHitRatePct === null) return null;
+                  const x = 40 + (bin.midpointPct / 100) * 260;
+                  const y = 150 - (bin.realizedHitRatePct / 100) * 135;
+                  return (
+                    <g key={bin.label}>
+                      <circle cx={x} cy={y} r={5} fill="#F16BC8" />
+                      <text x={x} y={y - 8} textAnchor="middle" className="fill-[#F16BC8] text-[9px] font-mono-tabular">
+                        n={bin.count}
+                      </text>
+                    </g>
+                  );
+                })}
+                <text x="170" y="172" textAnchor="middle" className="fill-[#6E7D96] text-[10px]">
+                  Stated confidence (%)
+                </text>
+              </svg>
             </div>
           </section>
         </div>
 
-        {/* Filter Bar + Log Table */}
-        <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 dark:border-[rgba(155,177,215,0.1)]">
-            <TabPillGuide
-              ariaLabel="Filter by forecast outcome"
-              value={outcomeFilter}
-              onChange={(v) =>
-                setOutcomeFilter(v as 'All' | 'Hit' | 'Directional Hit' | 'Missed')
-              }
-              options={[
-                { value: 'All', label: 'All Outcomes' },
-                { value: 'Hit', label: 'Hit' },
-                { value: 'Directional Hit', label: 'Dir. Hit' },
-                { value: 'Missed', label: 'Missed' },
-              ]}
-            />
-
-            <TabPillGuide
-              ariaLabel="Filter by forecast horizon"
-              value={horizonFilter}
-              onChange={(v) => setHorizonFilter(v as 'All' | PredictionHorizon)}
-              options={[
-                { value: 'All', label: 'All Horizons' },
-                { value: '1D', label: '1D' },
-                { value: '1W', label: '1W' },
-                { value: '1M', label: '1M' },
-              ]}
-            />
+        {/* Seed Reference Archive (Clearly Labelled) */}
+        <section className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+              Seed Reference Archive (Illustrative Only)
+            </h2>
+            <span className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
+              Separate from your immutable user ledger above
+            </span>
           </div>
 
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
-                <tr>
-                  <th className="pb-2.5 font-medium">Stock</th>
-                  <th className="pb-2.5 font-medium">Date</th>
-                  <th className="pb-2.5 font-medium">Horizon</th>
-                  <th className="pb-2.5 font-medium">Predicted</th>
-                  <th className="pb-2.5 font-medium">Actual</th>
-                  <th className="pb-2.5 text-right font-medium">Predicted Range</th>
-                  <th className="pb-2.5 text-right font-medium">Actual Price</th>
-                  <th className="pb-2.5 pl-4 font-medium">Outcome</th>
-                  <th className="pb-2.5 text-right font-medium">Abs Error</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.07)]">
-                {filtered.map((r) => (
-                  <tr
-                    key={r.id}
-                    className="hover:bg-[#EDF2FA]/55 dark:hover:bg-[#1A2942]/45"
-                  >
-                    <td className="py-2.5">
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/stocks/${r.symbol}`)}
-                        className="cursor-pointer font-semibold text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
-                      >
-                        {r.symbol}
-                      </button>
-                    </td>
-                    <td className="py-2.5 font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
-                      {r.predictionDate}
-                    </td>
-                    <td className="py-2.5 font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
-                      {r.horizon}
-                    </td>
-                    <td className="py-2.5">
-                      <DirectionIndicator direction={r.predictedDirection} compact />
-                    </td>
-                    <td className="py-2.5">
-                      <DirectionIndicator direction={r.actualDirection} compact />
-                    </td>
-                    <td className="py-2.5 text-right font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
-                      {formatINR(r.predictedLow, 0)} – {formatINR(r.predictedHigh, 0)}
-                    </td>
-                    <td className="py-2.5 text-right font-mono-tabular font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
-                      {formatINR(r.actualPrice)}
-                    </td>
-                    <td
-                      className={`py-2.5 pl-4 font-semibold ${
-                        r.outcome === 'Missed'
-                          ? 'text-rose-600 dark:text-rose-400'
-                          : r.outcome === 'Directional Hit'
-                            ? 'text-teal-700 dark:text-[#48D9E8]'
-                            : 'text-emerald-600 dark:text-emerald-400'
-                      }`}
-                    >
-                      {r.outcome}
-                    </td>
-                    <td className="py-2.5 text-right font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
-                      {r.errorPct.toFixed(2)}%
-                    </td>
+          <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { label: 'Sample Records', value: String(metrics.total) },
+              { label: 'Directional Hits', value: `${metrics.dirHits} / ${metrics.total}` },
+              { label: 'Sample Dir. Acc', value: `${metrics.dirAccuracy}%`, highlight: true },
+              { label: 'Range Coverage', value: `${metrics.intervalCoverage}%` },
+              { label: 'Mean Abs Error', value: `₹${metrics.mae}` },
+              { label: 'RMSE', value: `₹${metrics.rmse}` },
+            ].map((kpi) => (
+              <div
+                key={kpi.label}
+                className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]"
+              >
+                <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">{kpi.label}</div>
+                <div
+                  className={`mt-1 font-mono-tabular text-lg font-bold ${
+                    kpi.highlight
+                      ? 'text-[#3478F6] dark:text-[#4CA5FF]'
+                      : 'text-[#0A1020] dark:text-[#F5F7FF]'
+                  }`}
+                >
+                  {kpi.value}
+                </div>
+              </div>
+            ))}
+          </section>
+
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <ModelPerformanceTimelineChart records={sampleRecords} />
+          </section>
+
+          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 dark:border-[rgba(155,177,215,0.1)]">
+              <TabPillGuide
+                ariaLabel="Filter by forecast outcome"
+                value={outcomeFilter}
+                onChange={(v) =>
+                  setOutcomeFilter(v as 'All' | 'Hit' | 'Directional Hit' | 'Missed')
+                }
+                options={[
+                  { value: 'All', label: 'All Outcomes' },
+                  { value: 'Hit', label: 'Hit' },
+                  { value: 'Directional Hit', label: 'Dir. Hit' },
+                  { value: 'Missed', label: 'Missed' },
+                ]}
+              />
+
+              <TabPillGuide
+                ariaLabel="Filter by forecast horizon"
+                value={horizonFilter}
+                onChange={(v) => setHorizonFilter(v as 'All' | PredictionHorizon)}
+                options={[
+                  { value: 'All', label: 'All Horizons' },
+                  { value: '1D', label: '1D' },
+                  { value: '1W', label: '1W' },
+                  { value: '1M', label: '1M' },
+                ]}
+              />
+            </div>
+
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="border-b border-[rgba(11,16,32,0.08)] text-[#6E7D96] dark:border-[rgba(155,177,215,0.1)] dark:text-[#697790]">
+                  <tr>
+                    <th className="pb-2.5 font-medium">Stock</th>
+                    <th className="pb-2.5 font-medium">Date</th>
+                    <th className="pb-2.5 font-medium">Horizon</th>
+                    <th className="pb-2.5 font-medium">Predicted</th>
+                    <th className="pb-2.5 font-medium">Actual</th>
+                    <th className="pb-2.5 text-right font-medium">Predicted Range</th>
+                    <th className="pb-2.5 text-right font-medium">Actual Price</th>
+                    <th className="pb-2.5 pl-4 font-medium">Outcome</th>
+                    <th className="pb-2.5 text-right font-medium">Abs Error</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[rgba(11,16,32,0.06)] dark:divide-[rgba(155,177,215,0.07)]">
+                  {filtered.map((r) => (
+                    <tr
+                      key={r.id}
+                      className="hover:bg-[#EDF2FA]/55 dark:hover:bg-[#1A2942]/45"
+                    >
+                      <td className="py-2.5">
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/stocks/${r.symbol}`)}
+                          className="cursor-pointer font-semibold text-[#3478F6] hover:underline dark:text-[#4CA5FF]"
+                        >
+                          {r.symbol}
+                        </button>
+                      </td>
+                      <td className="py-2.5 font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
+                        {r.predictionDate}
+                      </td>
+                      <td className="py-2.5 font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
+                        {r.horizon}
+                      </td>
+                      <td className="py-2.5">
+                        <DirectionIndicator direction={r.predictedDirection} compact />
+                      </td>
+                      <td className="py-2.5">
+                        <DirectionIndicator direction={r.actualDirection} compact />
+                      </td>
+                      <td className="py-2.5 text-right font-mono-tabular text-[#465570] dark:text-[#A5B1C7]">
+                        {formatINR(r.predictedLow, 0)} - {formatINR(r.predictedHigh, 0)}
+                      </td>
+                      <td className="py-2.5 text-right font-mono-tabular font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                        {formatINR(r.actualPrice)}
+                      </td>
+                      <td
+                        className={`py-2.5 pl-4 font-semibold ${
+                          r.outcome === 'Missed'
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : r.outcome === 'Directional Hit'
+                              ? 'text-teal-700 dark:text-[#48D9E8]'
+                              : 'text-emerald-600 dark:text-emerald-400'
+                        }`}
+                      >
+                        {r.outcome}
+                      </td>
+                      <td className="py-2.5 text-right font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
+                        {r.errorPct.toFixed(2)}%
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </section>
       </div>
     </PageTransition>

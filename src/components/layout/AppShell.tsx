@@ -33,6 +33,8 @@ import {
   useMotionEnabled,
 } from '../motion/MotionPrimitives';
 import { BrandLogo } from '../ui/BrandLogo';
+import { DataSourceBadge } from '../ui/DataSourceBadge';
+import { GuidedTour } from '../ui/GuidedTour';
 import { CommandPalette } from './CommandPalette';
 
 interface NavGroup {
@@ -268,7 +270,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   Aarav Mehta
                 </div>
                 <div className="truncate text-[10px] text-[#6E7D96] dark:text-[#697790]">
-                  Simulated Demo
+                  NSE Research Workspace
                 </div>
               </div>
             )}
@@ -346,12 +348,17 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
           <div className="flex items-center gap-2 sm:gap-2.5">
             <div className="hidden md:flex items-center gap-2 text-xs text-[#6E7D96] dark:text-[#697790] whitespace-nowrap">
-              <span>NSE {overview.sessionStatus} · Simulated Demo</span>
-              <span aria-hidden="true">/</span>
+              <div data-tour="data-source">
+                <DataSourceBadge />
+              </div>
+              <span className="hidden xl:inline text-[11px]">NSE {overview.sessionStatus}</span>
+              <span aria-hidden="true" className="hidden xl:inline">/</span>
               <button
                 type="button"
+                data-tour="command-bar"
                 onClick={() => setCommandOpen(true)}
-                className="cursor-pointer font-mono-tabular text-[11px] text-[#465570] hover:text-[#3478F6] dark:text-[#A5B1C7] dark:hover:text-[#4CA5FF]"
+                aria-label="Open command bar"
+                className="cursor-pointer rounded-md border border-[rgba(11,16,32,0.12)] px-1.5 py-0.5 font-mono-tabular text-[11px] text-[#465570] transition-colors hover:border-[#3478F6]/50 hover:text-[#3478F6] dark:border-[rgba(155,177,215,0.16)] dark:text-[#A5B1C7] dark:hover:text-[#4CA5FF]"
               >
                 ⌘K
               </button>
@@ -484,7 +491,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                     Aarav Mehta
                   </div>
                   <div className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
-                    Simulated Research Session
+                    Research Analyst Session
                   </div>
                 </div>
                 <button
@@ -525,9 +532,20 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-5 sm:px-6 lg:px-8">
           {children}
         </main>
+
+        <footer className="border-t border-[rgba(11,16,32,0.08)] bg-white/60 px-4 py-3 text-center text-[11px] text-[#6E7D96] sm:px-6 dark:border-[rgba(155,177,215,0.1)] dark:bg-[#070A12]/60 dark:text-[#697790]">
+          <span>
+            Educational research tool. Not investment advice. Not SEBI-registered.
+          </span>
+          <span className="mx-2 hidden sm:inline" aria-hidden="true">·</span>
+          <span className="block sm:inline mt-0.5 sm:mt-0">
+            Verify prices and disclosures with official NSE/BSE filings before making financial decisions.
+          </span>
+        </footer>
       </div>
 
       <CommandPalette />
+      <GuidedTour />
       <ToastViewport />
     </div>
   );

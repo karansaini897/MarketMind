@@ -1,7 +1,8 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Sparkles } from 'lucide-react';
 import {
+  fetchStockHistoryWithMeta,
   getModelComparison,
   getPredictionHistory,
   getPredictions,
@@ -9,7 +10,13 @@ import {
   getStockHistory,
   getStockList,
 } from '../services/marketService';
-import type { ChartStyle, TimeRange } from '../types/market';
+import {
+  requestExplainMove,
+  type ExplainMoveData,
+  type GroundedSource,
+} from '../services/analystService';
+import type { CandlePoint, ChartStyle, TimeRange } from '../types/market';
+import type { DataSourceMeta } from '../types/dataSource';
 import {
   formatCompactVolume,
   formatINR,
@@ -24,9 +31,10 @@ import {
 } from '../components/motion/MotionPrimitives';
 import { FinancialChart, type IndicatorToggles } from '../components/charts/FinancialChart';
 import { PredictionFanChart } from '../components/charts/DataVisuals';
+import { ExplainMoveDrawer } from '../components/analyst/ExplainMoveDrawer';
+import { DataSourceBadge } from '../components/ui/DataSourceBadge';
 import {
   AISignalTag,
-  DemoDisclosure,
   DirectionIndicator,
   InfoTooltip,
   SignedDeltaText,
@@ -36,11 +44,7 @@ import { useApp } from '../context/AppContext';
 export const StockDetailPage: React.FC = () => {
   const { symbol = 'RELIANCE' } = useParams();
   const navigate = useNavigate();
-  const { isWatchlisted, toggleWatchlist, preferences } = useApp();
-
-  const details = useMemo(() => getStockDetails(symbol), [symbol]);
-  const { stock, indicators, news, risk } = details;
-  const allStocks = useMemo(() => getStockList(), []);
+  const { isWatchlisted, toggleWatchlist, preferences, dataSource } = useApp();
 
   const [range, setRange] = useState<TimeRange>('6M');
   const [chartStyle, setChartStyle] = useState<ChartStyle>('candlestick');
@@ -51,17 +55,104 @@ export const StockDetailPage: React.FC = () => {
     volume: true,
   });
 
-  const candles = useMemo(
-    () => getStockHistory(stock.symbol, range),
-    [stock.symbol, range]
+  const [liveCandles, setLiveCandles] = useState<CandlePoint[] | null>(null);
+  const [historyMeta, setHistoryMeta] = useState<DataSourceMeta | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [selectedCandle, setSelectedCandle] = useState<CandlePoint | null>(null);
+  const [explainLoading, setExplainLoading] = useState(false);
+  const [explainError, setExplainError] = useState<string | null>(null);
+  const [explainData, setExplainData] = useState<ExplainMoveData | null>(null);
+  const [explainSources, setExplainSources] = useState<GroundedSource[]>([]);
+  const [explainCached, setExplainCached] = useState(false);
+
+  const details = useMemo(
+    () => getStockDetails(symbol),
+    // Re-evaluate when live quotes hydrate or live history updates the map
+    [symbol, dataSource.source, dataSource.asOf, liveCandles]
   );
+  const { stock, indicators, news, risk } = details;
+  const allStocks = useMemo(() => getStockList(), [dataSource.source, dataSource.asOf]);
+
+  useEffect(() => {
+    let active = true;
+    setLiveCandles(null);
+    setHistoryMeta(null);
+    fetchStockHistoryWithMeta(stock.symbol, range).then((res) => {
+      if (!active) return;
+      if (res.candles.length >= 5) {
+        setLiveCandles(res.candles);
+        setHistoryMeta(res.meta);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [stock.symbol, range]);
+
+  const candles = useMemo(
+    () => liveCandles ?? getStockHistory(stock.symbol, range),
+    [liveCandles, stock.symbol, range]
+  );
+
+  const activeMeta = historyMeta ?? details.meta;
+  const isLiveOrDelayed = activeMeta.source !== 'demo';
+
+  const runExplain = useCallback(
+    async (candle: CandlePoint) => {
+      setSelectedCandle(candle);
+      setDrawerOpen(true);
+      setExplainLoading(true);
+      setExplainError(null);
+      setExplainData(null);
+      setExplainSources([]);
+      setExplainCached(false);
+
+      const idx = candles.findIndex((c) => c.time === candle.time);
+      const prevClose = idx > 0 ? candles[idx - 1].close : candle.open;
+      const changePct = prevClose > 0 ? Number((((candle.close - prevClose) / prevClose) * 100).toFixed(2)) : 0;
+
+      const res = await requestExplainMove({
+        symbol: stock.symbol,
+        companyName: stock.name,
+        sector: stock.sector,
+        date: candle.time,
+        rangeLabel: `${candle.time} daily session`,
+        candle: {
+          open: candle.open,
+          high: candle.high,
+          low: candle.low,
+          close: candle.close,
+          volume: candle.volume,
+          prevClose,
+          changePct,
+        },
+        technicals: {
+          sma20: indicators.sma20,
+          ema50: indicators.ema50,
+          rsi14: indicators.rsi14,
+          atr14: indicators.atr14,
+        },
+      });
+
+      setExplainLoading(false);
+      if (res.ok) {
+        setExplainData(res.data);
+        setExplainSources(res.sources ?? []);
+        setExplainCached(Boolean(res.cached));
+      } else {
+        setExplainError(res.error);
+      }
+    },
+    [candles, stock.symbol, stock.name, stock.sector, indicators]
+  );
+
   const prediction = useMemo(
     () => getPredictions(stock.symbol, preferences.defaultHorizon),
-    [stock.symbol, preferences.defaultHorizon]
+    [stock.symbol, stock.price, preferences.defaultHorizon, liveCandles]
   );
   const models = useMemo(
     () => getModelComparison(stock.symbol, preferences.defaultHorizon),
-    [stock.symbol, preferences.defaultHorizon]
+    [stock.symbol, stock.price, preferences.defaultHorizon, liveCandles]
   );
   const stockHistoryLogs = useMemo(
     () => getPredictionHistory().filter((h) => h.symbol === stock.symbol),
@@ -96,7 +187,21 @@ export const StockDetailPage: React.FC = () => {
             <ArrowLeft className="h-3.5 w-3.5" />
             Back to Stock Explorer
           </button>
-          <DemoDisclosure compact />
+          <div className="flex flex-wrap items-center gap-2">
+            <DataSourceBadge override={historyMeta ?? details.meta} />
+            <button
+              type="button"
+              data-tour="ai-analyst"
+              onClick={() => {
+                const latest = candles[candles.length - 1];
+                if (latest) void runExplain(latest);
+              }}
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-[#F16BC8]/45 bg-[#F16BC8]/12 px-3 text-xs font-semibold text-[#B41E8A] transition-colors hover:bg-[#F16BC8]/20 whitespace-nowrap dark:text-[#F16BC8]"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Why did this move?
+            </button>
+          </div>
         </div>
 
         {/* Research Terminal Masthead */}
@@ -128,7 +233,7 @@ export const StockDetailPage: React.FC = () => {
 
             <div className="flex flex-col items-start lg:items-end">
               <div className="text-[11px] text-[#6E7D96] dark:text-[#697790]">
-                Simulated Last Close
+                Last Close ({activeMeta.source.toUpperCase()})
               </div>
               <div className="mt-0.5 font-mono-tabular text-2xl font-bold text-[#0A1020] dark:text-[#F5F7FF]">
                 {formatINR(stock.price)}
@@ -147,7 +252,7 @@ export const StockDetailPage: React.FC = () => {
           <div className="mt-4 grid grid-cols-2 gap-4 border-t border-[rgba(11,16,32,0.08)] pt-4 text-xs sm:grid-cols-3 lg:grid-cols-6 dark:border-[rgba(155,177,215,0.12)]">
             <div className="col-span-2 sm:col-span-1">
               <div className="flex justify-between text-[11px] text-[#6E7D96] dark:text-[#697790]">
-                <span>52W Range (Sim)</span>
+                <span>{isLiveOrDelayed ? '52W Range' : '52W Range (Sim)'}</span>
                 <span className="font-mono-tabular">{Math.round(rangePositionPct)}%</span>
               </div>
               <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-200 dark:bg-[#0B1020]">
@@ -257,7 +362,11 @@ export const StockDetailPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="mt-4">
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+            <span>Tip: Click any candle or bar on the chart to explain that session with Gemini Search grounding.</span>
+          </div>
+
+          <div className="mt-2">
             <FinancialChart
               candles={candles}
               chartStyle={chartStyle}
@@ -265,6 +374,7 @@ export const StockDetailPage: React.FC = () => {
               height={370}
               isCurrency
               label={`${stock.symbol} interactive chart`}
+              onCandleClick={(c) => void runExplain(c)}
             />
           </div>
         </section>
@@ -342,11 +452,11 @@ export const StockDetailPage: React.FC = () => {
                   <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                     AI Prediction ({preferences.defaultHorizon} Horizon)
                   </h2>
-                  <AISignalTag label="Simulated Cone" compact />
+                  <AISignalTag label="Volatility Range" compact />
                 </div>
                 <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-                  Central target {formatINR(prediction.centralTarget)} · Uncertainty range{' '}
-                  {formatINR(prediction.expectedLow)} – {formatINR(prediction.expectedHigh)}
+                  Realized volatility band (not a price target): {formatINR(prediction.expectedLow)} to{' '}
+                  {formatINR(prediction.expectedHigh)}
                 </p>
               </div>
               <button
@@ -577,6 +687,28 @@ export const StockDetailPage: React.FC = () => {
           </section>
         </div>
       </div>
+
+      <ExplainMoveDrawer
+        open={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+        symbol={stock.symbol}
+        companyName={stock.name}
+        candle={selectedCandle}
+        changePct={(() => {
+          if (!selectedCandle) return undefined;
+          const i = candles.findIndex((c) => c.time === selectedCandle.time);
+          const prev = i > 0 ? candles[i - 1].close : selectedCandle.open;
+          return prev > 0 ? Number((((selectedCandle.close - prev) / prev) * 100).toFixed(2)) : 0;
+        })()}
+        loading={explainLoading}
+        error={explainError}
+        data={explainData}
+        sources={explainSources}
+        cached={explainCached}
+        onRetry={() => {
+          if (selectedCandle) void runExplain(selectedCandle);
+        }}
+      />
     </PageTransition>
   );
 };

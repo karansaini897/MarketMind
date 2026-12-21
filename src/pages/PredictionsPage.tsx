@@ -10,6 +10,12 @@ import {
 } from '../services/marketService';
 import type { PredictionHorizon } from '../types/market';
 import { detectModelDisagreement } from '../utils/analytics';
+import {
+  createLedgerEntry,
+  loadLocalLedger,
+  saveLocalLedger,
+  syncEntryToServerLedger,
+} from '../utils/ledger';
 import { formatINR, formatIndexValue, formatSignedPercent } from '../utils/formatters';
 import {
   ButtonToProgress,
@@ -21,7 +27,6 @@ import {
 import { PredictionFanChart, SignedAttributionChart } from '../components/charts/DataVisuals';
 import {
   AISignalTag,
-  DemoDisclosure,
   DirectionIndicator,
   SignedDeltaText,
 } from '../components/ui/SignalBadges';
@@ -97,10 +102,10 @@ export const PredictionsPage: React.FC = () => {
               <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
                 AI Predictions & Reasoning
               </h1>
-              <AISignalTag label="Simulated Forecast Engine" compact />
+              <AISignalTag label="Volatility-Based Range" compact />
             </div>
             <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
-              Probabilistic forecast intervals, illustrative model factor drivers, and conditional scenario bands for stocks or indices.
+              Realized volatility range cone (not a price target), factor attributions, and immutable ledger recording.
             </p>
           </div>
 
@@ -114,14 +119,14 @@ export const PredictionsPage: React.FC = () => {
               <optgroup label="Benchmark Indices">
                 {indices.map((idx) => (
                   <option key={idx.id} value={idx.symbol}>
-                    {idx.symbol} — {idx.name}
+                    {idx.symbol} · {idx.name}
                   </option>
                 ))}
               </optgroup>
               <optgroup label="NSE Equities">
                 {stocks.map((s) => (
                   <option key={s.symbol} value={s.symbol}>
-                    {s.symbol} — {s.name}
+                    {s.symbol} · {s.name}
                   </option>
                 ))}
               </optgroup>
@@ -140,16 +145,31 @@ export const PredictionsPage: React.FC = () => {
             />
 
             <ButtonToProgress
-              label="Run AI Analysis"
-              runningLabel="Simulating"
-              doneLabel="Analysis Ready"
+              label="Save to Ledger"
+              runningLabel="Locking"
+              doneLabel="Locked"
               icon={<Sparkles className="h-3.5 w-3.5" />}
               onRun={() => {
                 setEvalCount((c) => c + 1);
+                const entry = createLedgerEntry({
+                  symbol: prediction.symbol,
+                  horizon,
+                  priceAtCreation: prediction.currentPrice,
+                  direction: prediction.predictedDirection,
+                  rangeLow: prediction.expectedLow,
+                  rangeHigh: prediction.expectedHigh,
+                  statedConfidencePct: prediction.directionalProbability,
+                  modelId: 'volatility-cone-v1',
+                });
+                const existing = loadLocalLedger();
+                if (!existing.some((e) => e.hash === entry.hash)) {
+                  saveLocalLedger([entry, ...existing]);
+                  void syncEntryToServerLedger(entry);
+                }
                 pushToast({
                   type: 'success',
-                  title: `Simulated ${symbol} (${horizon}) inference updated`,
-                  description: 'Recomputed technical, regime, and sentiment attributions.',
+                  title: `Locked ${prediction.symbol} (${horizon}) in Ledger`,
+                  description: `Hash ${entry.hash.slice(0, 8)} · Matures ${entry.maturityDate}`,
                 });
               }}
             />
@@ -231,13 +251,12 @@ export const PredictionsPage: React.FC = () => {
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
                 <div>
                   <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
-                    Historical Price (Blue) vs Projected AI Uncertainty Cone (Pink)
+                    Historical Price (Blue) vs Volatility-Based Range Cone (Pink)
                   </h2>
                   <p className="text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-                    Illustrative dispersion envelope — never a guaranteed future path.
+                    Derived from 60-day realized daily stdev scaled by sqrt(horizon). Volatility-based range, not a price target.
                   </p>
                 </div>
-                <DemoDisclosure compact />
               </div>
 
               <div className="mt-4">
@@ -255,7 +274,7 @@ export const PredictionsPage: React.FC = () => {
                 Confidence & Model Alignment
               </h2>
               <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-                Measures cross-feature & cross-architecture alignment — never profit probability.
+                Measures cross-feature alignment across realized volatility, never profit probability.
               </p>
 
               <div className="mt-4 rounded-xl border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/70 p-4 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]">

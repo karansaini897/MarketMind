@@ -180,7 +180,7 @@ export const MarketsPage: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 dark:border-[rgba(155,177,215,0.12)]">
               <div>
                 <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
-                  {activeIndex.symbol} — {activeIndex.name}
+                  {activeIndex.symbol} · {activeIndex.name}
                 </h2>
                 <div className="mt-1 flex flex-wrap items-center gap-3 text-xs">
                   <span className="font-mono-tabular text-lg font-bold text-[#0A1020] dark:text-[#F5F7FF]">
