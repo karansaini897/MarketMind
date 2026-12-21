@@ -254,3 +254,59 @@ export function requestMatchExplain(payload: {
 }): Promise<AnalystResponse<MatchExplainData>> {
   return postJson<MatchExplainData>('/api/analyst/match-explain', payload, 18_000);
 }
+
+export interface UncertaintyRewriteData {
+  sentence: string;
+  source: 'ai' | 'local';
+}
+
+export function requestUncertaintySummary(payload: {
+  symbol: string;
+  breakdown: Record<string, unknown>;
+  localSentence: string;
+}): Promise<AnalystResponse<UncertaintyRewriteData>> {
+  return postJson<UncertaintyRewriteData>('/api/analyst/uncertainty-summary', payload, 14_000);
+}
+
+export interface GroundedNewsArticle {
+  title: string;
+  source: string;
+  url: string;
+  publishedAt: string;
+}
+
+export interface GroundedNewsResponse {
+  items: GroundedNewsArticle[];
+  source: 'live' | 'sample';
+  symbol: string | null;
+  fetchedAt: string;
+  reason?: string;
+  cached?: boolean;
+}
+
+export async function fetchGroundedNews(symbol?: string): Promise<GroundedNewsResponse> {
+  const qs = symbol ? `?symbol=${encodeURIComponent(symbol.trim().toUpperCase())}` : '';
+  try {
+    const res = await fetch(`/api/news${qs}`);
+    const payload = (await res.json().catch(() => null)) as GroundedNewsResponse | null;
+    if (!res.ok || !payload || !Array.isArray(payload.items)) {
+      return {
+        items: [],
+        source: 'sample',
+        symbol: symbol ?? null,
+        fetchedAt: new Date().toISOString(),
+        reason: 'News endpoint unavailable. Showing Sample feed.',
+      };
+    }
+    return payload;
+  } catch {
+    return {
+      items: [],
+      source: 'sample',
+      symbol: symbol ?? null,
+      fetchedAt: new Date().toISOString(),
+      reason: 'Unable to reach /api/news. Showing Sample feed.',
+    };
+  }
+}
+

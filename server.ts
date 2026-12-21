@@ -7,6 +7,7 @@ import { createAnalystRouter } from './server/analystRoutes';
 import { isGeminiConfigured, GEMINI_MODEL } from './server/geminiClient';
 import { createLedgerRouter } from './server/ledgerStore';
 import { createMarketRouter } from './server/marketRoutes';
+import { createNewsRouter } from './server/newsRoutes';
 import { createRateLimiter } from './server/rateLimiter';
 
 const PORT = Number(process.env.PORT) || 3000;
@@ -56,6 +57,12 @@ async function bootstrap() {
     '/api/ledger',
     createRateLimiter({ windowMs: 60_000, maxRequests: 40, keyPrefix: 'ledger' }),
     createLedgerRouter()
+  );
+
+  app.use(
+    '/api/news',
+    createRateLimiter({ windowMs: 60_000, maxRequests: 30, keyPrefix: 'news' }),
+    createNewsRouter()
   );
 
   // Unknown API route returns consistent JSON error shape

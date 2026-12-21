@@ -33,6 +33,15 @@ import {
 } from '../components/motion/MotionPrimitives';
 import { FinancialChart, type IndicatorToggles } from '../components/charts/FinancialChart';
 import { PredictionFanChart } from '../components/charts/DataVisuals';
+import { SentimentOverlayBar } from '../components/charts/SentimentOverlayBar';
+import {
+  getSentimentsForSymbol,
+  normalizeDateKey,
+  partitionCachedHeadlines,
+  upsertSentiments,
+} from '../services/sentiment/sentimentStore';
+import { defaultSentimentProvider } from '../services/sentiment/geminiSentimentProvider';
+import type { HeadlineInput, ScoredSentiment } from '../services/sentiment/types';
 import { ExplainMoveDrawer } from '../components/analyst/ExplainMoveDrawer';
 import { DataSourceBadge } from '../components/ui/DataSourceBadge';
 import {
@@ -74,6 +83,50 @@ export const StockDetailPage: React.FC = () => {
   );
   const { stock, indicators, news, risk } = details;
   const allStocks = useMemo(() => getStockList(), [dataSource.source, dataSource.asOf]);
+
+  const [sentimentScoring, setSentimentScoring] = useState(false);
+  const [sentimentError, setSentimentError] = useState<string | null>(null);
+  const [cachedSymbolSentiments, setCachedSymbolSentiments] = useState<ScoredSentiment[]>(() =>
+    getSentimentsForSymbol(stock.symbol)
+  );
+
+  useEffect(() => {
+    setCachedSymbolSentiments(getSentimentsForSymbol(stock.symbol));
+    setSentimentError(null);
+  }, [stock.symbol]);
+
+  const headlineInputs: HeadlineInput[] = useMemo(
+    () =>
+      news.map((n) => ({
+        id: n.id,
+        symbol: stock.symbol,
+        sector: stock.sector,
+        date: normalizeDateKey(n.timestamp),
+        headline: n.headline,
+        summary: n.summary,
+        source: n.source,
+      })),
+    [news, stock.symbol, stock.sector]
+  );
+
+  const sentimentPartition = useMemo(
+    () => partitionCachedHeadlines(headlineInputs),
+    [headlineInputs, cachedSymbolSentiments]
+  );
+
+  const handleScoreStockHeadlines = useCallback(async () => {
+    if (sentimentPartition.uncached.length === 0) return;
+    setSentimentScoring(true);
+    setSentimentError(null);
+    const res = await defaultSentimentProvider.scoreBatch(sentimentPartition.uncached);
+    setSentimentScoring(false);
+    if (res.ok) {
+      upsertSentiments(res.items);
+      setCachedSymbolSentiments(getSentimentsForSymbol(stock.symbol));
+    } else {
+      setSentimentError(res.error);
+    }
+  }, [sentimentPartition.uncached, stock.symbol]);
 
   useEffect(() => {
     let active = true;
@@ -380,6 +433,16 @@ export const StockDetailPage: React.FC = () => {
               onCandleClick={(c) => void runExplain(c)}
             />
           </div>
+
+          <SentimentOverlayBar
+            symbol={stock.symbol}
+            scoredItems={cachedSymbolSentiments}
+            totalHeadlineCount={headlineInputs.length}
+            unscoredCount={sentimentPartition.uncached.length}
+            scoring={sentimentScoring}
+            scoreError={sentimentError}
+            onScoreHeadlines={() => void handleScoreStockHeadlines()}
+          />
         </section>
 
         {/* Technical Indicators Grid */}

@@ -185,6 +185,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                   <NavLink
                     key={item.to}
                     to={item.to}
+                    data-tour={item.to === '/stockmatch' ? 'nav-stockmatch' : undefined}
                     onClick={() => setMobileNavOpen(false)}
                     title={sidebarCollapsed ? item.label : undefined}
                     className={({ isActive }) =>

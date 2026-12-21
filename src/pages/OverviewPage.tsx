@@ -5,6 +5,7 @@ import {
   fetchStockHistoryWithMeta,
   getIndexHistory,
   getMarketOverview,
+  getNewsFeed,
   getSignalsWorthWatching,
   getStockList,
 } from '../services/marketService';
@@ -36,6 +37,9 @@ import {
   SentimentTimelineChart,
   Sparkline,
 } from '../components/charts/DataVisuals';
+import { SectorSentimentHeatmap } from '../components/charts/SectorSentimentHeatmap';
+import { normalizeDateKey } from '../services/sentiment/sentimentStore';
+import type { HeadlineInput } from '../services/sentiment/types';
 import {
   AISignalTag,
   DirectionIndicator,
@@ -51,6 +55,24 @@ export const OverviewPage: React.FC = () => {
   const overview = getMarketOverview();
   const stocks = getStockList();
   const fallbackSignals = useMemo(() => getSignalsWorthWatching(), []);
+  const newsFeed = useMemo(() => getNewsFeed(), []);
+  const candidateHeadlines: HeadlineInput[] = useMemo(() => {
+    const expanded: HeadlineInput[] = [];
+    for (const art of newsFeed) {
+      const sym = art.relatedSymbols[0] ?? 'NIFTY';
+      const sec = art.affectedSectors[0] ?? overview.sectors[0].name;
+      expanded.push({
+        id: art.id,
+        symbol: sym,
+        sector: sec,
+        date: normalizeDateKey(art.timestamp),
+        headline: art.headline,
+        summary: art.summary,
+        source: art.source,
+      });
+    }
+    return expanded.slice(0, 20);
+  }, [newsFeed, overview.sectors]);
 
   const [selectedIndexId, setSelectedIndexId] = useState(preferences.defaultIndexId || 'nifty50');
   const [range, setRange] = useState<TimeRange>('3M');
@@ -393,7 +415,10 @@ export const OverviewPage: React.FC = () => {
             </SignalSweepPanel>
 
             {/* Signals Worth Watching */}
-            <section className="flex-1 rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
+            <section
+              data-tour="signals-panel"
+              className="flex-1 rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]"
+            >
               <div className="flex items-center justify-between border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
                 <div>
                   <h2 className="font-display text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
@@ -653,6 +678,11 @@ export const OverviewPage: React.FC = () => {
             </div>
           </section>
         </div>
+
+        <SectorSentimentHeatmap
+          sectors={overview.sectors.map((s) => s.name)}
+          candidateHeadlines={candidateHeadlines}
+        />
       </div>
     </PageTransition>
   );

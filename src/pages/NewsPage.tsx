@@ -1,8 +1,19 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, HelpCircle, Newspaper, RefreshCw, Sparkles } from 'lucide-react';
-import { getMarketOverview, getNewsFeed } from '../services/marketService';
-import { requestNewsSentiment, type NewsSentimentItem } from '../services/analystService';
+import { AlertTriangle, CheckCircle2, ExternalLink, HelpCircle, Newspaper, RefreshCw, Sparkles } from 'lucide-react';
+import { getMarketOverview, getNewsFeed, getStockList } from '../services/marketService';
+import {
+  fetchGroundedNews,
+  type GroundedNewsArticle,
+  type NewsSentimentItem,
+} from '../services/analystService';
+import {
+  getAllCachedSentiments,
+  normalizeDateKey,
+  partitionCachedHeadlines,
+  upsertSentiments,
+} from '../services/sentiment/sentimentStore';
+import { defaultSentimentProvider } from '../services/sentiment/geminiSentimentProvider';
 import type { Direction, NewsArticle } from '../types/market';
 import { PageTransition, TabPillGuide } from '../components/motion/MotionPrimitives';
 import { EventImpactMap, SentimentTimelineChart } from '../components/charts/DataVisuals';
@@ -28,32 +39,92 @@ export const NewsPage: React.FC = () => {
   const { pushToast } = useApp();
   const articles = getNewsFeed();
   const overview = getMarketOverview();
+  const stocks = useMemo(() => getStockList(), []);
 
   const initialId = searchParams.get('article') ?? articles[0].id;
+  const [symbolFilter, setSymbolFilter] = useState(searchParams.get('symbol')?.toUpperCase() ?? '');
+  const [liveNews, setLiveNews] = useState<GroundedNewsArticle[]>([]);
+  const [feedSource, setFeedSource] = useState<'live' | 'sample'>('sample');
+  const [feedNote, setFeedNote] = useState<string | null>(null);
+  const [liveLoading, setLiveLoading] = useState(false);
+
   const [category, setCategory] = useState<'All' | NewsArticle['category']>('All');
   const [sentimentFilter, setSentimentFilter] = useState<'All' | Direction>('All');
   const [selectedId, setSelectedId] = useState(initialId);
   const [scoring, setScoring] = useState(false);
   const [scoreError, setScoreError] = useState<string | null>(null);
-  const [aiScores, setAiScores] = useState<Record<string, NewsSentimentItem>>({});
+  const [aiScores, setAiScores] = useState<Record<string, NewsSentimentItem>>(() => {
+    const map: Record<string, NewsSentimentItem> = {};
+    for (const item of getAllCachedSentiments()) {
+      map[item.id] = {
+        id: item.id,
+        score: item.score,
+        label: item.label,
+        rationale: item.rationale,
+        entities: item.entities,
+      };
+    }
+    return map;
+  });
+
+  useEffect(() => {
+    let active = true;
+    setLiveLoading(true);
+    fetchGroundedNews(symbolFilter || undefined).then((res) => {
+      if (!active) return;
+      setLiveLoading(false);
+      setLiveNews(res.items);
+      setFeedSource(res.source);
+      setFeedNote(res.reason ?? null);
+    });
+    return () => {
+      active = false;
+    };
+  }, [symbolFilter]);
 
   const handleScoreWithGemini = async () => {
     setScoring(true);
     setScoreError(null);
-    const res = await requestNewsSentiment(
-      articles.map((a) => ({ id: a.id, headline: a.headline, summary: a.summary }))
-    );
+    const inputs = articles.map((a) => ({
+      id: a.id,
+      symbol: a.relatedSymbols[0] ?? 'NIFTY',
+      sector: a.affectedSectors[0],
+      date: normalizeDateKey(a.timestamp),
+      headline: a.headline,
+      summary: a.summary,
+      source: a.source,
+    }));
+    const { cached, uncached } = partitionCachedHeadlines(inputs);
+
+    if (uncached.length === 0) {
+      setScoring(false);
+      pushToast({
+        type: 'info',
+        title: 'All headlines already cached',
+        description: `Loaded ${cached.length} persisted sentiment scores without re-scoring.`,
+      });
+      return;
+    }
+
+    const res = await defaultSentimentProvider.scoreBatch(uncached);
     setScoring(false);
     if (res.ok) {
-      const next: Record<string, NewsSentimentItem> = {};
-      for (const item of res.data.items) {
-        next[item.id] = item;
+      upsertSentiments(res.items);
+      const next: Record<string, NewsSentimentItem> = { ...aiScores };
+      for (const item of [...cached, ...res.items]) {
+        next[item.id] = {
+          id: item.id,
+          score: item.score,
+          label: item.label,
+          rationale: item.rationale,
+          entities: item.entities,
+        };
       }
       setAiScores(next);
       pushToast({
         type: 'success',
         title: 'Gemini sentiment scoring complete',
-        description: `Scored ${res.data.items.length} headlines with rationale and entity tags.`,
+        description: `Scored ${res.items.length} new headlines (${cached.length} loaded from cache).`,
       });
     } else {
       setScoreError(res.error);
@@ -95,17 +166,35 @@ export const NewsPage: React.FC = () => {
         {/* Editorial Masthead */}
         <div className="flex flex-col justify-between gap-3 border-b border-[rgba(11,16,32,0.08)] pb-4 sm:flex-row sm:items-end dark:border-[rgba(155,177,215,0.12)]">
           <div>
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="font-display text-2xl font-bold tracking-tight text-[#0A1020] dark:text-[#F5F7FF]">
                 News & Event Intelligence
               </h1>
-              <AISignalTag label="Editorial Synthesis" compact />
+              <AISignalTag
+                label={feedSource === 'live' ? 'Live Grounded Feed' : 'Sample feed'}
+                compact
+              />
             </div>
             <p className="mt-1 text-sm text-[#465570] dark:text-[#A5B1C7]">
-              Sample briefings mapped across sector exposure; score live tone, rationales, and entities with Gemini.
+              {feedSource === 'live'
+                ? 'Verified headlines fetched via Google Search grounding alongside editorial transmission analysis.'
+                : 'Sample feed mapped across sector exposure; live grounded headlines appear automatically when available.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Filter live headlines by symbol"
+              value={symbolFilter}
+              onChange={(e) => setSymbolFilter(e.target.value)}
+              className="h-8 rounded-lg border border-[rgba(11,16,32,0.12)] bg-white px-2.5 text-xs font-medium text-[#0A1020] focus:border-[#3478F6] focus:outline-none dark:border-[rgba(155,177,215,0.15)] dark:bg-[#10182B] dark:text-[#F5F7FF]"
+            >
+              <option value="">All Market News</option>
+              {stocks.slice(0, 20).map((s) => (
+                <option key={s.symbol} value={s.symbol}>
+                  {s.symbol}
+                </option>
+              ))}
+            </select>
             <button
               type="button"
               onClick={() => void handleScoreWithGemini()}
@@ -126,6 +215,58 @@ export const NewsPage: React.FC = () => {
             AI unavailable: {scoreError} Showing baseline editorial sentiment labels.
           </div>
         )}
+
+        {/* Live Grounded Headlines Strip */}
+        <section
+          aria-label="Live grounded headlines"
+          className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-4 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="font-display text-sm font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
+                {symbolFilter ? `Headlines for ${symbolFilter}` : 'Market Headlines'}
+              </h2>
+              <span
+                className={`rounded border px-2 py-0.5 font-mono-tabular text-[10px] font-semibold ${
+                  feedSource === 'live'
+                    ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                    : 'border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                }`}
+              >
+                {feedSource === 'live' ? 'LIVE GROUNDED' : 'Sample feed'}
+              </span>
+            </div>
+            <span className="text-[11px] text-[#6E7D96] dark:text-[#A5B1C7]">
+              {liveLoading
+                ? 'Checking live grounded news...'
+                : feedSource === 'live'
+                  ? `${liveNews.length} verified URLs (30m cache)`
+                  : feedNote ?? 'No verified live URLs returned; showing Sample feed below.'}
+            </span>
+          </div>
+          {liveNews.length > 0 && (
+            <div className="mt-3 grid grid-cols-1 gap-2.5 md:grid-cols-2 lg:grid-cols-3">
+              {liveNews.map((item) => (
+                <a
+                  key={item.url}
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group rounded-lg border border-[rgba(11,16,32,0.08)] bg-[#EDF2FA]/50 p-3 text-xs transition-colors hover:border-[#3478F6]/50 dark:border-[rgba(155,177,215,0.12)] dark:bg-[#131E33]"
+                >
+                  <div className="flex items-start justify-between gap-2 font-semibold text-[#0A1020] group-hover:text-[#3478F6] dark:text-[#F5F7FF] dark:group-hover:text-[#4CA5FF]">
+                    <span className="line-clamp-2">{item.title}</span>
+                    <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-70" />
+                  </div>
+                  <div className="mt-1.5 flex items-center justify-between text-[10px] text-[#6E7D96] dark:text-[#A5B1C7]">
+                    <span className="truncate">{item.source}</span>
+                    <span className="font-mono-tabular shrink-0">{item.publishedAt}</span>
+                  </div>
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
 
         {/* Editorial Sentiment Ribbon + Macro Trend */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">

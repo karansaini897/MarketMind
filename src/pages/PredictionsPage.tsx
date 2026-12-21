@@ -5,10 +5,18 @@ import {
   getMarketIndices,
   getModelConsensus,
   getPredictions,
+  getStockHistory,
   getStockList,
   getTechnicalSnapshot,
 } from '../services/marketService';
+import { getMlMetrics } from '../services/providers/mlProvider';
 import { useMlArtifacts } from '../hooks/useMlArtifacts';
+import {
+  buildBaselineDriversFromContributions,
+  buildTopFeatureDrivers,
+  computeConfidenceBreakdown,
+} from '../utils/explainability';
+import { ForecastDriversPanel } from '../components/analyst/ForecastDriversPanel';
 import type { PredictionHorizon } from '../types/market';
 import {
   createLedgerEntry,
@@ -24,7 +32,7 @@ import {
   SkeletonHandoff,
   TabPillGuide,
 } from '../components/motion/MotionPrimitives';
-import { PredictionFanChart, SignedAttributionChart } from '../components/charts/DataVisuals';
+import { PredictionFanChart } from '../components/charts/DataVisuals';
 import {
   AISignalTag,
   DirectionIndicator,
@@ -83,6 +91,37 @@ export const PredictionsPage: React.FC = () => {
     () => consensus.models.find((m) => m.topFeatures.length > 0) ?? null,
     [consensus.models]
   );
+  const yearCandles = useMemo(
+    () => (matchedStock ? getStockHistory(matchedStock.symbol, '1Y') : []),
+    [matchedStock]
+  );
+  const translatedDrivers = useMemo(() => {
+    if (primaryMlWithFeatures && primaryMlWithFeatures.topFeatures.length > 0) {
+      return buildTopFeatureDrivers(primaryMlWithFeatures.topFeatures, 6);
+    }
+    return buildBaselineDriversFromContributions(prediction.contributions, 6);
+  }, [primaryMlWithFeatures, prediction.contributions]);
+
+  const confidenceBreakdown = useMemo(() => {
+    const metricsState = getMlMetrics();
+    const calibrationBins =
+      consensus.available && primaryMlWithFeatures && metricsState.metrics
+        ? metricsState.metrics.perModel?.[primaryMlWithFeatures.modelKey]?.[consensus.mlHorizon]
+            ?.calibration ?? null
+        : null;
+    const asOf =
+      consensus.available && primaryMlWithFeatures
+        ? primaryMlWithFeatures.asOf
+        : prediction.generationDate;
+    return computeConfidenceBreakdown({
+      probsUp: consensus.models.map((m) => m.probUp),
+      consensusProbUp: consensus.consensusProbUp,
+      candles: yearCandles,
+      calibrationBins,
+      asOf,
+    });
+  }, [consensus, primaryMlWithFeatures, yearCandles, prediction.generationDate, mlState.status]);
+
   const displayDirection = consensus.available && consensus.consensusDirection
     ? consensus.consensusDirection
     : prediction.predictedDirection;
@@ -389,63 +428,22 @@ export const PredictionsPage: React.FC = () => {
 
         {/* "Why this forecast?" Signed Attribution + Prediction Scenarios */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-7 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
-                  Why is the model predicting this?
-                </h2>
-                <p className="mt-1 text-xs text-[#6E7D96] dark:text-[#A5B1C7]">
-                  {primaryMlWithFeatures
-                    ? `${primaryMlWithFeatures.modelLabel} ${primaryMlWithFeatures.topFeatures.some((f) => f.signed) ? 'SHAP signed contributions' : 'feature importances (unsigned)'}.`
-                    : 'Deterministic volatility & technical factors behind the baseline range cone.'}
-                </p>
-              </div>
-              <AISignalTag
-                label={primaryMlWithFeatures ? (primaryMlWithFeatures.topFeatures.some((f) => f.signed) ? 'SHAP' : 'Importances') : 'Volatility Factors'}
-                compact
-              />
-            </div>
-
-            {primaryMlWithFeatures ? (
-              <div className="mt-4 space-y-2.5">
-                {primaryMlWithFeatures.topFeatures.map((feat) => {
-                  const isSigned = feat.signed !== false && feat.signedContribution !== 0;
-                  const maxImp = Math.max(0.01, ...primaryMlWithFeatures.topFeatures.map((f) => f.importance));
-                  const pct = Math.min(100, (feat.importance / maxImp) * 100);
-                  const positive = feat.signedContribution >= 0;
-                  return (
-                    <div key={feat.feature} className="grid grid-cols-[130px_1fr_72px] items-center gap-3 text-xs">
-                      <span className="truncate font-mono-tabular text-[#0A1020] dark:text-[#F5F7FF]">
-                        {feat.feature}
-                      </span>
-                      <div className="relative h-2.5 overflow-hidden rounded-full bg-slate-200 dark:bg-[#0B1020]">
-                        <div
-                          style={{ width: `${pct}%` }}
-                          className={`h-full rounded-full ${
-                            !isSigned
-                              ? 'bg-[#3478F6] dark:bg-[#4CA5FF]'
-                              : positive
-                                ? 'bg-emerald-500'
-                                : 'bg-rose-500'
-                          }`}
-                        />
-                      </div>
-                      <span className="text-right font-mono-tabular text-[11px] text-[#465570] dark:text-[#A5B1C7]">
-                        {isSigned
-                          ? `${positive ? '+' : ''}${feat.signedContribution.toFixed(4)}`
-                          : `${feat.importance.toFixed(4)}`}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="mt-4">
-                <SignedAttributionChart contributions={prediction.contributions} />
-              </div>
-            )}
-          </section>
+          <div className="lg:col-span-7">
+            <ForecastDriversPanel
+              symbol={prediction.symbol}
+              sourceLabel={
+                consensus.source === 'ml'
+                  ? 'ML Artifact'
+                  : consensus.source === 'ml-stale'
+                    ? 'ML (Stale)'
+                    : 'Rule Baseline'
+              }
+              isMlSource={Boolean(primaryMlWithFeatures)}
+              modelName={primaryMlWithFeatures?.modelLabel}
+              drivers={translatedDrivers}
+              breakdown={confidenceBreakdown}
+            />
+          </div>
 
           <section className="rounded-xl border border-[rgba(11,16,32,0.09)] bg-white p-5 lg:col-span-5 dark:border-[rgba(155,177,215,0.13)] dark:bg-[#10182B]">
             <h2 className="font-display text-base font-semibold text-[#0A1020] dark:text-[#F5F7FF]">

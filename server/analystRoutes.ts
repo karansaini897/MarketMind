@@ -20,6 +20,7 @@ import {
   parseAndValidateJson,
   PortfolioSummarySchema,
   ScenarioNarrativeSchema,
+  UncertaintySummarySchema,
 } from './analystSchemas';
 
 const analystCache = new TTLCache<{ data: unknown; sources?: GroundedSource[]; generatedAt: string }>({
@@ -832,6 +833,87 @@ export function createAnalystRouter(): Router {
       };
       const generatedAt = new Date().toISOString();
       res.json({ ...fallback, generatedAt, cached: false });
+    }
+  });
+
+  // 8. Uncertainty summary rewrite (strictly supplied numbers, local fallback)
+  router.post('/uncertainty-summary', async (req: Request, res: Response) => {
+    const body = req.body ?? {};
+    const breakdown = body.breakdown;
+    const localSentence = String(body.localSentence ?? '').trim().slice(0, 420);
+    const symbol = String(body.symbol ?? '').trim().toUpperCase().slice(0, 20);
+
+    if (!breakdown || typeof breakdown !== 'object' || localSentence.length < 10) {
+      res.status(400).json({
+        error: 'Computed breakdown object and localSentence are required.',
+        code: 'BAD_REQUEST',
+      });
+      return;
+    }
+
+    const cacheKey = hashCacheKey('uncertainty-summary', { symbol, localSentence });
+    const cached = analystCache.get(cacheKey);
+    if (cached) {
+      res.json({ ...(cached.data as object), generatedAt: cached.generatedAt, cached: true });
+      return;
+    }
+
+    try {
+      const ai = getGeminiClient();
+      const systemInstruction = [
+        ANALYST_BASE_SYSTEM_INSTRUCTION,
+        'Rewrite the provided uncertainty summary into ONE crisp, neutral, plain-language sentence (max 38 words).',
+        'Use ONLY the exact numbers present in the supplied breakdown and localSentence. Never add new figures, prices, forecasts, or trading advice.',
+        'Do not use em dashes.',
+      ].join('\n');
+
+      const prompt = [
+        `Symbol: ${symbol || 'Instrument'}`,
+        `Computed breakdown: ${JSON.stringify(breakdown)}`,
+        `Local baseline sentence: "${localSentence}"`,
+        'Return strict JSON: { "sentence": "<single crisp sentence>" }',
+      ].join('\n');
+
+      const validated = await callWithSingleRetry(async () => {
+        const interaction = await withTimeout(
+          ai.interactions.create({
+            model: GEMINI_MODEL,
+            input: prompt,
+            system_instruction: systemInstruction,
+            generation_config: { thinking_level: 'low' },
+            store: false,
+            response_format: {
+              type: 'text',
+              mime_type: 'application/json',
+              schema: {
+                type: 'object',
+                properties: {
+                  sentence: { type: 'string' },
+                },
+                required: ['sentence'],
+              },
+            },
+          }),
+          12_000,
+          'Uncertainty Summary'
+        );
+        return parseAndValidateJson(interaction.output_text, UncertaintySummarySchema);
+      });
+
+      const cleaned = {
+        sentence: stripEmDashes(validated.sentence),
+        source: 'ai' as const,
+      };
+      const generatedAt = new Date().toISOString();
+      analystCache.set(cacheKey, { data: cleaned, generatedAt }, GEMINI_TTL_MS);
+      res.json({ ...cleaned, generatedAt, cached: false });
+    } catch {
+      res.json({
+        sentence: stripEmDashes(localSentence),
+        source: 'local' as const,
+        generatedAt: new Date().toISOString(),
+        cached: false,
+      });
     }
   });
 

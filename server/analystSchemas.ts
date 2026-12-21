@@ -144,6 +144,63 @@ export const CommandActionSchema = z.discriminatedUnion('name', [
 
 export type CommandAction = z.infer<typeof CommandActionSchema>;
 
+export const UncertaintySummarySchema = z.object({
+  sentence: z.string().min(12).max(420),
+});
+
+export type UncertaintySummaryResponse = z.infer<typeof UncertaintySummarySchema>;
+
+export const GroundedNewsItemSchema = z.object({
+  title: z.string().min(4).max(240),
+  source: z.string().min(1).max(80),
+  url: z
+    .string()
+    .min(10)
+    .max(500)
+    .refine((val) => {
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    }, 'URL must be a valid http(s) address'),
+  publishedAt: z.string().min(4).max(60),
+});
+
+export const GroundedNewsListSchema = z.object({
+  items: z.array(GroundedNewsItemSchema).max(25),
+});
+
+export type GroundedNewsItem = z.infer<typeof GroundedNewsItemSchema>;
+
+/**
+ * Strictly validates news items and drops any entry missing a valid http(s) URL.
+ * When `allowedCitationUrls` is provided and non-empty, entries whose URL does
+ * not match a verified citation URL from Google Search grounding are dropped to
+ * prevent fabricated links.
+ */
+export function filterValidGroundedNews(
+  rawItems: unknown,
+  allowedCitationUrls?: Set<string>
+): GroundedNewsItem[] {
+  if (!Array.isArray(rawItems)) return [];
+  const seen = new Set<string>();
+  const valid: GroundedNewsItem[] = [];
+  for (const candidate of rawItems) {
+    const parsed = GroundedNewsItemSchema.safeParse(candidate);
+    if (!parsed.success) continue;
+    const item = parsed.data;
+    if (seen.has(item.url)) continue;
+    if (allowedCitationUrls && allowedCitationUrls.size > 0 && !allowedCitationUrls.has(item.url)) {
+      continue;
+    }
+    seen.add(item.url);
+    valid.push(item);
+  }
+  return valid;
+}
+
 export function parseAndValidateJson<T>(raw: string | undefined, schema: z.ZodType<T>): T {
   const trimmed = (raw ?? '').trim();
   if (!trimmed) {
@@ -156,3 +213,4 @@ export function parseAndValidateJson<T>(raw: string | undefined, schema: z.ZodTy
   const parsed: unknown = JSON.parse(cleaned);
   return schema.parse(parsed);
 }
+
