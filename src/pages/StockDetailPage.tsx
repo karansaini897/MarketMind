@@ -51,11 +51,13 @@ import {
   SignedDeltaText,
 } from '../components/ui/SignalBadges';
 import { useApp } from '../context/AppContext';
+import { usePaper } from '../context/PaperContext';
 
 export const StockDetailPage: React.FC = () => {
   const { symbol = 'RELIANCE' } = useParams();
   const navigate = useNavigate();
   const { isWatchlisted, toggleWatchlist, preferences, dataSource } = useApp();
+  const { openOrderTicket } = usePaper();
 
   const [range, setRange] = useState<TimeRange>('6M');
   const [chartStyle, setChartStyle] = useState<ChartStyle>('candlestick');
@@ -245,6 +247,20 @@ export const StockDetailPage: React.FC = () => {
           </button>
           <div className="flex flex-wrap items-center gap-2">
             <DataSourceBadge override={historyMeta ?? details.meta} />
+            <button
+              type="button"
+              onClick={() => openOrderTicket({ symbol: stock.symbol, side: 'BUY', quantity: 1 })}
+              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-[#3478F6]/45 bg-[#3478F6]/12 px-2.5 text-xs font-semibold text-[#1D5AD1] transition-colors hover:bg-[#3478F6]/20 whitespace-nowrap dark:text-[#4CA5FF]"
+            >
+              Paper Buy
+            </button>
+            <button
+              type="button"
+              onClick={() => openOrderTicket({ symbol: stock.symbol, side: 'SELL', quantity: 1 })}
+              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-rose-500/40 bg-rose-500/10 px-2.5 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-500/20 whitespace-nowrap dark:text-rose-300"
+            >
+              Paper Sell
+            </button>
             <button
               type="button"
               data-tour="ai-analyst"

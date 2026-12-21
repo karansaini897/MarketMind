@@ -19,6 +19,7 @@ import type { MatchExplainData, NewsSentimentItem } from '../../services/analyst
 import { formatINR, formatSignedNumber, formatSignedPercent } from '../../utils/formatters';
 import { LiquidHeart, useMotionEnabled } from '../motion/MotionPrimitives';
 import { AISignalTag } from '../ui/SignalBadges';
+import { usePaper } from '../../context/PaperContext';
 
 interface StockMatchCardProps {
   rank: number;
@@ -78,6 +79,7 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
   onOpenStock,
 }) => {
   const motionEnabled = useMotionEnabled();
+  const { openOrderTicket } = usePaper();
   const [showAllFactors, setShowAllFactors] = useState(false);
 
   const sortedFactors = [...result.components].sort(
@@ -414,7 +416,23 @@ export const StockMatchCard: React.FC<StockMatchCardProps> = ({
       )}
 
       {/* Card Footer Action */}
-      <div className="mt-3 flex items-center justify-end border-t border-[rgba(11,16,32,0.06)] pt-2.5 dark:border-[rgba(155,177,215,0.09)]">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[rgba(11,16,32,0.06)] pt-2.5 dark:border-[rgba(155,177,215,0.09)]">
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => openOrderTicket({ symbol: result.symbol, side: 'BUY', quantity: 1 })}
+            className="cursor-pointer rounded border border-[#3478F6]/40 bg-[#3478F6]/10 px-2 py-0.5 text-[11px] font-semibold text-[#1D5AD1] hover:bg-[#3478F6]/20 dark:text-[#4CA5FF]"
+          >
+            Paper Buy
+          </button>
+          <button
+            type="button"
+            onClick={() => openOrderTicket({ symbol: result.symbol, side: 'SELL', quantity: 1 })}
+            className="cursor-pointer rounded border border-rose-500/35 bg-rose-500/10 px-2 py-0.5 text-[11px] font-semibold text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
+          >
+            Paper Sell
+          </button>
+        </div>
         <button
           type="button"
           onClick={() => onOpenStock(result.symbol)}

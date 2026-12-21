@@ -21,6 +21,7 @@ import {
   Sliders,
   Sparkles,
   Sun,
+  Wallet,
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
@@ -127,6 +128,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     if (location.pathname.startsWith('/stocks/')) {
       return `Stock Intelligence · ${location.pathname.replace('/stocks/', '')}`;
     }
+    if (location.pathname.startsWith('/paper')) return 'Paper Trading';
     if (location.pathname.startsWith('/settings')) return 'Settings & Architecture';
     const found = ALL_NAV_ITEMS.find((n) => location.pathname.startsWith(n.to));
     return found ? found.label : 'Market Overview';
@@ -233,6 +235,21 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             WORKSPACE
           </div>
         )}
+        <NavLink
+          to="/paper"
+          onClick={() => setMobileNavOpen(false)}
+          title={sidebarCollapsed ? 'Paper Trading' : undefined}
+          className={({ isActive }) =>
+            `flex items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium transition-colors whitespace-nowrap ${
+              isActive
+                ? 'bg-[#3478F6]/10 text-[#3478F6] dark:bg-[#131E33] dark:text-[#F5F7FF]'
+                : 'text-[#465570] hover:bg-[#EDF2FA] hover:text-[#0A1020] dark:text-[#A5B1C7] dark:hover:bg-[#131E33] dark:hover:text-[#F5F7FF]'
+            }`
+          }
+        >
+          <Wallet className="h-4 w-4 shrink-0" />
+          {!sidebarCollapsed && <span>Paper Trading</span>}
+        </NavLink>
         <NavLink
           to="/settings"
           onClick={() => setMobileNavOpen(false)}

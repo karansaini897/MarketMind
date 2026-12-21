@@ -2,6 +2,8 @@ import React, { Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { AppProvider, useApp } from './context/AppContext';
+import { PaperProvider } from './context/PaperContext';
+import { PaperOrderDrawer } from './components/paper/PaperOrderDrawer';
 import { AppShell } from './components/layout/AppShell';
 import { LandingPage } from './pages/LandingPage';
 
@@ -40,6 +42,9 @@ const PortfolioLabPage = lazy(() =>
 );
 const PredictionHistoryPage = lazy(() =>
   import('./pages/PredictionHistoryPage').then((m) => ({ default: m.PredictionHistoryPage }))
+);
+const PaperTradingPage = lazy(() =>
+  import('./pages/PaperTradingPage').then((m) => ({ default: m.PaperTradingPage }))
 );
 const SettingsPage = lazy(() =>
   import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage }))
@@ -186,6 +191,16 @@ const AppRoutes: React.FC = () => {
             }
           />
           <Route
+            path="/paper"
+            element={
+              <AppShell>
+                <Suspense fallback={<RouteLoadingFallback />}>
+                  <PaperTradingPage />
+                </Suspense>
+              </AppShell>
+            }
+          />
+          <Route
             path="/settings"
             element={
               <AppShell>
@@ -197,6 +212,7 @@ const AppRoutes: React.FC = () => {
           />
           <Route path="*" element={<Navigate to="/overview" replace />} />
         </Routes>
+        <PaperOrderDrawer />
       </BrowserRouter>
     </MotionConfig>
   );
@@ -205,7 +221,9 @@ const AppRoutes: React.FC = () => {
 export default function App() {
   return (
     <AppProvider>
-      <AppRoutes />
+      <PaperProvider>
+        <AppRoutes />
+      </PaperProvider>
     </AppProvider>
   );
 }

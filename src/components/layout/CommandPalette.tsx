@@ -14,12 +14,14 @@ import {
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
+import { usePaper } from '../../context/PaperContext';
 import { getMarketIndices, getNewsFeed, getStockList } from '../../services/marketService';
 import {
   requestCommandInterpretation,
   type CommandAction,
 } from '../../services/analystService';
 import { formatINR, formatIndexValue, formatSignedPercent } from '../../utils/formatters';
+import { parsePaperCommand } from '../../utils/paper';
 import { useMotionEnabled } from '../motion/MotionPrimitives';
 
 interface PaletteItem {
@@ -123,6 +125,14 @@ const DASHBOARD_SECTIONS: PaletteItem[] = [
     searchKey: 'prediction history accountability mae rmse accuracy',
   },
   {
+    id: 'sec-paper',
+    group: 'Sections',
+    title: 'Paper Trading',
+    subtitle: 'Virtual NSE order execution, equity vs NIFTY 50, and model scorecard',
+    route: '/paper',
+    searchKey: 'paper trading buy sell orders virtual balance scorecard',
+  },
+  {
     id: 'sec-settings',
     group: 'Sections',
     title: 'Settings & Documentation',
@@ -135,6 +145,7 @@ const DASHBOARD_SECTIONS: PaletteItem[] = [
 export const CommandPalette: React.FC = () => {
   const { commandOpen, setCommandOpen, recentSearches, addRecentSearch, toggleTheme, preferences } =
     useApp();
+  const { openOrderTicket } = usePaper();
   const motionEnabled = useMotionEnabled();
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
@@ -146,6 +157,7 @@ export const CommandPalette: React.FC = () => {
 
   const isNaturalLanguage = useMemo(() => {
     const trimmed = query.trim();
+    if (parsePaperCommand(trimmed)) return false;
     return trimmed.split(/\s+/).length >= 3;
   }, [query]);
 
@@ -300,8 +312,32 @@ export const CommandPalette: React.FC = () => {
         return true;
       });
     }
-    return allItems.filter((item) => item.searchKey.includes(q)).slice(0, 14);
-  }, [query, allItems, recentSearches]);
+    const parsedPaper = parsePaperCommand(query);
+    const matches = allItems.filter((item) => item.searchKey.includes(q)).slice(0, 14);
+    if (parsedPaper) {
+      const stockMatch = getStockList().find(
+        (s) => s.symbol.toUpperCase() === parsedPaper.symbol
+      );
+      const paperAction: PaletteItem = {
+        id: `act-paper-${parsedPaper.side}-${parsedPaper.symbol}-${parsedPaper.quantity}`,
+        group: 'Quick Actions',
+        title: `Paper ${parsedPaper.side} ${parsedPaper.quantity} ${parsedPaper.symbol}`,
+        subtitle: stockMatch
+          ? `Open prefilled order ticket for ${stockMatch.name}`
+          : `Open prefilled order ticket (symbol ${parsedPaper.symbol})`,
+        meta: stockMatch ? formatINR(stockMatch.price) : undefined,
+        action: () =>
+          openOrderTicket({
+            symbol: parsedPaper.symbol,
+            side: parsedPaper.side,
+            quantity: parsedPaper.quantity,
+          }),
+        searchKey: q,
+      };
+      return [paperAction, ...matches];
+    }
+    return matches;
+  }, [query, allItems, recentSearches, openOrderTicket]);
 
   useEffect(() => {
     if (commandOpen) {
@@ -411,7 +447,7 @@ export const CommandPalette: React.FC = () => {
                     selectItem(filtered[activeIndex]);
                   }
                 }}
-                placeholder='Search or ask: "Compare INFY and TCS over 6M" or "Oil up 20% scenario"'
+                placeholder='Search, run "paper buy 10 INFY", or ask "Compare INFY and TCS"'
                 aria-label="Search or enter natural language command"
                 className="h-12 w-full bg-transparent px-3 text-sm text-[#0A1020] placeholder:text-[#6E7D96] focus:outline-none dark:text-[#F5F7FF] dark:placeholder:text-[#697790]"
               />
