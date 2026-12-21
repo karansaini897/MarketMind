@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import {
@@ -36,8 +36,12 @@ import {
 } from '../motion/MotionPrimitives';
 import { BrandLogo } from '../ui/BrandLogo';
 import { DataSourceBadge } from '../ui/DataSourceBadge';
-import { GuidedTour } from '../ui/GuidedTour';
-import { CommandPalette } from './CommandPalette';
+const GuidedTour = lazy(() =>
+  import('../ui/GuidedTour').then((m) => ({ default: m.GuidedTour }))
+);
+const CommandPalette = lazy(() =>
+  import('./CommandPalette').then((m) => ({ default: m.CommandPalette }))
+);
 
 interface NavGroup {
   group: string;
@@ -83,6 +87,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     setSidebarCollapsed,
     mobileNavOpen,
     setMobileNavOpen,
+    commandOpen,
     setCommandOpen,
     notifications,
     markAllNotificationsRead,
@@ -95,6 +100,29 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const [quickQuery, setQuickQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [commandMounted, setCommandMounted] = useState(false);
+
+  useEffect(() => {
+    if (commandOpen) setCommandMounted(true);
+  }, [commandOpen]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isInput =
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen(!commandOpen);
+      } else if (e.key === '/' && !isInput && !commandOpen) {
+        e.preventDefault();
+        setCommandOpen(true);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [commandOpen, setCommandOpen]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -144,7 +172,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
               navigate('/');
               setMobileNavOpen(false);
             }}
-            aria-label="MARKETMIND Home"
+            aria-label="MarketPulse AI Home"
             className="cursor-pointer rounded-md p-1 focus-visible:outline-2 focus-visible:outline-[#3478F6]"
           >
             <BrandLogo collapsed={sidebarCollapsed} />
@@ -564,8 +592,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         </footer>
       </div>
 
-      <CommandPalette />
-      <GuidedTour />
+      {(commandMounted || commandOpen) && (
+        <Suspense fallback={null}>
+          <CommandPalette />
+        </Suspense>
+      )}
+      <Suspense fallback={null}>
+        <GuidedTour />
+      </Suspense>
       <ToastViewport />
     </div>
   );

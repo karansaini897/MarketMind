@@ -42,7 +42,7 @@ python ml/train.py --check-only --out-dir public/models
 
 ## Methodology & Honest Expectations
 
-- **Strict chronological split**: Unique trading dates are split into 70% train, 15% validation (hyperparameter tuning only), and 15% test (reported metrics only). Data is never shuffled across time.
+- **Strict chronological split with 21-day embargo**: Unique trading dates are split into 70% train, 15% validation (hyperparameter tuning only), and 15% test (reported metrics only) with a purged **21 trading day embargo** (matching the maximum 21D label horizon) dropped between train/validation and validation/test so forward return labels never overlap across splits. The script records `embargoDays` in `metrics.json` `splits` metadata and asserts both gap lengths are at least 21 trading days. LSTM rolling sequences (`build_sequences`) are built strictly inside each embargoed split so no sequence spans a split boundary.
 - **No lookahead**: Scalers (`StandardScaler`) fit on train only. Every feature uses strictly backward-looking rolling windows (`close`, `high`, `low`, `volume`, and date-aligned `^NSEI` returns).
 - **Transaction costs**: Walk-forward long/flat backtest deducts 0.1% per unit turnover and benchmarks against Buy & Hold, persistence, and always-up baselines.
 - **SHAP fallback**: When `shap` is installed, tree predictions export signed `TreeExplainer` contributions (`signed: true`). Otherwise global feature importances are exported with `signed: false`.

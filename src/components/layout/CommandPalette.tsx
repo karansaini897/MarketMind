@@ -22,6 +22,7 @@ import {
 } from '../../services/analystService';
 import { formatINR, formatIndexValue, formatSignedPercent } from '../../utils/formatters';
 import { parsePaperCommand } from '../../utils/paper';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useMotionEnabled } from '../motion/MotionPrimitives';
 
 interface PaletteItem {
@@ -339,37 +340,20 @@ export const CommandPalette: React.FC = () => {
     return matches;
   }, [query, allItems, recentSearches, openOrderTicket]);
 
+  const paletteTrapRef = useFocusTrap<HTMLDivElement>({
+    active: commandOpen,
+    onEscape: () => setCommandOpen(false),
+    initialFocusRef: inputRef,
+  });
+
   useEffect(() => {
     if (commandOpen) {
       setQuery('');
       setActiveIndex(0);
       setAiError(null);
       setPendingAction(null);
-      setTimeout(() => inputRef.current?.focus(), 40);
     }
   }, [commandOpen]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const isInput =
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT' ||
-          target.isContentEditable);
-
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setCommandOpen(!commandOpen);
-      } else if (e.key === '/' && !isInput && !commandOpen) {
-        e.preventDefault();
-        setCommandOpen(true);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [commandOpen, setCommandOpen]);
 
   const selectItem = (item: PaletteItem) => {
     if (item.group === 'Stocks') {
@@ -417,11 +401,13 @@ export const CommandPalette: React.FC = () => {
           />
 
           <motion.div
+            ref={paletteTrapRef}
+            tabIndex={-1}
             initial={motionEnabled ? { opacity: 0, scale: 0.96, y: -10 } : { opacity: 1 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={motionEnabled ? { opacity: 0, scale: 0.96, y: -10 } : { opacity: 0 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-[rgba(11,16,32,0.12)] bg-white shadow-2xl dark:border-[rgba(155,177,215,0.16)] dark:bg-[#10182B]"
+            className="relative z-10 w-full max-w-xl overflow-hidden rounded-2xl border border-[rgba(11,16,32,0.12)] bg-white shadow-2xl focus:outline-none dark:border-[rgba(155,177,215,0.16)] dark:bg-[#10182B]"
           >
             <div className="flex items-center border-b border-[rgba(11,16,32,0.09)] px-4 dark:border-[rgba(155,177,215,0.12)]">
               <Search className="h-4 w-4 shrink-0 text-[#6E7D96] dark:text-[#697790]" />

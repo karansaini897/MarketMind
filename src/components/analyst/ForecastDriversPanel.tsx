@@ -56,8 +56,8 @@ export const ForecastDriversPanel: React.FC<ForecastDriversPanelProps> = ({
         setAiSentence(null);
         setAiFallbackNote(
           res.ok
-            ? 'Gemini unavailable; showing local computed summary.'
-            : `${res.error} Showing local computed summary.`
+            ? 'AI unavailable: showing local computed summary.'
+            : `AI unavailable: ${res.error} Showing local computed summary.`
         );
       }
     });

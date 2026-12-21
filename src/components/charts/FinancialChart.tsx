@@ -13,6 +13,7 @@ import { Maximize2, Minimize2 } from 'lucide-react';
 import type { CandlePoint, ChartStyle } from '../../types/market';
 import { useApp } from '../../context/AppContext';
 import { calculateBollingerBands, calculateEMA, calculateSMA } from '../../utils/indicators';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { formatCompactVolume, formatIndexValue } from '../../utils/formatters';
 
 export interface IndicatorToggles {
@@ -275,6 +276,10 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
   const latestCandle = candles[candles.length - 1];
   const [hovered, setHovered] = useState<CandlePoint | null>(null);
   const [expanded, setExpanded] = useState(false);
+  const expandedTrapRef = useFocusTrap<HTMLDivElement>({
+    active: expanded,
+    onEscape: () => setExpanded(false),
+  });
 
   if (loading) {
     return (
@@ -360,8 +365,15 @@ export const FinancialChart: React.FC<FinancialChartProps> = ({
           role="dialog"
           aria-modal="true"
           aria-label={`${label} expanded view`}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setExpanded(false);
+          }}
         >
-          <div className="w-full max-w-6xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-[rgba(155,177,215,0.16)] dark:bg-[#10182B]">
+          <div
+            ref={expandedTrapRef}
+            tabIndex={-1}
+            className="w-full max-w-6xl rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl focus:outline-none dark:border-[rgba(155,177,215,0.16)] dark:bg-[#10182B]"
+          >
             <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-3 dark:border-[rgba(155,177,215,0.12)]">
               <div>
                 <h3 className="font-display text-base font-semibold text-slate-900 dark:text-[#F5F7FF]">

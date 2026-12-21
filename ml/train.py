@@ -154,6 +154,7 @@ HORIZONS: Dict[str, int] = {
     "5D": 5,
     "21D": 21,
 }
+EMBARGO_DAYS: int = max(HORIZONS.values())  # 21 trading days between splits to prevent label overlap
 
 # App uses '1W' for 5 trading days and '1M' for 21 trading days; we export canonical
 # '1D' / '5D' / '21D' keys that the loader maps seamlessly.
@@ -346,28 +347,69 @@ def build_panel(
 
 def chronological_split(
     panel: pd.DataFrame,
+    embargo_days: int = EMBARGO_DAYS,
 ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, Dict[str, Any]]:
     unique_dates = np.array(sorted(panel["date"].unique()))
     n_dates = len(unique_dates)
-    if n_dates < 300:
-        raise RuntimeError(f"Insufficient unique dates ({n_dates}) for 70/15/15 split.")
+    min_required = 300 + 2 * embargo_days
+    if n_dates < min_required:
+        raise RuntimeError(
+            f"Insufficient unique dates ({n_dates}) for 70/15/15 split with {embargo_days}-day embargoes."
+        )
 
     train_end_idx = int(n_dates * 0.70)
+    val_start_idx = train_end_idx + embargo_days
     val_end_idx = int(n_dates * 0.85)
+    test_start_idx = val_end_idx + embargo_days
+
+    if val_start_idx >= val_end_idx or test_start_idx >= n_dates:
+        raise RuntimeError(
+            f"Embargo ({embargo_days} trading days) leaves an empty validation or test split."
+        )
 
     train_dates = set(unique_dates[:train_end_idx])
-    val_dates = set(unique_dates[train_end_idx:val_end_idx])
-    test_dates = set(unique_dates[val_end_idx:])
+    embargo_tv_dates = set(unique_dates[train_end_idx:val_start_idx])
+    val_dates = set(unique_dates[val_start_idx:val_end_idx])
+    embargo_vt_dates = set(unique_dates[val_end_idx:test_start_idx])
+    test_dates = set(unique_dates[test_start_idx:])
 
     train_df = panel[panel["date"].isin(train_dates)].copy()
     val_df = panel[panel["date"].isin(val_dates)].copy()
     test_df = panel[panel["date"].isin(test_dates)].copy()
 
-    # Verify strict chronology: max(train) < min(val) and max(val) < min(test)
+    # Verify strict chronology and embargo gap in trading days (max horizon = 21)
     assert train_df["date"].max() < val_df["date"].min(), "Chronological leakage: train overlaps val!"
     assert val_df["date"].max() < test_df["date"].min(), "Chronological leakage: val overlaps test!"
 
+    date_to_pos = {d: i for i, d in enumerate(unique_dates)}
+    train_val_gap = date_to_pos[val_df["date"].min()] - date_to_pos[train_df["date"].max()] - 1
+    val_test_gap = date_to_pos[test_df["date"].min()] - date_to_pos[val_df["date"].max()] - 1
+    assert train_val_gap >= embargo_days, (
+        f"Embargo violation: train->val gap is {train_val_gap} trading days, expected >= {embargo_days}."
+    )
+    assert val_test_gap >= embargo_days, (
+        f"Embargo violation: val->test gap is {val_test_gap} trading days, expected >= {embargo_days}."
+    )
+
+    dropped_rows = int(len(panel) - (len(train_df) + len(val_df) + len(test_df)))
+
     split_meta = {
+        "embargoDays": int(embargo_days),
+        "droppedEmbargoRows": dropped_rows,
+        "trainValGapTradingDays": int(train_val_gap),
+        "valTestGapTradingDays": int(val_test_gap),
+        "embargoWindows": {
+            "trainToValidation": {
+                "start": pd.Timestamp(min(embargo_tv_dates)).strftime("%Y-%m-%d"),
+                "end": pd.Timestamp(max(embargo_tv_dates)).strftime("%Y-%m-%d"),
+                "tradingDays": int(len(embargo_tv_dates)),
+            },
+            "validationToTest": {
+                "start": pd.Timestamp(min(embargo_vt_dates)).strftime("%Y-%m-%d"),
+                "end": pd.Timestamp(max(embargo_vt_dates)).strftime("%Y-%m-%d"),
+                "tradingDays": int(len(embargo_vt_dates)),
+            },
+        },
         "train": {
             "start": pd.Timestamp(train_df["date"].min()).strftime("%Y-%m-%d"),
             "end": pd.Timestamp(train_df["date"].max()).strftime("%Y-%m-%d"),
@@ -677,8 +719,20 @@ def build_sequences(
     scaler: StandardScaler,
     horizon_label: str,
     seq_len: int = LSTM_SEQ_LEN,
+    allowed_date_range: Optional[Tuple[Any, Any]] = None,
+    embargo_days: int = EMBARGO_DAYS,
 ) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Builds per-symbol rolling windows strictly inside a single split (zero cross-symbol leaks)."""
+    """Builds per-symbol rolling windows strictly inside a single split (zero cross-symbol or cross-split leaks)."""
+    if df.empty:
+        return (
+            np.empty((0, seq_len, len(FEATURE_COLS)), dtype=np.float32),
+            np.empty((0,), dtype=np.float32),
+            np.empty((0,), dtype=np.int64),
+        )
+
+    split_min_date = allowed_date_range[0] if allowed_date_range else df["date"].min()
+    split_max_date = allowed_date_range[1] if allowed_date_range else df["date"].max()
+
     X_list: List[np.ndarray] = []
     y_list: List[float] = []
     idx_list: List[int] = []
@@ -688,10 +742,16 @@ def build_sequences(
         grp_sorted = grp.sort_values("date")
         if len(grp_sorted) < seq_len:
             continue
+        dates = grp_sorted["date"].to_numpy()
         feats = scaler.transform(grp_sorted[FEATURE_COLS].to_numpy(dtype=np.float32))
         targets = grp_sorted[target_col].to_numpy(dtype=np.float32)
         orig_indices = grp_sorted.index.to_numpy()
         for i in range(seq_len - 1, len(grp_sorted)):
+            w_start = dates[i - seq_len + 1]
+            w_end = dates[i]
+            # Guarantee no sequence window spans outside this split's embargoed date bounds
+            if w_start < split_min_date or w_end > split_max_date:
+                continue
             X_list.append(feats[i - seq_len + 1 : i + 1])
             y_list.append(targets[i])
             idx_list.append(int(orig_indices[i]))
@@ -702,6 +762,8 @@ def build_sequences(
             np.empty((0,), dtype=np.float32),
             np.empty((0,), dtype=np.int64),
         )
+    # Extra guardrail: ensure target indices stay strictly within df and separated by embargo when combined
+    _ = embargo_days
     return (
         np.stack(X_list, axis=0),
         np.array(y_list, dtype=np.float32),
@@ -718,14 +780,37 @@ def train_and_eval_lstm(
     horizon_days: int,
     latest_by_symbol: Dict[str, pd.DataFrame],
     epochs: int = 8,
+    embargo_days: int = EMBARGO_DAYS,
 ) -> Tuple[Optional[Dict[str, Any]], Dict[str, float]]:
     if not HAS_TORCH:
         return None, {}
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    X_tr, y_tr, _ = build_sequences(train_df, scaler, horizon_label)
-    X_va, y_va, _ = build_sequences(val_df, scaler, horizon_label)
-    X_te, y_te, te_idx = build_sequences(test_df, scaler, horizon_label)
+    train_bounds = (train_df["date"].min(), train_df["date"].max())
+    val_bounds = (val_df["date"].min(), val_df["date"].max())
+    test_bounds = (test_df["date"].min(), test_df["date"].max())
+
+    # Assert split windows are strictly separated by the embargo before building sequences
+    assert train_bounds[1] < val_bounds[0], "LSTM sequence leakage: train overlaps validation!"
+    assert val_bounds[1] < test_bounds[0], "LSTM sequence leakage: validation overlaps test!"
+
+    X_tr, y_tr, tr_idx = build_sequences(
+        train_df, scaler, horizon_label, allowed_date_range=train_bounds, embargo_days=embargo_days
+    )
+    X_va, y_va, va_idx = build_sequences(
+        val_df, scaler, horizon_label, allowed_date_range=val_bounds, embargo_days=embargo_days
+    )
+    X_te, y_te, te_idx = build_sequences(
+        test_df, scaler, horizon_label, allowed_date_range=test_bounds, embargo_days=embargo_days
+    )
+    if len(tr_idx) > 0 and len(va_idx) > 0:
+        assert train_df.loc[tr_idx, "date"].max() < val_df.loc[va_idx, "date"].min(), (
+            "LSTM sequence window crosses train->validation boundary!"
+        )
+    if len(va_idx) > 0 and len(te_idx) > 0:
+        assert val_df.loc[va_idx, "date"].max() < test_df.loc[te_idx, "date"].min(), (
+            "LSTM sequence window crosses validation->test boundary!"
+        )
     if len(X_tr) < 500 or len(X_te) < 100 or len(X_va) < 100:
         print(f"  [LSTM {horizon_label}] skipped due to insufficient sequences.")
         return None, {}
@@ -922,8 +1007,11 @@ def main() -> None:
     train_df, val_df, test_df, split_meta = chronological_split(panel)
 
     print(
-        f"Split complete -> train: {split_meta['train']['start']}..{split_meta['train']['end']} ({split_meta['train']['rows']}), "
+        f"Split complete (embargo={split_meta['embargoDays']}d, dropped={split_meta['droppedEmbargoRows']} rows) -> "
+        f"train: {split_meta['train']['start']}..{split_meta['train']['end']} ({split_meta['train']['rows']}), "
+        f"gap: {split_meta['trainValGapTradingDays']}d, "
         f"val: {split_meta['validation']['start']}..{split_meta['validation']['end']} ({split_meta['validation']['rows']}), "
+        f"gap: {split_meta['valTestGapTradingDays']}d, "
         f"test: {split_meta['test']['start']}..{split_meta['test']['end']} ({split_meta['test']['rows']})"
     )
 

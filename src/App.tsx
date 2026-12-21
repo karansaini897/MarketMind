@@ -1,11 +1,16 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { AppProvider, useApp } from './context/AppContext';
-import { PaperProvider } from './context/PaperContext';
-import { PaperOrderDrawer } from './components/paper/PaperOrderDrawer';
+import { PaperProvider, usePaper } from './context/PaperContext';
 import { AppShell } from './components/layout/AppShell';
-import { LandingPage } from './pages/LandingPage';
+
+const LandingPage = lazy(() =>
+  import('./pages/LandingPage').then((m) => ({ default: m.LandingPage }))
+);
+const PaperOrderDrawer = lazy(() =>
+  import('./components/paper/PaperOrderDrawer').then((m) => ({ default: m.PaperOrderDrawer }))
+);
 
 const OverviewPage = lazy(() =>
   import('./pages/OverviewPage').then((m) => ({ default: m.OverviewPage }))
@@ -62,6 +67,33 @@ const RouteLoadingFallback: React.FC = () => (
   </div>
 );
 
+const LazyPaperDrawerMount: React.FC = () => {
+  const { drawerRequest } = usePaper();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    if (drawerRequest) setMounted(true);
+  }, [drawerRequest]);
+
+  if (!mounted && !drawerRequest) return null;
+  return (
+    <Suspense fallback={null}>
+      <PaperOrderDrawer />
+    </Suspense>
+  );
+};
+
+const LandingLoadingFallback: React.FC = () => (
+  <div className="min-h-screen bg-[#070A12] px-6 py-16">
+    <div className="mx-auto max-w-[1280px] space-y-6">
+      <div className="shimmer-wave h-8 w-44 rounded-lg bg-[#10182B]" />
+      <div className="shimmer-wave h-16 max-w-xl rounded-xl bg-[#10182B]" />
+      <div className="shimmer-wave h-6 max-w-lg rounded-lg bg-[#10182B]" />
+      <div className="shimmer-wave h-72 rounded-2xl bg-[#10182B]" />
+    </div>
+  </div>
+);
+
 const AppRoutes: React.FC = () => {
   const { preferences } = useApp();
 
@@ -69,7 +101,14 @@ const AppRoutes: React.FC = () => {
     <MotionConfig reducedMotion={preferences.reducedMotion ? 'always' : 'user'}>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
+          <Route
+            path="/"
+            element={
+              <Suspense fallback={<LandingLoadingFallback />}>
+                <LandingPage />
+              </Suspense>
+            }
+          />
           <Route
             path="/overview"
             element={
@@ -212,7 +251,7 @@ const AppRoutes: React.FC = () => {
           />
           <Route path="*" element={<Navigate to="/overview" replace />} />
         </Routes>
-        <PaperOrderDrawer />
+        <LazyPaperDrawerMount />
       </BrowserRouter>
     </MotionConfig>
   );

@@ -16,7 +16,7 @@
     --border-hairline: rgba(11, 16, 32, 0.10);
     --text-primary: #0A1020;
     --text-secondary: #465570;
-    --text-muted: #6E7D96;
+    --text-muted: #52627C;
 
     --brand-blue: #3478F6;
     --brand-electric: #2563EB;
@@ -37,7 +37,7 @@
     --border-hairline: rgba(155, 177, 215, 0.13);
     --text-primary: #F5F7FF;
     --text-secondary: #A5B1C7;
-    --text-muted: #697790;
+    --text-muted: #8A99B3;
 
     --brand-blue: #3478F6;
     --brand-electric: #4CA5FF;
@@ -63,6 +63,15 @@
 
   h1, h2, .font-display {
     font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 2px solid #3478F6;
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: #4CA5FF;
   }
 }
 

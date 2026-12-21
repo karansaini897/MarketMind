@@ -43,6 +43,7 @@ import {
   type StockMatchWeights,
 } from '../utils/stockmatch';
 import { useMlArtifacts } from '../hooks/useMlArtifacts';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import { getMlForecast } from '../services/providers/mlProvider';
 import { PageTransition, useMotionEnabled } from '../components/motion/MotionPrimitives';
 import { StockMatchCard } from '../components/stockmatch/StockMatchCard';
@@ -111,6 +112,12 @@ export const StockMatchPage: React.FC = () => {
 
   const [explainByKey, setExplainByKey] = useState<Record<string, MatchExplainData>>({});
   const [explainLoadingSet, setExplainLoadingSet] = useState<Record<string, boolean>>({});
+  const [aiNotice, setAiNotice] = useState<string | null>(null);
+
+  const compareTrapRef = useFocusTrap<HTMLDivElement>({
+    active: compareModalOpen && compareSymbols.length >= 2,
+    onEscape: () => setCompareModalOpen(false),
+  });
 
   const loadFundamentals = useCallback(async () => {
     setFundLoading(true);
@@ -275,15 +282,17 @@ export const StockMatchPage: React.FC = () => {
           }
           return next;
         });
+        setAiNotice(null);
         pushToast({
           type: 'success',
           title: 'Sentiment updated',
           description: `Scored ${res.data.items.length} stock context item(s) via Gemini.`,
         });
       } else if (!res.ok) {
+        setAiNotice(`AI unavailable: ${res.error} Showing quantitative factor scores only.`);
         pushToast({
           type: 'warning',
-          title: 'Sentiment scoring unavailable',
+          title: 'AI unavailable: sentiment scoring',
           description: res.error,
         });
       }
@@ -322,11 +331,13 @@ export const StockMatchPage: React.FC = () => {
     });
     setExplainLoadingSet((prev) => ({ ...prev, [match.symbol]: false }));
     if (res.ok) {
+      setAiNotice(null);
       setExplainByKey((prev) => ({ ...prev, [cacheKey]: res.data }));
     } else {
+      setAiNotice(`AI unavailable: ${res.error} Showing deterministic match factor bars.`);
       pushToast({
         type: 'warning',
-        title: 'Explanation unavailable',
+        title: 'AI unavailable: explanation',
         description: res.error,
       });
     }
@@ -636,6 +647,26 @@ export const StockMatchPage: React.FC = () => {
           </div>
         )}
 
+        {aiNotice && (
+          <div
+            role="status"
+            className="flex items-start justify-between gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-300"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>{aiNotice}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAiNotice(null)}
+              aria-label="Dismiss AI unavailable notice"
+              className="shrink-0 cursor-pointer rounded p-0.5 hover:bg-amber-500/20"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
+
         {/* Permanent Legend & Top-10 Sentiment Control */}
         <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[#465570] dark:text-[#A5B1C7]">
@@ -831,10 +862,12 @@ export const StockMatchPage: React.FC = () => {
                 className="fixed inset-0 bg-[#070A12]/70 backdrop-blur-xs"
               />
               <motion.div
+                ref={compareTrapRef}
+                tabIndex={-1}
                 initial={motionEnabled ? { opacity: 0, scale: 0.96 } : { opacity: 1 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={motionEnabled ? { opacity: 0, scale: 0.96 } : { opacity: 0 }}
-                className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-[rgba(11,16,32,0.12)] bg-white p-5 shadow-2xl dark:border-[rgba(155,177,215,0.16)] dark:bg-[#10182B]"
+                className="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-[rgba(11,16,32,0.12)] bg-white p-5 shadow-2xl focus:outline-none dark:border-[rgba(155,177,215,0.16)] dark:bg-[#10182B]"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-[rgba(11,16,32,0.08)] pb-3 dark:border-[rgba(155,177,215,0.12)]">
                   <h2 className="font-display text-base font-bold text-[#0A1020] dark:text-[#F5F7FF]">

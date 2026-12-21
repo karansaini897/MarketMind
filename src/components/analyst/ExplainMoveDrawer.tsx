@@ -1,9 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { AlertTriangle, ExternalLink, Info, Sparkles, X } from 'lucide-react';
 import type { ExplainMoveData, GroundedSource } from '../../services/analystService';
 import type { CandlePoint } from '../../types/market';
 import { formatCompactVolume, formatINR, formatSignedPercent } from '../../utils/formatters';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { AISignalTag } from '../ui/SignalBadges';
 import { useMotionEnabled } from '../motion/MotionPrimitives';
 
@@ -39,18 +40,11 @@ export const ExplainMoveDrawer: React.FC<ExplainMoveDrawerProps> = ({
   const motionEnabled = useMotionEnabled();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const t = setTimeout(() => closeBtnRef.current?.focus(), 40);
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      clearTimeout(t);
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [open, onClose]);
+  const drawerTrapRef = useFocusTrap<HTMLElement>({
+    active: open,
+    onEscape: onClose,
+    initialFocusRef: closeBtnRef,
+  });
 
   const directionTone = (dir: string) => {
     if (dir === 'positive') return 'text-emerald-600 dark:text-emerald-400';
@@ -76,11 +70,13 @@ export const ExplainMoveDrawer: React.FC<ExplainMoveDrawerProps> = ({
             className="fixed inset-0 bg-[#070A12]/65 backdrop-blur-xs"
           />
           <motion.aside
+            ref={drawerTrapRef}
+            tabIndex={-1}
             initial={motionEnabled ? { x: '100%' } : { opacity: 0 }}
             animate={motionEnabled ? { x: 0 } : { opacity: 1 }}
             exit={motionEnabled ? { x: '100%' } : { opacity: 0 }}
             transition={{ type: 'spring', stiffness: 360, damping: 36 }}
-            className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-[rgba(11,16,32,0.12)] bg-white shadow-2xl dark:border-[rgba(155,177,215,0.15)] dark:bg-[#0B1020]"
+            className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-[rgba(11,16,32,0.12)] bg-white shadow-2xl focus:outline-none dark:border-[rgba(155,177,215,0.15)] dark:bg-[#0B1020]"
           >
             <div className="flex items-start justify-between gap-3 border-b border-[rgba(11,16,32,0.09)] px-5 py-4 dark:border-[rgba(155,177,215,0.12)]">
               <div className="min-w-0">

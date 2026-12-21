@@ -226,15 +226,20 @@ export const GuidedTour: React.FC = () => {
   useEffect(() => {
     if (!open) return;
     const handle = () => reposition();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') finish();
+    };
     window.addEventListener('resize', handle);
     window.addEventListener('scroll', handle, true);
+    window.addEventListener('keydown', onKeyDown);
     const timer = setTimeout(reposition, 120);
     return () => {
       window.removeEventListener('resize', handle);
       window.removeEventListener('scroll', handle, true);
+      window.removeEventListener('keydown', onKeyDown);
       clearTimeout(timer);
     };
-  }, [open, reposition]);
+  }, [open, reposition, finish]);
 
   return (
     <AnimatePresence>

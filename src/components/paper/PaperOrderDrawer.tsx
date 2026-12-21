@@ -28,6 +28,7 @@ import {
   type PaperSide,
 } from '../../utils/paper';
 import { formatINR } from '../../utils/formatters';
+import { useFocusTrap } from '../../hooks/useFocusTrap';
 import { useMotionEnabled } from '../motion/MotionPrimitives';
 
 const HORIZONS: PredictionHorizon[] = ['1D', '1W', '1M', '3M'];
@@ -76,14 +77,10 @@ export const PaperOrderDrawer: React.FC = () => {
     }
   }, [drawerRequest, preferences.defaultHorizon]);
 
-  useEffect(() => {
-    if (!drawerRequest) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeOrderTicket();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [drawerRequest, closeOrderTicket]);
+  const drawerTrapRef = useFocusTrap<HTMLElement>({
+    active: Boolean(drawerRequest),
+    onEscape: closeOrderTicket,
+  });
 
   const details = useMemo(() => getStockDetails(symbol), [symbol, latestPrices]);
   const stock = details.stock;
@@ -192,11 +189,13 @@ export const PaperOrderDrawer: React.FC = () => {
           />
 
           <motion.aside
+            ref={drawerTrapRef}
+            tabIndex={-1}
             initial={motionEnabled ? { x: '100%' } : { opacity: 0 }}
             animate={motionEnabled ? { x: 0 } : { opacity: 1 }}
             exit={motionEnabled ? { x: '100%' } : { opacity: 0 }}
             transition={{ type: 'spring', stiffness: 360, damping: 34 }}
-            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[rgba(11,16,32,0.12)] bg-white shadow-2xl dark:border-[rgba(155,177,215,0.16)] dark:bg-[#0B1020]"
+            className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[rgba(11,16,32,0.12)] bg-white shadow-2xl focus:outline-none dark:border-[rgba(155,177,215,0.16)] dark:bg-[#0B1020]"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-[rgba(11,16,32,0.09)] px-5 py-3.5 dark:border-[rgba(155,177,215,0.12)]">

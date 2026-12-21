@@ -430,20 +430,18 @@ export const OverviewPage: React.FC = () => {
                       : 'Deterministic fallback scan (click Gemini Brief for grounded AI)'}
                   </p>
                 </div>
-                <AISignalTag label={aiBrief ? 'Grounded AI' : 'Fallback Scan'} compact />
+                <div className="flex items-center gap-2">
+                  {briefLoading && (
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#6E7D96] dark:text-[#A5B1C7]">
+                      <RefreshCw className="h-3 w-3 animate-spin" />
+                      Checking Gemini...
+                    </span>
+                  )}
+                  <AISignalTag label={aiBrief ? 'Grounded AI' : 'Fallback Scan'} compact />
+                </div>
               </div>
 
-              <SkeletonHandoff
-                loading={briefLoading}
-                skeleton={
-                  <div className="mt-3 space-y-2.5">
-                    <div className="shimmer-wave h-12 rounded-lg bg-slate-100 dark:bg-[#131E33]" />
-                    <div className="shimmer-wave h-12 rounded-lg bg-slate-100 dark:bg-[#131E33]" />
-                    <div className="shimmer-wave h-12 rounded-lg bg-slate-100 dark:bg-[#131E33]" />
-                  </div>
-                }
-              >
-                <div className="mt-3 divide-y divide-[rgba(11,16,32,0.07)] dark:divide-[rgba(155,177,215,0.08)]">
+              <div className="mt-3 divide-y divide-[rgba(11,16,32,0.07)] dark:divide-[rgba(155,177,215,0.08)]">
                   {aiBrief
                     ? aiBrief.signals.map((sig, i) => (
                         <div key={`${sig.instrument}-${i}`} className="py-3 first:pt-1 last:pb-1">
@@ -502,8 +500,7 @@ export const OverviewPage: React.FC = () => {
                           </p>
                         </button>
                       ))}
-                </div>
-              </SkeletonHandoff>
+              </div>
             </section>
           </div>
         </div>

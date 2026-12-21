@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { RefreshCw, Sparkles, X } from 'lucide-react';
+import { Minus, RefreshCw, Sparkles, TrendingDown, TrendingUp, X } from 'lucide-react';
 import {
   buildSectorSentimentHeatmap,
   getAllCachedSentiments,
@@ -67,7 +67,7 @@ export const SectorSentimentHeatmap: React.FC<SectorSentimentHeatmapProps> = ({
         if (res.code === 'ABORTED') {
           setStatusMessage(`Canceled after scoring ${totalSaved} headline${totalSaved === 1 ? '' : 's'}.`);
         } else {
-          setStatusMessage(`${res.error} (${totalSaved} cached before stop).`);
+          setStatusMessage(`AI unavailable: ${res.error} (${totalSaved} cached before stop).`);
         }
         break;
       }
@@ -168,16 +168,35 @@ export const SectorSentimentHeatmap: React.FC<SectorSentimentHeatmapProps> = ({
                 ? 'border-rose-500/30 bg-rose-500/12 text-rose-700 dark:text-rose-300'
                 : 'border-amber-500/30 bg-amber-500/12 text-amber-700 dark:text-amber-300';
 
+          const toneLabel =
+            cell.tone === 'positive'
+              ? 'Positive'
+              : cell.tone === 'negative'
+                ? 'Negative'
+                : 'Flat';
+          const ToneIcon =
+            cell.tone === 'positive'
+              ? TrendingUp
+              : cell.tone === 'negative'
+                ? TrendingDown
+                : Minus;
+
           return (
             <div key={cell.sector} className={`rounded-lg border p-3 ${colorClass}`}>
               <div className="truncate text-xs font-semibold text-[#0A1020] dark:text-[#F5F7FF]">
                 {cell.sector}
               </div>
-              <div className="mt-1 font-mono-tabular text-sm font-bold">
-                {isLow || cell.avgScore === null
-                  ? 'Low coverage'
-                  : `${cell.avgScore >= 0 ? '+' : ''}${cell.avgScore.toFixed(2)}`}
-              </div>
+              {isLow || cell.avgScore === null ? (
+                <div className="mt-1 font-mono-tabular text-sm font-bold">Low coverage</div>
+              ) : (
+                <div className="mt-1 flex items-center gap-1 font-mono-tabular text-sm font-bold">
+                  <ToneIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>{`${cell.avgScore >= 0 ? '+' : ''}${cell.avgScore.toFixed(2)}`}</span>
+                  <span className="ml-0.5 text-[10px] font-semibold uppercase tracking-wide">
+                    {toneLabel}
+                  </span>
+                </div>
+              )}
               <div className="mt-0.5 text-[10px] opacity-80">
                 {cell.count} scored {cell.count === 1 ? 'item' : 'items'}
               </div>
