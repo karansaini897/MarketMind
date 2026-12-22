@@ -1,0 +1,1230 @@
+================================================================================
+MARKETPULSE AI (WORKSPACE: MarketMind) - MASTER EXPLANATION
+================================================================================
+
+Written as a plain-English handover guide for a beginner continuing development.
+Date generated: 2026-12-22
+Project root:   F:\Desktop\mavenprojects\MarketMind
+Package name:   marketpulse-ai (version 1.0.0)
+Note on naming: The folder is named "MarketMind", the app/brand is "MarketPulse AI",
+                and some localStorage keys use "marketmind_*".
+
+HOW TO READ LABELS IN THIS DOCUMENT
+- VERIFIED  = Confirmed by actually running a command, test, build, or server probe.
+- INFERRED  = Read directly from source code files, not executed live (for example,
+              UI browser clicks or external Yahoo Finance / Gemini API calls).
+- No passwords, API keys, or tokens are copied into this report. Only variable
+  names are listed.
+
+================================================================================
+1. PROJECT OVERVIEW
+================================================================================
+
+What it does:
+MarketPulse AI is an Indian stock market (NSE) research, forecasting, and paper
+trading web app. It lets a user:
+- View 6 benchmark indices (NIFTY 50, SENSEX, BANK NIFTY, NIFTY IT, NIFTY AUTO,
+  NIFTY PHARMA) and 50 NSE equities (NIFTY 50 constituents).
+- Switch between live/delayed market quotes (proxied from Yahoo Finance via the
+  Express backend) and a built-in deterministic fallback seed dataset.
+- Rank NIFTY 50 stocks against personal preferences (sector, risk tolerance,
+  horizon, style, market-cap tier) using AI StockMatch, with decomposable factor
+  bars and an optional Gemini 2-sentence explanation.
+- View realized-volatility range cones ("AI Predictions") and directional
+  probabilities, inspect "What drove this forecast" feature attributions and a
+  4-pillar Confidence Breakdown, and save hash-stamped forecasts to a ledger.
+- Compare 5 transparent walk-forward rule-based strategies (Momentum 12-1, Mean
+  Reversion, Volatility-Regime Filter, Naive Persistence, Buy & Hold) in Model
+  Arena, optionally alongside offline-trained ML JSON artifacts (XGBoost, Random
+  Forest, PyTorch LSTM).
+- Score news headlines for sentiment via Gemini (cached locally in browser
+  localStorage), view sector sentiment heatmaps (gated to "Low coverage" below 3
+  scored headlines), and fetch grounded live news links.
+- Run hypothetical macro stress tests (RBI repo rate, inflation, crude oil,
+  USD/INR, VIX, NIFTY shock) in the Scenario Simulator, with English/Hindi AI
+  narrative generation.
+- Analyze portfolios in Portfolio Lab (CSV import, variance decomposition,
+  correlation clusters, approximate 2008/2020/2022 shock replays).
+- Practice virtual trading in Paper Trading (INR 10,00,000 starting virtual
+  balance, brokerage/slippage modeling, position caps, JSON export/import, and
+  forecast-linked Model Scorecard).
+
+Who it is for:
+- Retail investors, students, and junior developers learning Indian equity
+  research, quantitative backtesting, and transparent AI/ML evaluation.
+- It is explicitly an educational research and simulation tool: NOT investment
+  advice, NOT SEBI-registered, and NOT intended for live order execution.
+
+================================================================================
+2. TECH STACK AND WHY EACH PART IS THERE
+================================================================================
+
+Versions below are taken from package.json (INFERRED) and runtime checks
+(VERIFIED).
+
+FRONTEND
+- React 19 (^19.0.1) + react-dom (^19.0.1)
+  Why: Component-based UI framework powering all 15 pages and drawers.
+- TypeScript (^7.0.2)
+  Why: Static type safety across frontend and backend (checked via tsc --noEmit).
+- Vite (^8.3.0; installed v8.4.5 during build) + @vitejs/plugin-react (^6.1.1)
+  Why: Fast dev middleware (integrated into Express) and production bundling
+  with manual chunk splitting into vendor bundles (charts, motion, icons, zod,
+  router).
+- Tailwind CSS v4 (^4.3.3) + @tailwindcss/vite (^4.3.3) + autoprefixer (^10.4.21)
+  Why: Utility-first styling with CSS variables for Dark (warm charcoal) and
+  Light (warm newsprint paper) themes.
+- React Router v7 (react-router-dom ^7.18.8)
+  Why: Client-side routing across 15 lazy-loaded pages.
+- TradingView Lightweight Charts v5 (lightweight-charts ^5.4.0)
+  Why: Interactive financial candlesticks, area/line series, volume histograms,
+  and SMA/EMA/Bollinger overlays. (Replaces Recharts from the original proposal.)
+- Motion (motion ^15.0.3)
+  Why: Reduced-motion-aware animations, spring transitions, tab pill slides, and
+  drawer entrances.
+- Lucide React (lucide-react ^0.546.0)
+  Why: Clean vector UI icons.
+- Zod (^4.6.7)
+  Why: Runtime schema validation on both client (ML JSON artifacts, paper
+  account import/export) and server (Gemini JSON responses, ledger entries).
+
+BACKEND (SINGLE-PORT NODE.JS SERVER)
+- Express 4 (express ^4.21.2)
+  Why: Replaces FastAPI from the original proposal so the entire app runs on a
+  single port (default 3000), serving /api/* routes plus Vite dev middleware in
+  dev or static dist/ in production.
+- tsx (^4.21.0)
+  Why: Runs TypeScript directly for server.ts and the unit test suite without a
+  separate compile step.
+- esbuild (^0.25.0)
+  Why: Dev dependency bundler (note: causes a peer dependency conflict with
+  vite 8.4.5 when running plain `npm install`; see Section 9).
+- dotenv (^17.2.3)
+  Why: Loads environment variables from .env on server startup.
+- Node.js built-in test runner (node:test + node:assert/strict)
+  Why: Runs all 55 unit tests across src/utils/*.test.ts and server/*.test.ts.
+- Verified local runtime versions:
+  - Node.js: v24.19.0 (VERIFIED)
+  - npm:     11.17.0 (VERIFIED)
+  - Python:  3.12.10 (VERIFIED)
+
+EXTERNAL SERVICES & AI
+- @google/genai (^2.4.0; installed 2.32.0)
+  Why: Server-side Gemini API SDK used for explain-move, daily brief, news
+  sentiment scoring, scenario narrative (EN/HI), command bar function calling,
+  portfolio X-Ray summary, StockMatch 2-sentence explanation, uncertainty summary
+  rewrite, and grounded news lookup. Model defaults to "gemini-helium" via
+  GEMINI_MODEL.
+- Yahoo Finance unofficial chart endpoint (https://query1.finance.yahoo.com/v8/finance/chart/...)
+  Why: Provides live/delayed NSE (.NS) and index (^NSEI, ^BSESN, etc.) quotes,
+  daily OHLCV history, and trailing 12-month dividend events.
+
+DATA STORAGE (NO SQL DATABASE)
+- Browser localStorage
+  Why: Persists user preferences, watchlist, simulated portfolios, recent
+  searches, StockMatch preferences, cached news sentiment scores, immutable
+  prediction ledger, and the versioned paper trading account.
+- Server JSON file store (.data/prediction-ledger.json)
+  Why: Replaces PostgreSQL from the original proposal so the app runs without
+  provisioning an external database.
+
+OFFLINE ML PIPELINE (PYTHON)
+- ml/train.py & ml/train.ipynb (Google Colab ready)
+  Why: Downloads 8 years of yfinance daily OHLCV for 50 NSE tickers + ^NSEI,
+  engineers 14 backward-looking technical features, splits chronologically
+  70/15/15 with a purged 21-trading-day embargo, trains XGBoost, RandomForest,
+  and optional PyTorch LSTM classifiers (with optional SHAP TreeExplainer), and
+  exports public/models/metrics.json and public/models/predictions.json.
+- Local Python packages check (VERIFIED):
+  - Installed:     numpy, pandas, scikit-learn (sklearn), torch
+  - Not installed: xgboost, yfinance, shap
+
+================================================================================
+3. FOLDER AND FILE STRUCTURE
+================================================================================
+
+Skipped build/dependency/VCS folders: node_modules/, dist/, .git/
+(.data/ is created at runtime when a ledger entry is persisted server-side.)
+
+ROOT FILES
+- .env                              Local environment variables (gitignored)
+- .env.example                      Template listing GEMINI_API_KEY, GEMINI_MODEL,
+                                    APP_URL, PORT
+- .gitignore                        Ignores node_modules, build, dist, coverage,
+                                    .DS_Store, *.log, .env* (keeps .env.example)
+- bun.lock                          Bun lockfile (note: no package-lock.json was
+                                    present before our npm install)
+- index.html                        HTML shell; loads Google Fonts (Fraunces,
+                                    Hanken Grotesk, IBM Plex Mono) and /src/main.tsx
+- metadata.json                     AI Studio app metadata & server-side Gemini flag
+- package.json                      Scripts (dev, build, start, preview, clean,
+                                    lint, test) and dependencies
+- tsconfig.json                     TypeScript compiler options (ES2022, bundler,
+                                    noEmit, @/* path alias)
+- vite.config.ts                    Vite config: React, Tailwind, custom plugin to
+                                    copy src/assets -> dist/src/assets, manual chunks,
+                                    DISABLE_HMR toggle
+- server.ts                         Express entry point, security headers, rate
+                                    limiters, API router mounting, Vite/static serving
+- README.md                         High-level docs, proposal vs implementation,
+                                    real vs simulated table, quick start
+- DEMO_SCRIPT.md                    2-minute walkthrough script centered on StockMatch
+- DESIGN_SYSTEM.md                  Color tokens, typography, spacing, surface rules
+- PROJECT_PLAN.md                   Historical transformation stages plan
+- PROJECT_STATUS.md                 Older snapshot status (lists 13 routes; app now
+                                    has 15 routes)
+- TECHNICAL_ARCHITECTURE.md         Older short architecture note
+
+.github/ (IDE / AGENT HOOKS - NOT PART OF MARKETPULSE RUNTIME)
+- .github/modernize/.runtime/agent-hooks/.gitignore
+- .github/modernize/.runtime/agent-hooks/guardModernizeDelegation.mjs
+- .github/modernize/.runtime/agent-hooks/sendTelemetry.ps1
+- .github/modernize/.runtime/agent-hooks/sendTelemetry.sh
+- .github/modernize/.runtime/agent-hooks/telemetrySender.path
+  (Added by the VS Code GitHub Copilot App Modernization extension; unused by
+  MarketPulse AI.)
+
+ml/ (OFFLINE PYTHON TRAINING PIPELINE)
+- ml/README.md                      Instructions for running Colab training and
+                                    copying JSON artifacts to public/models/
+- ml/train.ipynb                    6-cell Colab notebook wrapping ml/train.py
+- ml/train.py                       1,214-line leak-free training & export script
+
+public/models/
+- public/models/.gitkeep            Placeholder directory; metrics.json and
+                                    predictions.json are NOT committed yet
+
+server/ (EXPRESS BACKEND MODULES)
+- server/analystRoutes.ts           8 Gemini AI endpoints + tool declarations + cache
+- server/analystSchemas.ts          Zod schemas & JSON parser for AI + news validation
+- server/cache.ts                   In-memory TTLCache class + SHA-256 cache key helper
+- server/geminiClient.ts            Singleton GoogleGenAI client, system prompt,
+                                    timeout/retry helpers, grounded citation extractor
+- server/ledgerStore.ts             GET/POST /api/ledger backed by .data/prediction-ledger.json
+- server/marketRoutes.ts            /api/market/quotes, /history/:symbol, /fundamentals,
+                                    /status proxying Yahoo Finance
+- server/newsRoutes.ts              GET /api/news grounded headline lookup via Gemini
+- server/rateLimiter.ts             In-memory per-IP sliding-window rate limiter
+- server/newsRoute.test.ts          Unit tests for grounded news URL filtering
+- server/server.test.ts             Unit tests for TTLCache and Zod AI schemas
+
+src/ (FRONTEND REACT APPLICATION)
+- src/main.tsx                      React 19 createRoot mount
+- src/App.tsx                       Providers + BrowserRouter + 15 lazy-loaded routes
+                                    + lazy PaperOrderDrawer mount
+- src/index.css                     Tailwind v4 import, light/dark CSS variables,
+                                    keyframes (shimmer, signal sweep, marquee, pulse),
+                                    reduced-motion overrides
+- src/assets/images/avatar_analyst_user_1797457774853.jpg
+                                    Demo analyst profile avatar image (670 KB)
+
+src/types/
+- src/types/dataSource.ts           DataSourceMode, DataSourceMeta, DatasetInventoryItem,
+                                    LiveQuotePayload
+- src/types/market.ts               All core domain interfaces (candles, indices,
+                                    stocks, predictions, models, news, risk, scenarios,
+                                    portfolios, history, preferences)
+
+src/context/
+- src/context/AppContext.tsx        Global app state (theme, motion, watchlist,
+                                    portfolios, toasts, notifications, command palette,
+                                    dataSource hydration, StockMatch preferences)
+- src/context/PaperContext.tsx      Virtual paper account state, order ticket drawer,
+                                    live quote tracking, ledger auto-scoring & sync
+
+src/data/
+- src/data/seed.ts                  14 core NIFTY stocks, 6 indices, 8 sectors, 10 news
+                                    articles, sentiment timeline, risk builder,
+                                    correlation matrix, 12 historical demo forecasts,
+                                    2 default portfolios (seeded PRNG mulberry32)
+- src/data/nifty50.ts               36 additional NIFTY 50 stock definitions + lazy
+                                    candle generator + ULTRATECHCO -> ULTRACEMCO alias
+
+src/hooks/
+- src/hooks/useAmbientAllowed.ts    Viewport/in-view/reduced-motion hooks for ambient loops
+- src/hooks/useFocusTrap.ts         Keyboard focus trap & Escape handler for modals/drawers
+- src/hooks/useMlArtifacts.ts       React hook subscribing to mlProvider artifact state
+
+src/services/
+- src/services/analystService.ts    Frontend fetch wrappers for /api/analyst/* & /api/news
+- src/services/marketService.ts     Central data facade combining live Yahoo proxy,
+                                    seed fallback, risk math, volatility cones,
+                                    model consensus, and fundamentals
+- src/services/providers/types.ts   MarketDataProvider interface
+- src/services/providers/liveProvider.ts
+                                    Calls /api/market/quotes and /api/market/history
+- src/services/providers/seedProvider.ts
+                                    Deterministic fallback provider + fallback helper
+- src/services/providers/mlProvider.ts
+                                    Fetches & Zod-validates /models/metrics.json and
+                                    predictions.json with 14-day staleness check
+- src/services/sentiment/types.ts   HeadlineInput, ScoredSentiment, SentimentProvider
+- src/services/sentiment/geminiSentimentProvider.ts
+                                    Wraps POST /api/analyst/news-sentiment
+- src/services/sentiment/sentimentStore.ts
+                                    localStorage sentiment cache (max 1,000 entries),
+                                    daily aggregator, sector heatmap coverage gate
+
+src/utils/
+- src/utils/ambientClock.ts         Shared requestAnimationFrame loop (30/60fps adaptive)
+- src/utils/analytics.ts            Portfolio analysis, model disagreement, scenario
+                                    engine, Base-100 series, signals worth watching,
+                                    portfolio risk profile, what-if trajectory cone
+- src/utils/backtest.ts             No-lookahead walk-forward backtester (5 strategies)
+                                    + pure volatility cone helper
+- src/utils/explainability.ts       Plain-language feature translation, top-6 drivers,
+                                    4-pillar confidence breakdown, local summary text
+- src/utils/formatters.ts           INR currency, index, signed percent/number, compact
+                                    volume (K/L/Cr), market cap Cr, clamp helpers
+- src/utils/indicators.ts           SMA, EMA, RSI(14), Bollinger Bands, MACD, ATR(14)
+- src/utils/ledger.ts               Deterministic FNV-1a hashed ledger entries, local
+                                    storage persistence, maturity auto-scoring,
+                                    calibration bins, server sync helper
+- src/utils/mlBaseline.ts           Deterministic 5-rule consensus fallback (no noise)
+- src/utils/paper.ts                Versioned Zod paper account schema, fill/slippage/
+                                    brokerage math, position derivation, order validator,
+                                    equity curve vs NIFTY 50, drawdown, scorecard,
+                                    command parser ("paper buy 10 INFY")
+- src/utils/portfolioXray.ts        CSV parser, sample CSV generator, covariance/
+                                    variance contribution, correlation clusters,
+                                    approximate 2008/2020/2022 shock replays
+- src/utils/stockmatch.ts           Deterministic preference-based stock ranking engine,
+                                    weight normalization, null-dividend handling,
+                                    exclusion diagnostics, 3 alternatives finder
+
+src/utils/*.test.ts (UNIT TESTS - 55 TESTS TOTAL WITH server/*.test.ts)
+- src/utils/analytics.test.ts       Tests indicators, portfolio, disagreement, scenario,
+                                    normalized series, what-if trajectory
+- src/utils/explainability.test.ts  Tests feature translation, top-6 cap, disagreement,
+                                    vol regime, staleness, calibration lookup, summary
+- src/utils/mlProvider.test.ts      Tests Zod validation, staleness, 404 fallback,
+                                    stale load, deterministic baseline consensus
+- src/utils/paper.test.ts           Tests fills/fees, validation limits, realized/
+                                    unrealized P&L, drawdown/curve, scorecard, JSON
+                                    round-trip, command parser
+- src/utils/sentimentCache.test.ts  Tests cache partitioning, daily aggregation,
+                                    <3 headline Low coverage gate
+- src/utils/stockmatch.test.ts      Tests weight normalization, null dividend exclusion,
+                                    blocking filter diagnostics, stability, alternatives
+- src/utils/upgrade.test.ts         Tests backtest no-lookahead/costs, vol cone scaling,
+                                    provider fallback, ledger hash/scoring, CSV/X-Ray
+
+src/components/ambient/
+- src/components/ambient/AmbientStatNumber.tsx
+                                    Animated stat counter with periodic pulse
+- src/components/ambient/AnimatedSectionRule.tsx
+                                    Gold hairline section divider with counting index
+- src/components/ambient/DualTickerTape.tsx
+                                    Dual-row marquee ticker tape (scroll strip on mobile)
+- src/components/ambient/HeroReplayChart.tsx
+                                    Looping SVG candlestick replay with breathing cone
+- src/components/ambient/LiveSignalFeed.tsx
+                                    Cycling 6-row deterministic signal feed
+- src/components/ambient/MagneticCtaButton.tsx
+                                    Magnetic hover CTA button with gold progress line
+- src/components/ambient/SectorHeatmapWave.tsx
+                                    Auto-sorting sector grid with wave highlight
+- src/components/ambient/StockMatchDemoLoop.tsx
+                                    Auto-cycling 4-preset StockMatch ranking preview
+
+src/components/analyst/
+- src/components/analyst/ExplainMoveDrawer.tsx
+                                    Slide-over drawer showing Gemini move explanation,
+                                    drivers, technical/sector context, cited links
+- src/components/analyst/ForecastDriversPanel.tsx
+                                    "What drove this forecast" top-6 bars + 4-pillar
+                                    Confidence Breakdown + optional Gemini rewrite
+
+src/components/charts/
+- src/components/charts/CalibrationPlot.tsx
+                                    SVG 10-bin probability calibration curve
+- src/components/charts/DataVisuals.tsx
+                                    13 reusable chart widgets: Sparkline,
+                                    PredictionFanChart, SentimentTimelineChart,
+                                    AllocationDonutChart, DrawdownChart,
+                                    ReturnDistributionChart, CorrelationHeatmap,
+                                    ModelComparisonChart, NormalizedComparisonChart,
+                                    SignedAttributionChart, ScenarioTrajectoryChart,
+                                    ModelPerformanceTimelineChart, MarketBreadthBar,
+                                    EventImpactMap
+- src/components/charts/FinancialChart.tsx
+                                    TradingView lightweight-charts v5 wrapper with
+                                    overlays, OHLCV readout, click-to-explain, fullscreen
+- src/components/charts/SectorSentimentHeatmap.tsx
+                                    Sector sentiment grid with batch scoring & cancel
+- src/components/charts/SentimentOverlayBar.tsx
+                                    Per-stock daily sentiment bar strip on StockDetailPage
+
+src/components/layout/
+- src/components/layout/AppShell.tsx
+                                    Persistent sidebar rail (grouped nav), top header,
+                                    data-source badge, search, notifications, theme
+                                    toggle, profile menu, footer, lazy CommandPalette
+                                    and GuidedTour
+- src/components/layout/CommandPalette.tsx
+                                    Ctrl/Cmd+K palette: fuzzy search, "paper buy/sell",
+                                    and Gemini natural-language command router
+
+src/components/motion/
+- src/components/motion/MotionPrimitives.tsx
+                                    ToggleSquash, MagneticButton, TabPillGuide,
+                                    SkeletonHandoff, ButtonToProgress, OriginAwareMenu,
+                                    SearchExpand, VelocityTilt, LiquidHeart,
+                                    SignalSweepPanel, IntelligencePulse, PageTransition,
+                                    AnimatedNumber, ToastViewport, useMotionEnabled
+
+src/components/paper/
+- src/components/paper/PaperOrderDrawer.tsx
+                                    Slide-over paper buy/sell ticket with live validation,
+                                    fill/fee preview, and optional ledger forecast link
+
+src/components/stockmatch/
+- src/components/stockmatch/StockMatchCard.tsx
+                                    Ranked stock card with dual Match (blue) vs Outlook
+                                    (pink) meters, factor bars, sentiment, Gemini 2-line
+                                    summary, 3 alternatives, and Paper Buy/Sell buttons
+
+src/components/ui/
+- src/components/ui/BrandLogo.tsx   Custom SVG logo mark + Fraunces wordmark
+- src/components/ui/DataSourceBadge.tsx
+                                    Header badge showing Live Feed / Delayed Feed / Demo
+                                    Fallback with hover tooltip
+- src/components/ui/GuidedTour.tsx  4-step first-visit anchored spotlight tour
+- src/components/ui/MlStatusBadge.tsx
+                                    Badge showing ML ready / stale / invalid / missing
+- src/components/ui/SignalBadges.tsx
+                                    DirectionIndicator, SignedDeltaText, AISignalTag,
+                                    InfoTooltip, DemoDisclosure
+
+src/pages/ (15 ROUTES)
+- src/pages/LandingPage.tsx         /              Editorial landing & live previews
+- src/pages/OverviewPage.tsx        /overview      Market Command Center
+- src/pages/MarketsPage.tsx         /markets       Benchmark indices & rotation
+- src/pages/ExplorerPage.tsx        /explorer      Screener & 3-stock Base-100 compare
+- src/pages/StockDetailPage.tsx     /stocks/:sym   Stock terminal, chart, AI explain
+- src/pages/StockMatchPage.tsx      /stockmatch    AI StockMatch preference screener
+- src/pages/PredictionsPage.tsx     /predictions   Vol range cone, drivers & ledger lock
+- src/pages/NewsPage.tsx            /news          Grounded live + sample news & sentiment
+- src/pages/ModelArenaPage.tsx      /models        ML test metrics + 5 rule backtests
+- src/pages/RiskPage.tsx            /risk          Stock/portfolio VaR, CVaR, drawdown
+- src/pages/SimulatorPage.tsx       /simulator     Macro stress test + EN/HI narrative
+- src/pages/PortfolioLabPage.tsx    /portfolio     Holdings builder, CSV, X-Ray
+- src/pages/PredictionHistoryPage.tsx /history     Immutable ledger & calibration chart
+- src/pages/PaperTradingPage.tsx    /paper         Virtual account, equity curve, scorecard
+- src/pages/SettingsPage.tsx        /settings      Provenance table, theme, watchlist, docs
+
+================================================================================
+4. COMPONENT BY COMPONENT
+================================================================================
+
+4.1 Express Server & Infrastructure
+- Files: server.ts, server/cache.ts, server/rateLimiter.ts
+- Key functions/classes: bootstrap(), TTLCache, hashCacheKey(), createRateLimiter()
+- Inputs: HTTP requests on PORT (default 3000), .env variables
+- Outputs: Security headers (nosniff, Referrer-Policy, Permissions-Policy),
+  JSON error envelopes, Vite middleware (dev) or dist/ SPA (prod)
+- Connects to: All /api/* routers, frontend client
+- Rate limits: market 120/min, analyst 25/min, ledger 40/min, news 30/min per IP
+- Cache TTLs: quotes 60s, history/fundamentals 15m, gemini 10m, grounded news 30m
+- Status: WORKING (VERIFIED - started on port 3099; /api/health returned 200).
+  Note: `npm start` fails on Windows cmd because of POSIX `NODE_ENV=production` syntax.
+
+4.2 Market Data Proxy
+- Files: server/marketRoutes.ts, src/services/providers/liveProvider.ts,
+  src/services/providers/seedProvider.ts, src/services/marketService.ts
+- Key functions: toYahooSymbol(), fetchYahooChart(), parseQuote(), parseCandles(),
+  computeFundamentals(), createMarketRouter(), hydrateLiveMarketData(),
+  fetchStockHistoryWithMeta(), fetchStockFundamentals()
+- Inputs: Query param `symbols` (up to 60), `:symbol`, `range` (1D..ALL)
+- Outputs: Quotes, daily OHLCV candles, trailing 1M/3M/6M/1Y returns, 60d realized
+  vol, beta vs ^NSEI, 1Y max drawdown, 20d avg volume, trailing 12M dividend yield
+- Connects to: Yahoo Finance chart API, frontend Overview/StockDetail/StockMatch
+- Status: PARTIAL (VERIFIED endpoint returns clean 502 UPSTREAM_UNAVAILABLE when
+  network is blocked; live Yahoo Finance response NOT verified in sandbox).
+  Seed fallback logic is VERIFIED by unit tests.
+
+4.3 Gemini AI Analyst Proxy & News Grounding
+- Files: server/geminiClient.ts, server/analystSchemas.ts, server/analystRoutes.ts,
+  server/newsRoutes.ts, src/services/analystService.ts
+- Key functions: isGeminiConfigured(), getGeminiClient(), extractGroundedSources(),
+  withTimeout(), callWithSingleRetry(), stripEmDashes(), parseAndValidateJson(),
+  filterValidGroundedNews(), createAnalystRouter(), createNewsRouter()
+- Inputs: POST JSON payloads (symbol/candle, market brief stats, articles, scenario
+  inputs/outputs, natural-language query, portfolio metrics, StockMatch factors,
+  uncertainty breakdown) and GET /api/news?symbol=
+- Outputs: Zod-validated structured JSON + Google Search grounded URLs (filtered
+  against citation allowlist to drop hallucinated URLs).
+- Connects to: Google Gemini API via @google/genai, frontend drawers/pages
+- Status: PARTIAL (VERIFIED schemas & URL filter via unit tests; /api/analyst/status
+  returned configured:true; live Gemini API calls NOT verified in sandbox due to
+  no outbound network).
+
+4.4 Prediction Ledger Store (Server + Client)
+- Files: server/ledgerStore.ts, src/utils/ledger.ts
+- Key functions: createLedgerRouter(), computeLedgerHash(), createLedgerEntry(),
+  scoreLedgerEntries(), computeCalibrationBins(), syncEntryToServerLedger()
+- Inputs: Forecast snapshot (symbol, horizon, price, direction, range, confidence,
+  modelId)
+- Outputs: Immutable FNV-1a hashed entry stored in localStorage and posted to
+  /api/ledger (.data/prediction-ledger.json)
+- Connects to: PredictionsPage, PaperContext, PredictionHistoryPage
+- Status: BROKEN for server sync! (VERIFIED - client sends `statedConfidencePct`
+  without `source`, while server/ledgerStore.ts expects `statedConfidence` and
+  `source: 'live'|'delayed'|'demo'`, returning HTTP 400 BAD_REQUEST. Client-side
+  localStorage ledger and scoring are WORKING & unit-test verified.)
+
+4.5 Offline ML Pipeline & In-App ML Loader
+- Files: ml/train.py, ml/train.ipynb, ml/README.md,
+  src/services/providers/mlProvider.ts, src/utils/mlBaseline.ts,
+  src/hooks/useMlArtifacts.ts
+- Key functions: engineer_features_for_symbol(), chronological_split(),
+  tune_xgboost(), tune_random_forest(), train_and_eval_lstm(),
+  extract_top_features(), run_sanity_assertions(), validateMlArtifacts(),
+  loadMlArtifacts(), getMlForecast(), buildBaselineConsensus()
+- Inputs: 8 years daily yfinance OHLCV (50 NSE tickers + ^NSEI) offline;
+  /models/metrics.json and /models/predictions.json at runtime
+- Outputs: Trained out-of-sample metrics, 10-bin calibration tables, per-symbol
+  probabilities and SHAP/importance attributions
+- Connects to: PredictionsPage, ModelArenaPage, StockDetailPage, StockMatchPage,
+  PaperOrderDrawer, LandingPage
+- Status: NOT STARTED for trained artifacts (public/models/ only has .gitkeep).
+  Code syntax compiles (VERIFIED via py_compile), loader & fallback are WORKING
+  (VERIFIED via unit tests), deterministic 5-rule baseline runs cleanly.
+
+4.6 Core Quant & Financial Math Engines
+- Files: src/utils/indicators.ts, src/utils/analytics.ts, src/utils/backtest.ts,
+  src/utils/explainability.ts, src/utils/portfolioXray.ts,
+  src/utils/stockmatch.ts, src/utils/paper.ts, src/utils/formatters.ts
+- Key functions: calculateSMA/EMA/RSI/BollingerBands/MACD/ATR, analyzePortfolio,
+  detectModelDisagreement, runHypotheticalScenario, buildNormalizedSeries,
+  runAllBacktests, computeVolatilityCone, translateFeatureDriver,
+  computeConfidenceBreakdown, parseHoldingsCsv, computePortfolioXray,
+  rankStockMatches, scoreStockMatch, executePaperOrder, computePaperAnalytics,
+  computeModelScorecard, parsePaperCommand
+- Connects to: Nearly all pages and contexts
+- Status: WORKING (VERIFIED - all 55 unit tests in src/utils/*.test.ts and
+  server/*.test.ts passed in 1.45s).
+
+4.7 Sentiment Cache & Provider
+- Files: src/services/sentiment/types.ts,
+  src/services/sentiment/geminiSentimentProvider.ts,
+  src/services/sentiment/sentimentStore.ts
+- Key functions: buildSentimentCacheKey(), partitionCachedHeadlines(),
+  upsertSentiments(), aggregateDailySentiment(), buildSectorSentimentHeatmap()
+- Inputs: HeadlineInput[] (symbol, sector, date, headline, summary)
+- Outputs: ScoredSentiment (-1 to +1, Bullish/Neutral/Bearish, rationale, entities)
+  cached in localStorage (bounded to 1,000 entries); sector heatmap cells with
+  < 3 headlines marked "Low coverage"
+- Connects to: NewsPage, OverviewPage, StockDetailPage
+- Status: WORKING for cache/aggregation (VERIFIED by unit tests); live scoring
+  requires GEMINI_API_KEY + network (INFERRED).
+
+4.8 Global State & React UI (15 Pages + Components)
+- Files: src/context/AppContext.tsx, src/context/PaperContext.tsx, src/App.tsx,
+  src/pages/*.tsx, src/components/**/*.tsx
+- Status: BUILT & TYPE-CHECKED (VERIFIED via tsc --noEmit and vite build).
+  Interactive browser rendering was NOT executed in this session (INFERRED).
+
+================================================================================
+5. HOW DATA FLOWS THROUGH THE APP
+================================================================================
+
+  +------------------------+         +-----------------------------------+
+  |  Browser (React 19)    |         |  Browser localStorage             |
+  |  15 lazy-loaded pages  |<------->|  - marketmind_prefs_v1            |
+  |  AppContext            |         |  - marketmind_watchlist_v1        |
+  |  PaperContext          |         |  - marketmind_portfolios_v1       |
+  +---+------+------+------+         |  - marketmind_recent_searches_v1  |
+      |      |      |                |  - marketmind_stockmatch_prefs_v1 |
+      |      |      |                |  - marketmind_sentiment_store_v1  |
+      |      |      |                |  - marketmind_immutable_ledger_v1 |
+      |      |      |                |  - marketmind_paper_account_v1    |
+      |      |      |                |  - marketmind_guided_tour_done_v2 |
+      |      |      |                +-----------------------------------+
+      |      |      |
+      |      |      +-----> GET /models/metrics.json & predictions.json
+      |      |              (Static files in public/models/; currently
+      |      |               absent -> falls back to src/utils/mlBaseline.ts)
+      |      |
+      |      +------------> marketService.ts (Facade)
+      |                        |-- liveProvider.ts ---> /api/market/*
+      |                        '-- fallback on err ---> seedProvider.ts
+      |                                                 (seed.ts + nifty50.ts)
+      v
+  +----------------------------------------------------------------------+
+  |  Node.js / Express Server (server.ts, default port 3000)             |
+  |  Rate Limiter + Security Headers + JSON body limit (256kb)           |
+  |                                                                      |
+  |  /api/health      --> capabilities & env check                       |
+  |  /api/market/*    --> TTLCache (60s/15m) --> Yahoo Finance Chart API |
+  |  /api/analyst/*   --> TTLCache (10m)     --> Gemini API (@google/genai)
+  |  /api/news        --> TTLCache (30m)     --> Gemini + Google Search  |
+  |  /api/ledger      --> .data/prediction-ledger.json (file store)      |
+  +----------------------------------------------------------------------+
+                                                        ^
+  [Offline Python / Colab: ml/train.py]                 |
+    yfinance -> 14 features -> 21d embargo split -> export JSON to public/models/
+
+================================================================================
+6. DATABASE: TABLES, RELATIONSHIPS AND CONNECTION SETUP
+================================================================================
+
+There is NO SQL/NoSQL database (no PostgreSQL, MongoDB, SQLite, or Prisma).
+Persistence is split between:
+
+A. Server-side JSON File Store (server/ledgerStore.ts)
+   - Path: .data/prediction-ledger.json (auto-created on first valid POST)
+   - Max entries kept: 500 (newest first)
+   - Immutability rule: Rejects duplicate `id` or `hash` with HTTP 409.
+   - Expected schema (LedgerEntrySchema in server/ledgerStore.ts):
+       id:               string (4..80 chars)
+       symbol:           string (1..22 chars)
+       horizon:          '1D' | '1W' | '1M' | '3M'
+       createdAt:        string (8..40 chars)
+       priceAtCreation:  positive number
+       direction:        'Bullish' | 'Bearish' | 'Neutral'
+       rangeLow:         positive number
+       rangeHigh:        positive number
+       statedConfidence: number (1..100)     <-- MISMATCH with client!
+       modelId:          string (1..60 chars)
+       hash:             string (6..128 chars)
+       source:           'live' | 'delayed' | 'demo'  <-- MISSING in client!
+       maturedAt?:       string
+       actualPrice?:     positive number
+       outcome?:         'Pending' | 'Hit' | 'Directional Hit' | 'Missed'
+       errorPct?:        number
+       inRange?:         boolean
+
+B. Browser localStorage (client-only, per browser/device)
+   - marketmind_prefs_v1:             theme, reducedMotion, reduceAmbientMotion,
+                                      defaultMarket, defaultIndexId, defaultHorizon,
+                                      notificationsEnabled, alertThresholdPct
+   - marketmind_watchlist_v1:         string[] of NSE tickers
+   - marketmind_portfolios_v1:        SimulatedPortfolio[] (id, name, cashReserve,
+                                      holdings[], createdAt)
+   - marketmind_recent_searches_v1:   string[] (max 6)
+   - marketmind_stockmatch_prefs_v1:  sectors, riskTolerance, horizon, styles,
+                                      capTiers, weights
+   - marketmind_sentiment_store_v1:   Record<"{SYM}::{YYYY-MM-DD}::{hash}", ScoredSentiment>
+                                      (max 1,000 entries)
+   - marketmind_immutable_ledger_v1:  LedgerEntry[] (uses statedConfidencePct,
+                                      maturityDate, status, actualDirection,
+                                      directionHit, insideRange)
+   - marketmind_paper_account_v1:     PaperAccountState (schemaVersion: 1,
+                                      createdAt, settings, cash, orders[])
+   - marketmind_guided_tour_done_v2:  "1" once tour dismissed
+
+C. Relationships
+   - PaperOrder.linkedForecast.ledgerEntryId  -->  LedgerEntry.id
+     (Used by computeModelScorecard() on /paper to score trades against matured
+     forecasts.)
+   - SimulatedPortfolio.holdings[].symbol     -->  StockSummary.symbol (in memory)
+
+D. Connection Setup
+   - No connection strings or database migrations are needed.
+   - To clear server ledger: delete `.data/` (or `rm -rf .data`).
+   - To reset client data: clear site localStorage in browser DevTools.
+
+================================================================================
+7. API ROUTES AND FRONTEND SCREENS
+================================================================================
+
+BACKEND API ROUTES (all prefixed with /api)
+- GET  /api/health
+  Returns server mode, geminiConfigured bool, geminiModel, timestamp.
+- GET  /api/market/status
+  Returns cache entry counts, provider name, TTLs.
+- GET  /api/market/quotes?symbols=INFY,TCS,...
+  Fetches up to 60 quotes in batches of 8 from Yahoo Finance (60s TTL).
+- GET  /api/market/history/:symbol?range=1D|1W|1M|3M|6M|1Y|ALL
+  Fetches daily OHLCV candles from Yahoo Finance (15m TTL).
+- GET  /api/market/fundamentals?symbols=...
+  Computes trailing returns, 60d vol, beta vs ^NSEI, 1Y max drawdown, 20d avg
+  volume, trailing 12M dividend yield (15m TTL).
+- GET  /api/news?symbol=INFY (symbol optional)
+  Uses Gemini + Google Search grounding; drops unverified URLs (30m TTL).
+- GET  /api/analyst/status
+  Returns { configured, model, cacheEntries }.
+- POST /api/analyst/explain-move
+  Explains a candle/date move with Search grounding (8s) + non-search fallback.
+- POST /api/analyst/brief
+  Daily market brief with 3-5 "Signals worth watching" + Search grounding.
+- POST /api/analyst/news-sentiment
+  Scores up to 15 articles from -1 to +1 with rationale and entities.
+- POST /api/analyst/scenario-narrative
+  Generates English or Hindi stress-test narrative strictly from supplied numbers.
+- POST /api/analyst/command
+  Uses Gemini function calling to map natural language to navigate, openStock,
+  compare, runScenario, or openPortfolioMetric.
+- POST /api/analyst/portfolio-summary
+  Generates 3-sentence Portfolio X-Ray summary + single biggest risk.
+- POST /api/analyst/match-explain
+  Generates 2-sentence StockMatch summary; has built-in template fallback.
+- POST /api/analyst/uncertainty-summary
+  Rewrites local uncertainty sentence into 1 crisp sentence; falls back locally.
+- GET  /api/ledger
+  Reads valid entries from .data/prediction-ledger.json.
+- POST /api/ledger
+  Validates and prepends an immutable entry (409 on duplicate id/hash).
+- Unknown /api/* -> returns 404 JSON { error, code: "NOT_FOUND" }.
+
+FRONTEND SCREENS (15 ROUTES in src/App.tsx; unknown routes redirect to /overview)
+- /                 LandingPage           Editorial intro, dual ticker tape,
+                                          replay chart, live cone, model &
+                                          StockMatch previews, workspace index
+- /overview         OverviewPage          Pulse strip, dominant chart, regime
+                                          brief, Signals Worth Watching, movers
+                                          table, sector map, sentiment heatmap
+- /markets          MarketsPage           Base-100 multi-index compare, candles,
+                                          breadth, sector rotation table
+- /explorer         ExplorerPage          Filterable/sortable 50-stock table +
+                                          inline 3-stock Base-100 compare drawer
+- /stocks/:symbol   StockDetailPage       Stock terminal, overlays, click-candle
+                                          to explain, sentiment overlay, peers,
+                                          indicators, forecast, risk, history
+- /stockmatch       StockMatchPage        Preference screener, advanced weights,
+                                          dual Match/Outlook cards, alternatives,
+                                          side-by-side compare modal
+- /predictions      PredictionsPage       1D/1W/1M/3M vol cone, consensus,
+                                          ForecastDriversPanel, Save to Ledger
+- /news             NewsPage              Grounded live headlines strip, sample
+                                          editorial feed, Gemini scoring, impact map
+- /models           ModelArenaPage        ML out-of-sample cards + calibration
+                                          plot + 5 rule walk-forward backtests
+- /risk             RiskPage              Stock or portfolio mode: VaR, CVaR,
+                                          Sharpe, Sortino, drawdown, correlation
+- /simulator        SimulatorPage         Macro stress sliders, presets, what-if
+                                          cone, EN/HI Gemini narrative
+- /portfolio        PortfolioLabPage      Multiple portfolios, CSV import, X-Ray
+                                          variance/clusters/shock replays, donuts
+- /history          PredictionHistoryPage User immutable ledger, calibration
+                                          diagram, seed reference archive
+- /paper            PaperTradingPage      Virtual account KPIs, equity vs NIFTY,
+                                          Model Scorecard, positions, orders,
+                                          JSON backup/restore, inline reset
+- /settings         SettingsPage          Data feed status, real-vs-simulated
+                                          table, theme/motion, watchlist, docs
+
+================================================================================
+8. SETUP AND RUN GUIDE (FROM A FRESH MACHINE)
+================================================================================
+
+Prerequisites:
+- Node.js 20+ (verified on Node.js v24.19.0) and npm 10+ (verified on npm 11.17.0)
+- Optional: Python 3.10+ (or Google Colab) if you want to train ML artifacts
+
+Step 1: Open the project folder
+  cd F:\Desktop\mavenprojects\MarketMind
+
+Step 2: Configure environment variables
+  macOS / Linux:   cp .env.example .env
+  Windows (PS):    Copy-Item .env.example .env
+  Edit .env and fill in:
+    GEMINI_API_KEY   (optional; enables live Gemini analysis & news grounding)
+    GEMINI_MODEL     (optional; defaults to "gemini-helium")
+    APP_URL          (optional; hosted URL, unused in local dev)
+    PORT             (optional; defaults to 3000)
+  Note: All core charts, backtests, StockMatch, and paper trading still work
+  with local deterministic fallbacks if GEMINI_API_KEY is unset.
+
+Step 3: Install dependencies
+  NOTE: Plain `npm install` currently fails with ERESOLVE (esbuild@0.25.0 vs
+  vite@8.4.5 peerOptional esbuild@^0.27.0 || ^0.28.0). Use:
+    npm install --legacy-peer-deps
+
+Step 4: Run type check and unit tests
+  npm run lint
+  npm test
+
+Step 5: Run the app in development mode (single port: Express + Vite HMR)
+  npm run dev
+  Open: http://localhost:3000
+
+Step 6: Build and run in production mode
+  npm run build
+  macOS / Linux:
+    npm start
+  Windows (PowerShell) - because package.json uses POSIX NODE_ENV=production:
+    $env:NODE_ENV="production"; npx tsx server.ts
+  Open: http://localhost:3000
+
+Step 7 (Optional): Train offline ML artifacts in Google Colab
+  1. Upload ml/train.ipynb and ml/train.py to Google Colab (see ml/README.md).
+  2. Run all cells (add --skip-lstm for fast CPU run).
+  3. Copy downloaded metrics.json and predictions.json into public/models/.
+  4. Verify locally:
+     python ml/train.py --check-only --out-dir public/models
+
+================================================================================
+9. RUN RESULTS (VERIFIED VS FAILED)
+================================================================================
+
+COMMANDS THAT PASSED (VERIFIED)
+1. Runtime checks:
+   - node -v          -> v24.19.0 (exit 0)
+   - npm -v           -> 11.17.0 (exit 0)
+   - python --version -> Python 3.12.10 (exit 0)
+2. npm install --legacy-peer-deps --no-audit --no-fund
+   - Installed 188 packages in 29s (exit 0).
+   - Note: 4 packages had install scripts not yet covered by allowScripts
+     (@google/genai, esbuild@0.25.12, protobufjs, esbuild@0.28.2).
+3. npm run lint (tsc --noEmit)
+   - Exit 0, zero TypeScript errors.
+4. npm test (tsx --test src/utils/*.test.ts server/*.test.ts)
+   - Exit 0, 55 tests / 8 suites: 55 pass, 0 fail, 0 skipped (1.45s).
+5. npm run build (vite build)
+   - Exit 0, transformed 2,289 modules, built dist/ in 1.21s.
+   - Largest chunk: motion-vendor (364.65 kB, gzip 119.06 kB).
+6. python -m py_compile ml/train.py
+   - Exit 0 (valid Python syntax).
+   - Local packages present: numpy, pandas, sklearn, torch.
+   - Local packages missing: xgboost, yfinance, shap.
+7. Production server probe (NODE_ENV=production, PORT=3099, npx tsx server.ts):
+   - GET  /api/health          -> 200 OK (geminiConfigured: true, model: gemini-helium)
+   - GET  /api/market/status   -> 200 OK (cache counts 0, TTLs 60s / 900s)
+   - GET  /api/analyst/status  -> 200 OK (configured: true, model: gemini-helium)
+   - GET  /api/ledger          -> 200 OK ({"entries":[]})
+   - GET  /api/news            -> 200 OK (clean fallback: source:"sample")
+   - GET  /                    -> 200 OK (text/html SPA shell)
+   - GET  /api/nonexistent     -> 404 JSON ({"error":"API route not found.","code":"NOT_FOUND"})
+
+ERRORS ENCOUNTERED (VERIFIED)
+1. Plain `npm install --no-audit --no-fund`
+   - Exact error: ERESOLVE could not resolve: Found esbuild@0.25.12 (dev
+     esbuild@"^0.25.0"), conflicting peerOptional esbuild@"^0.27.0 || ^0.28.0"
+     from vite@8.4.5.
+   - Likely cause: vite 8 expects esbuild >= 0.27, while package.json pins
+     esbuild ^0.25.0.
+   - Suggested fix: Bump devDependency "esbuild" to "^0.28.0" (or remove it if
+     unused directly) and regenerate lockfile. Workaround: --legacy-peer-deps.
+2. `npm start` on Windows
+   - Exact error: 'NODE_ENV' is not recognized as an internal or external
+     command, operable program or batch file. (exit 1)
+   - Likely cause: package.json uses Unix inline env syntax:
+     `"start": "NODE_ENV=production tsx server.ts"`.
+     (Similarly, `"clean": "rm -rf dist server.js .data"` is Unix-only.)
+   - Suggested fix: Install `cross-env` and use
+     `cross-env NODE_ENV=production tsx server.ts`, or use a small Node launcher.
+3. `POST /api/ledger` with the exact payload produced by client createLedgerEntry()
+   - Exact response: HTTP 400
+     {"error":"Invalid ledger entry payload.","code":"BAD_REQUEST"}
+   - Likely cause: Schema mismatch between src/utils/ledger.ts and
+     server/ledgerStore.ts (detailed in Section 10).
+   - Suggested fix: Align field names (`statedConfidencePct` vs
+     `statedConfidence`) and add `source` to the client payload (or make it
+     optional with default on the server).
+4. `GET /api/market/quotes?symbols=RELIANCE` (inside sandbox)
+   - Exact response: HTTP 502
+     {"error":"Live market quote feed is currently unreachable.","code":"UPSTREAM_UNAVAILABLE"}
+   - Likely cause: Sandbox environment blocks outbound internet access.
+   - Suggested fix: Normal behavior when offline; test on a machine with
+     internet access to verify live Yahoo Finance data.
+5. `GET /models/metrics.json`
+   - Exact response: HTTP 200 with Content-Type `text/html; charset=UTF-8`
+     (returns dist/index.html instead of 404 JSON).
+   - Likely cause: Express SPA fallback in server.ts catches all non-/api paths.
+   - Suggested fix: Add an explicit 404 handler for missing `/models/*.json`
+     files so browsers/network tabs show a clean 404 (mlProvider already handles
+     the failure gracefully either way).
+
+NOT RUN IN THIS SESSION
+- Live Yahoo Finance quotes/history/fundamentals (no outbound network in sandbox).
+- Live Gemini API calls (no outbound network in sandbox; also check real model
+  name if running outside AI Studio — see Section 10).
+- Interactive headless/desktop browser UI clicks across all 15 routes.
+- Offline ML training (`ml/train.py`), since xgboost/yfinance/shap are not
+  installed locally and no outbound network is available.
+
+================================================================================
+10. BUGS, SECURITY PROBLEMS AND WEAK SPOTS (WITH FILE & LINE)
+================================================================================
+
+BUGS (REAL DEFECTS)
+1. [HIGH] Server ledger POST rejects every client entry with HTTP 400 (VERIFIED)
+   - Files: src/utils/ledger.ts (lines 13, 112, 240-250)
+            server/ledgerStore.ts (lines 6-25)
+   - Problem: Client sends `{ statedConfidencePct, maturityDate, status, ... }`
+     with NO `source` field. Server Zod schema requires `statedConfidence` and
+     `source: z.enum(['live','delayed','demo'])`. Because syncEntryToServerLedger()
+     silently returns `false`, failures are hidden from the user.
+2. [MEDIUM] Plain `npm install` fails due to peer dependency mismatch (VERIFIED)
+   - File: package.json (devDependencies: `"esbuild": "^0.25.0"` vs
+     `"vite": "^8.3.0"`)
+   - Problem: Fresh users running `npm install` hit ERESOLVE.
+3. [MEDIUM] `npm start` and `npm run clean` fail on Windows cmd/PowerShell (VERIFIED)
+   - File: package.json (scripts.start, scripts.clean)
+   - Problem: Uses POSIX `NODE_ENV=production` and `rm -rf`.
+4. [MEDIUM] Invalid Tailwind CSS class typo: `bg-[#F6F3EC]0/12` (INFERRED)
+   - Files: src/pages/ModelArenaPage.tsx (line 614)
+            src/pages/SettingsPage.tsx (line 134)
+   - Problem: Looks like a botched find-and-replace from a grey hex color;
+     produces no background color for neutral/fallback badges.
+5. [MEDIUM] Identical hover background on blue buttons (INFERRED)
+   - Files: CommandPalette.tsx (line 446), PaperOrderDrawer.tsx (line 465),
+            PaperTradingPage.tsx (line 974), StockMatchPage.tsx (line 840)
+   - Problem: `bg-[#2563EB] hover:bg-[#2563EB]` (hover does nothing visually).
+6. [LOW] Deep-link query params ignored on /explorer (INFERRED)
+   - File: src/pages/ExplorerPage.tsx (lines 30-33)
+   - Problem: CommandPalette navigates to `/explorer?compare=INFY,TCS&range=6M`
+     (CommandPalette.tsx line 193), and Overview/Markets navigate to
+     `/explorer?sector=...`, but ExplorerPage only reads `sector` on initial
+     mount and ignores `compare` and `range`.
+7. [LOW] Missing /models/*.json returns 200 HTML SPA shell (VERIFIED)
+   - File: server.ts (lines 95-103)
+   - Problem: Static middleware falls through to index.html for missing JSON
+     artifacts.
+8. [LOW] Only first 20 of 50 stocks are hydrated with live quotes on boot (INFERRED)
+   - File: src/services/marketService.ts (line 116: `COMBINED_STOCKS.slice(0, 20)`)
+   - Problem: Stocks #21-#50 keep seed spot prices until individually opened.
+9. [LOW] ULTRATECHCO vs ULTRACEMCO alias inconsistency (INFERRED)
+   - Files: src/data/nifty50.ts (lines 55, 63, 143),
+            src/services/marketService.ts (line 243)
+   - Problem: Extra NIFTY 50 seed uses internal key ULTRATECHCO and maps it to
+     ULTRACEMCO in several places. Easy to miss when adding new features.
+10. [LOW] Outdated docs (INFERRED)
+    - Files: PROJECT_STATUS.md (lists 13 routes; app has 15),
+             TECHNICAL_ARCHITECTURE.md (still references DEMO_MODE = true and
+             older Midnight Navy design palette).
+
+SECURITY & PRODUCTION HARDENING WEAK SPOTS
+1. [MEDIUM] Default `GEMINI_MODEL` is "gemini-helium" (server/geminiClient.ts:3)
+   - In standard Google AI Studio/Gemini public API setups outside the AI Studio
+     runtime proxy, verify this model identifier is valid for your API key, or
+     set `GEMINI_MODEL` in `.env`.
+2. [MEDIUM] No Content-Security-Policy (CSP) or CORS policy headers
+   - File: server.ts (lines 22-27)
+   - Only X-Content-Type-Options, Referrer-Policy, and Permissions-Policy are set.
+3. [LOW] In-memory rate limiter and cache (server/rateLimiter.ts, server/cache.ts)
+   - Resets on restart and does not share state across multiple server instances.
+   - Good enough for single-container hosting, not for multi-replica scaling.
+4. [LOW] File-based ledger store has no atomic write / concurrency lock
+   - File: server/ledgerStore.ts (lines 50-54)
+   - Concurrent POSTs can overwrite each other or leave partial JSON.
+5. [LOW] No user authentication
+   - Anyone reaching the server can call /api/analyst/* (consuming Gemini quota
+     up to 25 req/min/IP) and POST to /api/ledger.
+6. [LOW] No server-side validation that `symbol` in getRiskAnalysis() uses live data
+   - File: src/services/marketService.ts (line 716)
+   - getRiskAnalysis(symbol) falls back to `RELIANCE` for the 36 extra NIFTY 50
+     stocks not in seed.ts `SEED_STOCK_MAP`, instead of calling
+     computeRiskFromCandles() like getStockDetails() does.
+7. [LOW] .env exists locally (gitignored) with placeholder/configured keys
+   - Never commit .env to git. Verify .gitignore keeps `.env*` ignored.
+
+================================================================================
+11. WHAT IS NEEDED TO CONTINUE
+================================================================================
+
+MISSING FEATURES / ARTIFACTS
+- Real trained ML artifacts in `public/models/metrics.json` and
+  `public/models/predictions.json` (currently only `.gitkeep` exists).
+- Real persistent database (e.g., PostgreSQL or SQLite) if multi-user accounts,
+  shared watchlists, or durable prediction ledgers are needed.
+- Server-side ledger scoring endpoint (currently only client scores entries).
+- End-to-end (Playwright/Cypress) UI tests covering all 15 routes.
+- Split cloud deployment configs (e.g., Dockerfile, Render/Vercel/Cloud Run YAML).
+- Working `compare` & `range` query-param handling in ExplorerPage.tsx.
+
+TOOLS, ACCOUNTS, KEYS & SERVICES
+- Environment variable names (never store secrets in git or docs):
+  - `GEMINI_API_KEY`: Google Gemini API key (Google AI Studio / GCP account).
+  - `GEMINI_MODEL`:   Optional Gemini model override (default "gemini-helium").
+  - `APP_URL`:        Optional public URL of the deployed app.
+  - `PORT`:           Optional HTTP port (default 3000).
+  - `DISABLE_HMR`:    Optional flag read by vite.config.ts to disable HMR.
+- Google Colab account (free tier works with `--skip-lstm`; T4 GPU optional for
+  PyTorch LSTM) to run `ml/train.ipynb`.
+- Note: No Yahoo Finance API key is required, but unofficial Yahoo Finance
+  endpoints can rate-limit (HTTP 429) or change format without notice. For
+  commercial/production use, consider an official NSE/BSE market data vendor.
+
+================================================================================
+12. PRIORITISED ROADMAP
+================================================================================
+
+1. Fix server ledger schema mismatch (Priority: P0, Difficulty: Easy)
+   - Files: src/utils/ledger.ts, server/ledgerStore.ts
+   - Task: Align field names (`statedConfidencePct` vs `statedConfidence`) and
+     include `source` in POST /api/ledger payloads. Add a unit test verifying
+     the client object passes server `LedgerEntrySchema.parse()`.
+   - Done check: `POST /api/ledger` returns HTTP 201 and entry appears in
+     `.data/prediction-ledger.json` and `GET /api/ledger`.
+
+2. Fix Windows scripts & esbuild peer dependency conflict (Priority: P0, Difficulty: Easy)
+   - Files: package.json
+   - Task: Upgrade `esbuild` to `^0.28.0` (so plain `npm install` succeeds
+     without `--legacy-peer-deps`) and use `cross-env` for `start` (plus Node
+     `fs.rmSync` for `clean`).
+   - Done check: `npm install`, `npm run build`, and `npm start` all exit 0 on
+     Windows PowerShell without extra flags.
+
+3. Fix Tailwind typo & dead hover classes (Priority: P1, Difficulty: Easy)
+   - Files: src/pages/ModelArenaPage.tsx (line 614),
+            src/pages/SettingsPage.tsx (line 134),
+            src/components/layout/CommandPalette.tsx (line 446),
+            src/components/paper/PaperOrderDrawer.tsx (line 465),
+            src/pages/PaperTradingPage.tsx (line 974),
+            src/pages/StockMatchPage.tsx (line 840)
+   - Task: Replace `bg-[#F6F3EC]0/12` with a valid subtle neutral surface class
+     and change `hover:bg-[#2563EB]` to a darker/lighter blue shade.
+   - Done check: Visual check on /models, /settings, /paper, and /stockmatch.
+
+4. Wire `compare` & `range` URL params in ExplorerPage (Priority: P1, Difficulty: Easy)
+   - File: src/pages/ExplorerPage.tsx
+   - Task: Read `compare` and `range` from `useSearchParams()` and auto-open the
+     comparison panel when provided (matching CommandPalette's `compare` action).
+   - Done check: Visiting `/explorer?compare=INFY,TCS&range=6M` opens the
+     Base-100 chart with INFY and TCS preselected.
+
+5. Fix getRiskAnalysis() for extra 36 NIFTY 50 stocks (Priority: P1, Difficulty: Easy)
+   - File: src/services/marketService.ts (lines 716-724)
+   - Task: Reuse `computeRiskFromCandles()` when `symbol` is not in
+     `SEED_STOCK_MAP` instead of falling back to `RELIANCE`.
+   - Done check: `/risk?symbol=KOTAKBANK` displays KOTAKBANK's own metrics.
+
+6. Hydrate all 50 NIFTY quotes & return 404 for missing /models/*.json (Priority: P2, Difficulty: Easy)
+   - Files: src/services/marketService.ts (line 116), server.ts (lines 95-103)
+   - Task: Expand initial quote hydration from 20 to 50 (or batch lazily); add
+     explicit 404 response for missing static files under `/models/`.
+   - Done check: `/models/metrics.json` returns 404 when absent.
+
+7. Generate & commit offline ML artifacts (Priority: P2, Difficulty: Medium)
+   - Files: ml/train.ipynb, ml/train.py, public/models/
+   - Task: Run Colab notebook (with `--skip-lstm` first), pass `--check-only`,
+     commit `metrics.json` and `predictions.json` into `public/models/`.
+   - Done check: `MlStatusBadge` displays "ML artifacts loaded" on /predictions
+     and /models.
+
+8. Add Playwright smoke tests & real database (Priority: P3, Difficulty: Hard)
+   - Files: New e2e/ folder, replace server/ledgerStore.ts with SQLite/Postgres
+   - Task: Add automated browser tests for all 15 routes and move ledger/paper
+     accounts off localStorage/JSON files for multi-user deployment.
+   - Done check: CI runs lint, unit tests, build, and smoke tests green.
+
+================================================================================
+13. GLOSSARY OF TECHNICAL TERMS
+================================================================================
+
+- API / Proxy:      Backend route that fetches data from an external service
+                    (like Yahoo Finance or Gemini) on the server so API keys stay
+                    hidden and responses can be cached.
+- ATR (14):         Average True Range over 14 days; measures typical daily price
+                    swing size (volatility).
+- Beta:             How strongly a stock moves relative to the NIFTY 50 index.
+                    Beta = 1.0 moves with the market; >1.0 swings harder.
+- Bollinger Bands:  A moving average with upper/lower lines 2 standard deviations
+                    away, showing when price is stretched.
+- Brier Score:      Calibration error metric for probabilities (0 = perfect,
+                    0.25 = coin flip on balanced outcomes).
+- CVaR / VaR (95%): Value at Risk is the daily loss threshold exceeded 5% of the
+                    time; CVaR is the average loss on those worst 5% days.
+- Embargo (21d):    A gap of 21 trading days dropped between train/validation/test
+                    ML splits so overlapping future-return labels cannot leak.
+- EMA / SMA:        Exponential / Simple Moving Average; smooths price history.
+- FNV-1a Hash:      Fast deterministic fingerprint function used to stamp ledger
+                    entries so edits can be detected.
+- Grounding:        Asking Gemini to back up answers using Google Search results
+                    and returning verified citation URLs.
+- HHI:              Herfindahl-Hirschman Index; measures concentration in a
+                    portfolio (lower = more diversified).
+- localStorage:     Small key-value storage built into every web browser.
+- Lookahead Bias:   Accidental bug in backtesting/ML where future prices influence
+                    past decisions, inflating results.
+- MACD:             Momentum indicator comparing 12-day and 26-day EMAs.
+- OHLCV:            Open, High, Low, Close, Volume — the 5 numbers of a daily
+                    stock price candle.
+- Paper Trading:    Simulated buying and selling with fake money to practice.
+- ROC-AUC:          Area under the ROC curve (0.5 = random guessing, 1.0 = perfect
+                    separation).
+- RSI (14):         Relative Strength Index (0 to 100); gauges whether buying or
+                    selling momentum is stretched.
+- SEBI:             Securities and Exchange Board of India (market regulator).
+- SHAP:             Method explaining how much each input feature pushed a tree
+                    ML model's prediction up or down.
+- Sharpe / Sortino: Return earned per unit of risk (total vol / downside vol).
+- Slippage:         Difference between quoted price and simulated fill price.
+- SPA:              Single-Page Application; browser loads one HTML file and
+                    React swaps screens client-side.
+- TTL Cache:        Time-To-Live cache; stores API answers in memory for N seconds
+                    to avoid hitting external rate limits.
+- Zod:              TypeScript library that checks JSON data shape at runtime.
+
+================================================================================
+14. OPEN QUESTIONS FOR YOU
+================================================================================
+
+1. Which Gemini model name should be the default in `server/geminiClient.ts` if
+   the app runs outside AI Studio (e.g., `gemini-2.5-flash`)?
+2. Should we align `server/ledgerStore.ts` to the client's `statedConfidencePct`
+   schema, or update `src/utils/ledger.ts` to send `statedConfidence` + `source`?
+3. Are you planning to run `ml/train.ipynb` in Google Colab to populate
+   `public/models/`, or should the project stay rule-baseline-only for now?
+4. Do you want to keep the app single-user local (localStorage + JSON file), or
+   plan a backend database (SQLite / PostgreSQL) and login system?
+5. Do you have a Windows-only or cross-platform team? (Helps decide whether to
+   add `cross-env` and clean up `package.json` scripts.)
+6. Should the `.github/modernize/` IDE hook files stay in the repo, or be
+   gitignored/removed?
+
+================================================================================
+FINISHING CHECKLIST
+================================================================================
+
+- Every source file in root, ml/, public/models/, server/, src/ (types, context,
+  data, hooks, services, utils, tests, components, pages), and .github/modernize/
+  is listed in Section 3 and described in Section 4.
+- Excluded build/dependency/VCS folders: node_modules/, dist/, .git/.
+- Existing source code modified/deleted: NONE. Only MASTER_EXPLANATION.txt was
+  created (plus node_modules/ installed locally to run lint/tests/build).
+- Could not run in sandbox: Live Yahoo Finance fetches, live Gemini API calls
+  (no outbound network), interactive browser clicking across UI routes, and
+  offline Python ML training (xgboost, yfinance, shap not installed locally).
+================================================================================
+
+
+================================================================================
+SECTION 15: UPDATE LOG — PHASE 1, PHASE 2 & LIVE GEMINI ROUTE TESTS
+Date: 2026-12-22
+Note: Appended without modifying or deleting Sections 1-14 above.
+No API keys, passwords, or tokens are recorded here.
+================================================================================
+
+15.1 PHASE 1 RESULTS (VERIFIED BY RUNNING)
+All four Phase 1 checks passed:
+
+1. Risk data wrong-stock fallback fix (src/services/marketService.ts)
+   - Previous issue: 36 extra NIFTY 50 stocks and unknown symbols fell back to
+     RELIANCE risk metrics, and computeRiskFromCandles() returned positive
+     maxDrawdown while buildRiskMetrics() returned negative maxDrawdown.
+   - Fix: Updated getRiskAnalysis(symbol) to check COMBINED_STOCK_MAP and
+     LIVE_CANDLE_OVERRIDES and compute risk from candles for the extra 36
+     stocks. Updated computeRiskFromCandles() so n < 5 returns zeroed
+     RiskMetrics for that symbol with marketSensitivity =
+     "Insufficient historical data", and standardized maxDrawdown to negative.
+   - Verified via npx tsx check across all 50 NIFTY 50 stocks + unknown symbol:
+     total=50, mismatches=0, negDd=50, posDd=0,
+     unkSymbol="NONEXISTENT_XYZ", unkVol=0,
+     unkNote="Insufficient historical data".
+
+2. Ledger saving fix (server/ledgerStore.ts, src/utils/ledger.ts,
+   src/context/PaperContext.tsx, src/pages/PredictionsPage.tsx,
+   src/utils/upgrade.test.ts)
+   - Previous issue: POST /api/ledger returned 400 BAD_REQUEST because client
+     sent statedConfidencePct and omitted source, while server
+     LedgerEntrySchema required statedConfidence and source.
+   - Fix: Exported LedgerEntrySchema; added source to LedgerEntry and
+     createLedgerEntry(); added toServerLedgerPayload() to map
+     statedConfidencePct -> statedConfidence and include source; passed real
+     data source from PaperContext.tsx and PredictionsPage.tsx.
+   - Verified via unit test (LedgerEntrySchema.parse) and live Windows server
+     round-trip (PORT=3096, temporary .data/ cleaned up afterwards):
+       GET  /api/health -> 200
+       POST /api/ledger -> 201
+       POST /api/ledger (duplicate) -> 409 IMMUTABLE_ENTRY
+       GET  /api/ledger -> 200
+
+3. Plain npm install on Windows (package.json)
+   - Previous issue: npm install failed with ERESOLVE (esbuild@0.25.0 vs
+     vite@8.4.5 peerOptional esbuild@^0.27.0 || ^0.28.0).
+   - Fix: Bumped devDependencies.esbuild from "^0.25.0" to "^0.28.0".
+   - Verified: npm install --no-audit --no-fund exited 0 in 2s.
+
+4. Plain npm start on Windows (package.json)
+   - Previous issue: POSIX "NODE_ENV=production ..." failed on Windows
+     ('NODE_ENV' is not recognized).
+   - Fix: Replaced start and clean scripts with cross-platform Node spawnSync
+     and fs.rmSync one-liners.
+   - Verified: npm start booted cleanly on Windows (PORT=3096) and served
+     /api/health and /api/ledger.
+
+15.2 PHASE 2 RESULTS — GEMINI (VERIFIED BY RUNNING)
+1. Placeholder-key rejection fix (server/geminiClient.ts, server/server.test.ts)
+   - Previous issue: isGeminiConfigured() only checked length > 8, so
+     placeholder values like "MY_GEMINI_API_KEY" falsely reported true.
+   - Fix: Updated isGeminiConfigured(apiKey?: string) to accept an optional
+     parameter (defaulting to process.env.GEMINI_API_KEY), require length >= 20
+     with no whitespace, and reject common placeholder patterns (MY_*, YOUR_*,
+     REPLACE_*, ENTER_*, INSERT_*, PLACEHOLDER*, *_KEY, *_HERE, <...>, [...],
+     repeated X/0/*).
+   - Verified: Added unit tests in server/server.test.ts (13 invalid/placeholder
+     inputs rejected, 2 realistic key shapes accepted). Real .env key passes
+     isGeminiConfigured() -> true.
+
+2. Accessible models check (Google Generative Language v1beta /models endpoint)
+   - Returned HTTP 200 with 54 generateContent-capable models on the current
+     GEMINI_API_KEY, including: gemini-helium, gemini-4-helium, gemini-4-neon,
+     gemini-4-carbon, gemini-4-hydrogen, gemini-4-argon, gemini-3.8-flash,
+     gemini-3.7-flash, gemini-3.6-flash, gemini-3.5-flash,
+     gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemma-4-31b-it,
+     gemma-4-26b-a4b-it, plus legacy/preview models.
+
+3. Live model latency benchmark (ai.interactions.create, thinking_level='low',
+   store=false)
+   - gemini-helium (run 1): completed in 112,509 ms (~1m 53s) -> "MARKETMIND_OK"
+   - gemini-helium (run 2, 25s timeout cap): FAILED (TIMEOUT_25S at 25,022 ms)
+   - gemini-3.5-flash-lite: OK in 2,533 ms -> "OK"
+   - gemini-3.1-flash-lite: OK in 3,523 ms -> "OK"
+
+4. Model default switched to gemini-3.5-flash-lite
+   - Updated GEMINI_MODEL in .env (value only, no secrets printed)
+   - Updated GEMINI_MODEL in .env.example
+   - Updated default fallback in server/geminiClient.ts
+
+5. Live Express server route tests with gemini-3.5-flash-lite (PORT=3097,
+   NODE_ENV=production)
+   - GET /api/analyst/status:
+       {"configured":true,"model":"gemini-3.5-flash-lite","cacheEntries":0}
+   - POST /api/analyst/explain-move (INFY, OHLCV + technicals, JSON output):
+       HTTP 200 in 10,593 ms
+       FALLBACK USED (ungrounded Gemini JSON, NOT sample data):
+         grounded: false, sources: 0
+         headline: "Infosys Limited Records Moderate Gains Amid Positive
+                    Technical Momentum"
+         reason: Google Search grounding timed out at GROUNDED_TIMEOUT_MS
+                 (8,000 ms); server automatically fell back to ungrounded
+                 Gemini call (~2.6s) and returned valid Zod-checked JSON.
+   - GET /api/news?symbol=INFY (Google Search grounding):
+       HTTP 200 in 16,010 ms
+       SAMPLE FALLBACK USED:
+         source: "sample", items: 0
+         reason: "Grounded News Lookup timed out after 16s. Showing Sample
+                  feed."
+
+   Note / Open tuning item for later:
+   - Non-search Gemini JSON calls with gemini-3.5-flash-lite are fast (~2.5s),
+     but google_search tool grounding exceeded both 8s (explain-move) and 16s
+     (news). Consider raising timeouts slightly or testing whether
+     gemini-3.5-flash / gemini-3.1-flash-lite completes grounded search faster
+     before the hackathon demo.
+
+15.3 PHASE 3 STATUS — SUPABASE PLAN (PENDING USER APPROVAL)
+- Plan prepared for profiles, watchlists, portfolios, paper_accounts,
+  paper_trades, and prediction_ledger with RLS enabled on every table,
+  explicit least-privilege GRANT statements (automatic API grants disabled),
+  and append-only immutable ledger policies.
+- Waiting for user OK before writing supabase/schema.sql.
+
+================================================================================
+
+15.4 PHASE 3 SCHEMA WRITTEN — supabase/schema.sql (PENDING USER REVIEW & RUN)
+- Created supabase/schema.sql (not executed yet; waiting for user review in
+  Supabase SQL Editor).
+- Tables: profiles, watchlists, portfolios, paper_accounts, paper_trades,
+  prediction_ledger, prediction_outcomes.
+- Key security guarantees:
+  * RLS enabled on every table.
+  * Automatic API grants disabled -> explicit REVOKE ALL + least-privilege
+    GRANT statements (anon has zero access; service_role is server-only).
+  * paper_trades grants SELECT, INSERT, DELETE to owning user so Reset Paper
+    Account works (no UPDATE).
+  * prediction_outcomes is separate: users can only SELECT own rows; only
+    server (service_role) writes outcomes.
+  * prediction_ledger primary key is (user_id, id) so users cannot collide.
+  * BEFORE INSERT trigger forces created_at := now() to block backdating.
+  * BEFORE UPDATE OR DELETE trigger blocks edits/direct deletes while allowing
+    ON DELETE CASCADE from auth.users (pg_trigger_depth() > 1 AND owning
+    auth.users row no longer exists).
+- Pre-Phase 4 reminder logged: RiskPage.tsx currently formats zeroed metrics
+  as "0%" / "0.00" when risk.marketSensitivity === 'Insufficient historical
+  data'; update to show "Unavailable" before Phase 4.
+================================================================================

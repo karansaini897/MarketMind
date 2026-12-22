@@ -1,11 +1,25 @@
 import { GoogleGenAI } from '@google/genai';
 
-export const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-helium';
+export const GEMINI_MODEL = process.env.GEMINI_MODEL?.trim() || 'gemini-3.5-flash-lite';
 
 let cachedClient: GoogleGenAI | null = null;
 
-export function isGeminiConfigured(): boolean {
-  return Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim().length > 8);
+const PLACEHOLDER_KEY_PATTERNS: RegExp[] = [
+  /^(my|your|enter|insert|paste|add|put|set|replace|change|todo|dummy|fake|sample|example|mock|test|placeholder)[_-]?/i,
+  /_key$/i,
+  /_here$/i,
+  /^<.*>$/,
+  /^\[.*\]$/,
+  /^\.{3,}$/,
+  /^(x+|0+|\*+)$/i,
+];
+
+export function isGeminiConfigured(apiKey: string | undefined = process.env.GEMINI_API_KEY): boolean {
+  const trimmed = apiKey?.trim() ?? '';
+  if (trimmed.length < 20 || /\s/.test(trimmed)) {
+    return false;
+  }
+  return !PLACEHOLDER_KEY_PATTERNS.some((pattern) => pattern.test(trimmed));
 }
 
 export function getGeminiClient(): GoogleGenAI {

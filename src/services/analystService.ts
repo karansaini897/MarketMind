@@ -1,4 +1,5 @@
 import type { ScenarioInputs, ScenarioOutput } from '../types/market';
+import { getAuthHeaders } from '../lib/supabaseClient';
 
 export interface GroundedSource {
   title: string;
@@ -106,9 +107,10 @@ async function postJson<T>(url: string, body: unknown, timeoutMs = 24_000): Prom
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    const authHeaders = await getAuthHeaders();
     const res = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify(body),
       signal: controller.signal,
     });

@@ -37,9 +37,23 @@ export const RiskPage: React.FC = () => {
 
   const risk = mode === 'portfolio' ? portfolioAnalysis.risk : stockAnalysis.risk;
   const correlation = stockAnalysis.correlation;
+  const isRiskUnavailable = risk.marketSensitivity === 'Insufficient historical data';
 
   const alerts = useMemo(() => {
     if (mode === 'portfolio') return portfolioAnalysis.alerts;
+    if (isRiskUnavailable) {
+      return [
+        {
+          id: 'stk-unavailable',
+          asset: risk.symbol,
+          severity: 'Low' as 'High' | 'Moderate' | 'Low',
+          whatChanged: `Historical risk data is unavailable for ${risk.symbol}.`,
+          whyItMatters:
+            'At least 5 historical price sessions are required to compute volatility, drawdown, VaR/CVaR, beta, and risk-adjusted ratios.',
+          evidence: 'Status: Unavailable',
+        },
+      ];
+    }
     const stockAlerts = [
       {
         id: 'stk-vol',
@@ -61,9 +75,11 @@ export const RiskPage: React.FC = () => {
       },
     ];
     return stockAlerts;
-  }, [mode, portfolioAnalysis.alerts, risk]);
+  }, [isRiskUnavailable, mode, portfolioAnalysis.alerts, risk]);
 
-  const volRatioPct = Math.min(100, Math.round((risk.historicalVolatility / 40) * 100));
+  const volRatioPct = isRiskUnavailable
+    ? 0
+    : Math.min(100, Math.round((risk.historicalVolatility / 40) * 100));
 
   return (
     <PageTransition>
@@ -118,39 +134,39 @@ export const RiskPage: React.FC = () => {
           {[
             {
               label: 'Volatility (1Y)',
-              value: `${risk.historicalVolatility}%`,
+              value: isRiskUnavailable ? 'Unavailable' : `${risk.historicalVolatility}%`,
               tip: 'Annualized standard deviation of simulated daily returns.',
             },
             {
               label: 'Max Drawdown',
-              value: `${risk.maxDrawdown}%`,
+              value: isRiskUnavailable ? 'Unavailable' : `${risk.maxDrawdown}%`,
               tip: 'Largest peak-to-trough percentage drop over the trailing simulated window.',
-              tone: 'negative',
+              tone: isRiskUnavailable ? undefined : 'negative',
             },
             {
               label: 'Beta',
-              value: risk.beta.toFixed(2),
+              value: isRiskUnavailable ? 'Unavailable' : risk.beta.toFixed(2),
               tip: 'Sensitivity to broad NIFTY 50 index fluctuations (>1 amplifies market swings).',
             },
             {
               label: 'Daily VaR (95%)',
-              value: `-${risk.var95Daily}%`,
+              value: isRiskUnavailable ? 'Unavailable' : `-${risk.var95Daily}%`,
               tip: 'Estimated 95% confidence 1-day loss threshold based on historical simulation.',
             },
             {
               label: 'Daily CVaR (95%)',
-              value: `-${risk.cvar95Daily}%`,
+              value: isRiskUnavailable ? 'Unavailable' : `-${risk.cvar95Daily}%`,
               tip: 'Expected shortfall: average daily loss within the worst 5% tail events.',
-              tone: 'negative',
+              tone: isRiskUnavailable ? undefined : 'negative',
             },
             {
               label: 'Sharpe Ratio',
-              value: risk.sharpeRatio.toFixed(2),
+              value: isRiskUnavailable ? 'Unavailable' : risk.sharpeRatio.toFixed(2),
               tip: 'Simulated excess return per unit of total volatility.',
             },
             {
               label: 'Sortino Ratio',
-              value: risk.sortinoRatio.toFixed(2),
+              value: isRiskUnavailable ? 'Unavailable' : risk.sortinoRatio.toFixed(2),
               tip: 'Excess return per unit of downside deviation only.',
             },
           ].map((m) => (
@@ -241,7 +257,7 @@ export const RiskPage: React.FC = () => {
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[#635B50] dark:text-[#C6BEB0]">Realized Annualized Vol</span>
                 <span className="font-mono-tabular font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
-                  {risk.historicalVolatility}%
+                  {isRiskUnavailable ? 'Unavailable' : `${risk.historicalVolatility}%`}
                 </span>
               </div>
               <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#EBE6DA] dark:bg-[#1A1815]">
@@ -275,22 +291,26 @@ export const RiskPage: React.FC = () => {
               <h3 className="text-xs font-semibold text-[#1C1915] dark:text-[#F4EFE5]">
                 Risk Factor Contributions
               </h3>
-              {risk.riskContributions.map((rc) => (
-                <div key={rc.factor}>
-                  <div className="flex justify-between text-xs">
-                    <span className="text-[#474139] dark:text-[#C6BEB0]">{rc.factor}</span>
-                    <span className="font-mono-tabular text-[#1C1915] dark:text-[#F4EFE5]">
-                      {rc.sharePercent}%
-                    </span>
+              {isRiskUnavailable || risk.riskContributions.length === 0 ? (
+                <p className="text-xs text-[#635B50] dark:text-[#9D9587]">Unavailable</p>
+              ) : (
+                risk.riskContributions.map((rc) => (
+                  <div key={rc.factor}>
+                    <div className="flex justify-between text-xs">
+                      <span className="text-[#474139] dark:text-[#C6BEB0]">{rc.factor}</span>
+                      <span className="font-mono-tabular text-[#1C1915] dark:text-[#F4EFE5]">
+                        {rc.sharePercent}%
+                      </span>
+                    </div>
+                    <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#EBE6DA] dark:bg-[#1A1815]">
+                      <div
+                        style={{ width: `${Math.min(100, rc.sharePercent)}%` }}
+                        className="h-full rounded-full bg-[#2563EB] dark:bg-[#60A5FA]"
+                      />
+                    </div>
                   </div>
-                  <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-[#EBE6DA] dark:bg-[#1A1815]">
-                    <div
-                      style={{ width: `${Math.min(100, rc.sharePercent)}%` }}
-                      className="h-full rounded-full bg-[#2563EB] dark:bg-[#60A5FA]"
-                    />
-                  </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </section>
 

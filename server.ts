@@ -4,11 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createServer as createViteServer } from 'vite';
 import { createAnalystRouter } from './server/analystRoutes';
+import { optionalAuth } from './server/authMiddleware';
 import { isGeminiConfigured, GEMINI_MODEL } from './server/geminiClient';
 import { createLedgerRouter } from './server/ledgerStore';
 import { createMarketRouter } from './server/marketRoutes';
 import { createNewsRouter } from './server/newsRoutes';
 import { createRateLimiter } from './server/rateLimiter';
+import { isSupabaseServerConfigured } from './server/supabaseAdmin';
+import { createUserRouter } from './server/userRoutes';
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -36,11 +39,12 @@ async function bootstrap() {
       mode: IS_PROD ? 'production' : 'development',
       geminiConfigured: isGeminiConfigured(),
       geminiModel: GEMINI_MODEL,
+      supabaseConfigured: isSupabaseServerConfigured(),
       timestamp: new Date().toISOString(),
     });
   });
 
-  // Per-IP rate limits
+  // Per-user (authenticated) or strict demo (unauthenticated) rate limits
   app.use(
     '/api/market',
     createRateLimiter({ windowMs: 60_000, maxRequests: 120, keyPrefix: 'market' }),
@@ -49,20 +53,29 @@ async function bootstrap() {
 
   app.use(
     '/api/analyst',
-    createRateLimiter({ windowMs: 60_000, maxRequests: 25, keyPrefix: 'analyst' }),
+    optionalAuth,
+    createRateLimiter({ windowMs: 60_000, maxRequests: 25, demoMaxRequests: 3, keyPrefix: 'analyst' }),
     createAnalystRouter()
   );
 
   app.use(
     '/api/ledger',
-    createRateLimiter({ windowMs: 60_000, maxRequests: 40, keyPrefix: 'ledger' }),
+    optionalAuth,
+    createRateLimiter({ windowMs: 60_000, maxRequests: 40, demoMaxRequests: 15, keyPrefix: 'ledger' }),
     createLedgerRouter()
   );
 
   app.use(
     '/api/news',
-    createRateLimiter({ windowMs: 60_000, maxRequests: 30, keyPrefix: 'news' }),
+    optionalAuth,
+    createRateLimiter({ windowMs: 60_000, maxRequests: 30, demoMaxRequests: 4, keyPrefix: 'news' }),
     createNewsRouter()
+  );
+
+  app.use(
+    '/api/user',
+    createRateLimiter({ windowMs: 60_000, maxRequests: 60, keyPrefix: 'user' }),
+    createUserRouter()
   );
 
   // Unknown API route returns consistent JSON error shape

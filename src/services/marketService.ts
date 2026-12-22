@@ -404,7 +404,21 @@ function computeRiskFromCandles(
   }
   const n = returns.length;
   if (n < 5) {
-    return buildRiskMetrics('RELIANCE');
+    return {
+      symbol,
+      historicalVolatility: 0,
+      maxDrawdown: 0,
+      beta: 0,
+      var95Daily: 0,
+      cvar95Daily: 0,
+      sharpeRatio: 0,
+      sortinoRatio: 0,
+      marketSensitivity: 'Insufficient historical data',
+      drawdownSeries: [],
+      returnDistribution: [],
+      riskContributions: [],
+      interpretation: `Insufficient daily candle history to compute risk metrics for ${symbol}.`,
+    };
   }
   const mean = returns.reduce((a, b) => a + b, 0) / n;
   const variance = returns.reduce((acc, r) => acc + (r - mean) ** 2, 0) / Math.max(1, n - 1);
@@ -447,7 +461,7 @@ function computeRiskFromCandles(
       drawdownSeries.push({ date: candles[i].time, drawdown: Number(dd.toFixed(2)) });
     }
   }
-  const maxDrawdown = Number(Math.abs(maxDd).toFixed(2));
+  const maxDrawdown = Number(maxDd.toFixed(2));
   const downside = returns.filter((r) => r < 0);
   const downVar =
     downside.reduce((acc, r) => acc + r * r, 0) / Math.max(1, downside.length);
@@ -718,8 +732,16 @@ export function getRiskAnalysis(symbol: string): {
   correlation: CorrelationMatrixData;
 } {
   const upper = symbol.toUpperCase();
+  const hasKnownCandles = Boolean(COMBINED_STOCK_MAP[upper] || LIVE_CANDLE_OVERRIDES.has(upper));
+  const risk = STOCK_MAP_HAS(upper)
+    ? buildRiskMetrics(upper)
+    : computeRiskFromCandles(
+        upper,
+        hasKnownCandles ? getCandlesForSymbol(upper) : [],
+        MARKET_INDICES[0].candles
+      );
   return {
-    risk: buildRiskMetrics(SEED_STOCK_MAP[upper] ? upper : 'RELIANCE'),
+    risk,
     correlation: CORRELATION_DATA,
   };
 }

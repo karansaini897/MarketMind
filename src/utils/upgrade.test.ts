@@ -6,7 +6,9 @@ import {
   computeLedgerHash,
   createLedgerEntry,
   scoreLedgerEntries,
+  toServerLedgerPayload,
 } from './ledger';
+import { LedgerEntrySchema } from '../../server/ledgerStore';
 import { computePortfolioXray, generateSamplePortfolioCsv, parseHoldingsCsv } from './portfolioXray';
 import { fetchWithProviderFallback } from '../services/providers/seedProvider';
 import type { CandlePoint, StockSummary } from '../types/market';
@@ -144,6 +146,25 @@ describe('Prediction ledger immutability, scoring, and calibration', () => {
     const cal = computeCalibrationBins(scored.entries);
     assert.equal(cal.maturedCount, 1);
     assert.equal(cal.verdict, 'too few samples to judge');
+  });
+
+  it('produces server-compatible ledger payloads with statedConfidence and source', () => {
+    const entry = createLedgerEntry({
+      symbol: 'TCS',
+      horizon: '1M',
+      priceAtCreation: 4000,
+      direction: 'Bullish',
+      rangeLow: 3850,
+      rangeHigh: 4200,
+      statedConfidencePct: 63,
+      source: 'live',
+      createdAt: '2026-12-22T10:00:00.000Z',
+    });
+    const payload = toServerLedgerPayload(entry);
+    const parsed = LedgerEntrySchema.parse(payload);
+    assert.equal(parsed.statedConfidence, 63);
+    assert.equal(parsed.source, 'live');
+    assert.equal(parsed.symbol, 'TCS');
   });
 });
 

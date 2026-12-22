@@ -182,6 +182,12 @@ export const PaperProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
       if (params.attachForecast) {
         const fc = params.attachForecast;
+        const ledgerSource: 'live' | 'delayed' | 'demo' =
+          params.source === 'live'
+            ? 'live'
+            : params.source === 'delayed'
+              ? 'delayed'
+              : 'demo';
         createdEntry = createLedgerEntry({
           symbol,
           horizon: fc.horizon,
@@ -191,6 +197,7 @@ export const PaperProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           rangeHigh: fc.rangeHigh,
           statedConfidencePct: fc.statedConfidencePct,
           modelId: fc.modelId,
+          source: ledgerSource,
         });
         linkedForecast = {
           direction: fc.direction,
@@ -229,7 +236,7 @@ export const PaperProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const deduped = [createdEntry, ...existing.filter((e) => e.id !== createdEntry!.id)];
         saveLocalLedger(deduped);
         setLedgerEntries(deduped);
-        void syncEntryToServerLedger(createdEntry);
+        void syncEntryToServerLedger(createdEntry, createdEntry.source);
       }
 
       pushToast({

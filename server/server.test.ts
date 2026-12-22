@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { hashCacheKey, TTLCache } from './cache';
+import { isGeminiConfigured } from './geminiClient';
 import {
   CommandActionSchema,
   ExplainMoveSchema,
@@ -106,5 +107,28 @@ describe('Gemini Zod response schema validation (mocked payloads)', () => {
         explanation: 'Should fail validation.',
       })
     );
+  });
+});
+
+describe('isGeminiConfigured placeholder key rejection', () => {
+  it('rejects empty, short, whitespace, and placeholder API keys', () => {
+    assert.equal(isGeminiConfigured(undefined), false);
+    assert.equal(isGeminiConfigured(''), false);
+    assert.equal(isGeminiConfigured('   '), false);
+    assert.equal(isGeminiConfigured('short-key'), false);
+    assert.equal(isGeminiConfigured('MY_GEMINI_API_KEY'), false);
+    assert.equal(isGeminiConfigured('MY_GEMINI_API_KEY_123456'), false);
+    assert.equal(isGeminiConfigured('YOUR_GEMINI_API_KEY_HERE'), false);
+    assert.equal(isGeminiConfigured('REPLACE_WITH_YOUR_API_KEY'), false);
+    assert.equal(isGeminiConfigured('<YOUR_ACTUAL_GEMINI_KEY>'), false);
+    assert.equal(isGeminiConfigured('[INSERT_GEMINI_API_KEY]'), false);
+    assert.equal(isGeminiConfigured('placeholder-api-key-value'), false);
+    assert.equal(isGeminiConfigured('XXXXXXXXXXXXXXXXXXXXXXXX'), false);
+    assert.equal(isGeminiConfigured('AIzaSyWith Space Inside 1234567890'), false);
+  });
+
+  it('accepts realistic API key shapes', () => {
+    assert.equal(isGeminiConfigured('AIzaSyAbCdEfGhIjKlMnOpQrStUvWxYz1234567'), true);
+    assert.equal(isGeminiConfigured('sk-gem-9f8e7d6c5b4a3210abcdef1234567890abcdef12345678'), true);
   });
 });

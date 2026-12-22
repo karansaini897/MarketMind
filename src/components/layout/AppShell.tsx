@@ -25,6 +25,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
+import { useAuth } from '../../context/AuthContext';
 import { getMarketIndices, getMarketOverview, getStockList } from '../../services/marketService';
 import { formatINR } from '../../utils/formatters';
 import {
@@ -92,6 +93,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     notifications,
     markAllNotificationsRead,
   } = useApp();
+  const { user, openAuthModal } = useAuth();
   const motionEnabled = useMotionEnabled();
   const navigate = useNavigate();
   const location = useLocation();
@@ -507,6 +509,20 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 </ul>
               </OriginAwareMenu>
             </div>
+
+            <button
+              type="button"
+              onClick={openAuthModal}
+              className={`hidden h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors sm:inline-flex ${
+                user
+                  ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-300'
+                  : 'border-[rgba(28,25,21,0.12)] bg-[#FCFBF7] text-[#474139] hover:bg-[#EBE6DA] dark:border-[rgba(244,239,229,0.14)] dark:bg-[#201E1A] dark:text-[#C6BEB0] dark:hover:bg-[#312D27]'
+              }`}
+            >
+              <span className="max-w-[120px] truncate">
+                {user ? user.email : 'Sign in · Demo'}
+              </span>
+            </button>
 
             <button
               type="button"

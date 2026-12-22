@@ -2,7 +2,9 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { MotionConfig } from 'motion/react';
 import { AppProvider, useApp } from './context/AppContext';
+import { AuthProvider } from './context/AuthContext';
 import { PaperProvider, usePaper } from './context/PaperContext';
+import { AuthModal } from './components/auth/AuthModal';
 import { AppShell } from './components/layout/AppShell';
 
 const LandingPage = lazy(() =>
@@ -252,6 +254,7 @@ const AppRoutes: React.FC = () => {
           <Route path="*" element={<Navigate to="/overview" replace />} />
         </Routes>
         <LazyPaperDrawerMount />
+        <AuthModal />
       </BrowserRouter>
     </MotionConfig>
   );
@@ -259,10 +262,12 @@ const AppRoutes: React.FC = () => {
 
 export default function App() {
   return (
-    <AppProvider>
-      <PaperProvider>
-        <AppRoutes />
-      </PaperProvider>
-    </AppProvider>
+    <AuthProvider>
+      <AppProvider>
+        <PaperProvider>
+          <AppRoutes />
+        </PaperProvider>
+      </AppProvider>
+    </AuthProvider>
   );
 }

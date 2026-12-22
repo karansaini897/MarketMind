@@ -44,7 +44,7 @@ import { useApp } from '../context/AppContext';
 export const PredictionsPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { preferences, pushToast } = useApp();
+  const { preferences, pushToast, dataSource } = useApp();
   const stocks = getStockList();
   const indices = getMarketIndices();
 
@@ -224,11 +224,12 @@ export const PredictionsPage: React.FC = () => {
                   rangeHigh: prediction.expectedHigh,
                   statedConfidencePct: displayProbPct,
                   modelId: consensus.available ? `ml-${consensus.mlHorizon}` : 'volatility-cone-v1',
+                  source: dataSource.source,
                 });
                 const existing = loadLocalLedger();
                 if (!existing.some((e) => e.hash === entry.hash)) {
                   saveLocalLedger([entry, ...existing]);
-                  void syncEntryToServerLedger(entry);
+                  void syncEntryToServerLedger(entry, dataSource.source);
                 }
                 pushToast({
                   type: 'success',

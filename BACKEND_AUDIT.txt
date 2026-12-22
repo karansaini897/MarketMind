@@ -1,0 +1,925 @@
+================================================================================
+MARKETPULSE AI - BACKEND AUDIT (HACKATHON READINESS)
+================================================================================
+
+Date: 2026-12-22
+Scope: server.ts, server/*, and all frontend files that call /api/*
+Output file: BACKEND_AUDIT.txt (no existing source files were modified in this audit)
+Reference: Compared against MASTER_EXPLANATION.txt and current workspace code.
+
+DISCREPANCIES FOUND VS MASTER_EXPLANATION.txt
+MASTER_EXPLANATION.txt is slightly outdated because Steps 1 and 2 were applied
+to the code after it was written:
+1. Ledger mismatch: MASTER_EXPLANATION.txt reports POST /api/ledger fails with
+   HTTP 400. In the CURRENT code, this is fixed:
+   - server/ledgerStore.ts line 6 exports LedgerEntrySchema.
+   - src/utils/ledger.ts adds toServerLedgerPayload() (maps statedConfidencePct
+     to statedConfidence and adds source) and syncEntryToServerLedger() uses it.
+   - src/context/PaperContext.tsx and src/pages/PredictionsPage.tsx now pass the
+     real data source ('live' | 'delayed' | 'demo').
+   - Verified end-to-end: POST1 -> 201, duplicate POST2 -> 409, GET -> 200.
+2. getRiskAnalysis() wrong-stock bug: MASTER_EXPLANATION.txt reports
+   getRiskAnalysis() falls back to RELIANCE for the 36 extra NIFTY 50 stocks.
+   In the CURRENT code (src/services/marketService.ts lines 716-731), it calls
+   computeRiskFromCandles() for non-seed stocks.
+   (Note: buildRiskMetrics() still returns negative maxDrawdown while
+   computeRiskFromCandles() returns positive maxDrawdown.)
+
+================================================================================
+1. EVERY API ROUTE
+================================================================================
+
+Legend:
+- TESTED        = Actually called against a live local Node/Express server
+                  (port 3098/3099, NODE_ENV=production) in this session.
+- READ ONLY     = Verified by reading source code; NOT called over HTTP.
+- Rate limit    = Per-IP sliding window in memory (server/rateLimiter.ts).
+
+--------------------------------------------------------------------------------
+1.1  GET /api/health
+- Handler:    server.ts lines 32-41
+- Rate limit: None
+- Inputs:     None
+- Validation: None
+- Response:   200 JSON { ok, app, mode, geminiConfigured, geminiModel, timestamp }
+- Errors:     None defined
+- Called by:  Not called by frontend code (external/health probe only)
+- Status:     TESTED -> 200 OK (geminiConfigured: true, geminiModel: "gemini-helium")
+
+--------------------------------------------------------------------------------
+1.2  GET /api/market/status
+- Handler:    server/marketRoutes.ts lines 614-623
+- Rate limit: 120 req / 60s per IP (prefix: 'market')
+- Inputs:     None
+- Validation: None
+- Response:   200 JSON { quoteCacheEntries, historyCacheEntries,
+              fundamentalsCacheEntries, provider, quoteTtlSeconds,
+              historyTtlSeconds }
+- Errors:     429 RATE_LIMITED
+- Called by:  Not called by frontend code
+- Status:     TESTED -> 200 OK
+
+--------------------------------------------------------------------------------
+1.3  GET /api/market/quotes?symbols=SYM1,SYM2,...
+- Handler:    server/marketRoutes.ts lines 369-428
+- Rate limit: 120 req / 60s per IP (prefix: 'market')
+- Inputs:     Query param `symbols` (comma-separated, max 60 kept via .slice(0,60))
+- Validation: Non-empty string; each symbol validated by toYahooSymbol() against
+              /^[A-Z0-9^._&-]{1,22}$/ or INDEX_YAHOO_MAP. Invalid symbols are
+              pushed to `failed[]` rather than returning 400.
+- Response:   200 JSON { source: 'live'|'delayed', asOf, isDelayed, quotes, failed }
+- Errors:     400 BAD_REQUEST (missing/empty symbols)
+              502 UPSTREAM_UNAVAILABLE (all symbols failed to fetch)
+              429 RATE_LIMITED
+- Called by:  src/services/providers/liveProvider.ts -> fetchQuotes()
+              (via src/services/marketService.ts -> hydrateLiveMarketData(),
+              triggered on boot by src/context/AppContext.tsx)
+- Status:     TESTED (sandbox, no outbound network) -> 502 UPSTREAM_UNAVAILABLE
+              Live Yahoo Finance response: NOT VERIFIED
+
+--------------------------------------------------------------------------------
+1.4  GET /api/market/history/:symbol?range=1D|1W|1M|3M|6M|1Y|ALL|2Y
+- Handler:    server/marketRoutes.ts lines 430-485
+- Rate limit: 120 req / 60s per IP (prefix: 'market')
+- Inputs:     Path param `:symbol`, optional query param `range` (default '1Y')
+- Validation: toYahooSymbol(symbol) -> 400 INVALID_SYMBOL if invalid.
+              Unknown `range` silently defaults to '1y'.
+- Response:   200 JSON { symbol, yahooSymbol, source, asOf, isDelayed, cached,
+              candles[] }
+- Errors:     400 INVALID_SYMBOL
+              502 INSUFFICIENT_DATA (< 5 candles)
+              502 UPSTREAM_UNAVAILABLE (fetch error)
+              429 RATE_LIMITED
+- Called by:  src/services/providers/liveProvider.ts -> fetchHistory()
+              (via marketService.ts -> fetchStockHistoryWithMeta(), used by
+              OverviewPage.tsx and StockDetailPage.tsx)
+- Status:     READ ONLY (not verified over HTTP)
+
+--------------------------------------------------------------------------------
+1.5  GET /api/market/fundamentals?symbols=SYM1,SYM2,...
+- Handler:    server/marketRoutes.ts lines 487-612
+- Rate limit: 120 req / 60s per IP (prefix: 'market')
+- Inputs:     Query param `symbols` (comma-separated, max 60)
+- Validation: Non-empty check; each symbol checked via toYahooSymbol().
+- Response:   200 JSON { source: 'live'|'delayed', asOf, ttlSeconds,
+              fundamentals: Record<string, SymbolFundamentals>, failed[] }
+- Errors:     400 BAD_REQUEST
+              502 UPSTREAM_UNAVAILABLE (all failed)
+              429 RATE_LIMITED
+- Called by:  src/services/marketService.ts line 891 -> fetchStockFundamentals()
+              (used by StockMatchPage.tsx)
+- Status:     READ ONLY (not verified over HTTP)
+
+--------------------------------------------------------------------------------
+1.6  GET /api/news?symbol=SYMBOL (optional)
+- Handler:    server/newsRoutes.ts lines 34-180
+- Rate limit: 30 req / 60s per IP (prefix: 'news')
+- Inputs:     Optional query param `symbol`
+- Validation: If present, must match /^[A-Z0-9^._&-]{1,22}$/ else 400 BAD_REQUEST
+- Response:   200 JSON { items[], source: 'live'|'sample', symbol, fetchedAt,
+              reason?, cached }
+              NOTE: Always returns HTTP 200 on Gemini/network errors, degrading
+              to { items: [], source: 'sample', reason: ... }.
+- Errors:     400 BAD_REQUEST (invalid symbol)
+              429 RATE_LIMITED
+- Called by:  src/services/analystService.ts line 290 -> fetchGroundedNews()
+              (used by NewsPage.tsx)
+- Status:     TESTED (sandbox, no outbound network) -> 200 OK with
+              source: "sample", reason: "Unable to make request: TypeError: fetch failed. Showing Sample feed."
+              Live grounded response: NOT VERIFIED
+
+--------------------------------------------------------------------------------
+1.7  GET /api/analyst/status
+- Handler:    server/analystRoutes.ts lines 162-168
+- Rate limit: 25 req / 60s per IP (prefix: 'analyst')
+- Inputs:     None
+- Validation: None
+- Response:   200 JSON { configured: boolean, model: string, cacheEntries: number }
+- Errors:     429 RATE_LIMITED
+- Called by:  src/services/analystService.ts line 153 -> getAnalystStatus()
+- Status:     TESTED -> 200 OK ({ configured: true, model: "gemini-helium", cacheEntries: 0 })
+
+--------------------------------------------------------------------------------
+1.8  POST /api/analyst/explain-move
+- Handler:    server/analystRoutes.ts lines 171-307
+- Rate limit: 25 req / 60s per IP (prefix: 'analyst')
+- Inputs:     JSON { symbol, companyName?, sector?, date?, rangeLabel?,
+              candle?: {open,high,low,close,volume,prevClose?,changePct?},
+              technicals?: Record<string,number> }
+- Validation: Manual regex /^[A-Z0-9^._&-]{1,22}$/ on symbol; string slicing
+              on companyName(100), sector(60), date(30), rangeLabel(60).
+              No Zod validation on request body! `candle` and `technicals` are
+              not type-checked before JSON.stringify into the prompt.
+- Response:   200 JSON matching ExplainMoveSchema + { sources[], generatedAt,
+              cached, grounded }
+- Errors:     400 BAD_REQUEST, 429 RATE_LIMITED / AI_RATE_LIMITED,
+              502 AI_ERROR, 503 AI_NOT_CONFIGURED, 504 AI_TIMEOUT
+- Called by:  src/services/analystService.ts line 178 -> requestExplainMove()
+              (used by StockDetailPage.tsx)
+- Status:     READ ONLY (not verified over HTTP; ExplainMoveSchema unit-tested)
+
+--------------------------------------------------------------------------------
+1.9  POST /api/analyst/brief
+- Handler:    server/analystRoutes.ts lines 310-436
+- Rate limit: 25 req / 60s per IP (prefix: 'analyst')
+- Inputs:     JSON { indices?: any[], sectors?: any[], breadth?: object,
+              dataSource?: string }
+- Validation: Array slicing only (indices max 8, sectors max 12, dataSource 20).
+              No Zod schema validation on request body.
+- Response:   200 JSON matching MarketBriefSchema + { sources[], generatedAt,
+              cached, grounded }
+- Errors:     429 RATE_LIMITED / AI_RATE_LIMITED, 502 AI_ERROR,
+              503 AI_NOT_CONFIGURED, 504 AI_TIMEOUT
+- Called by:  src/services/analystService.ts line 187 -> requestMarketBrief()
+              (used by OverviewPage.tsx)
+- Status:     READ ONLY (not verified over HTTP; MarketBriefSchema unit-tested)
+
+--------------------------------------------------------------------------------
+1.10 POST /api/analyst/news-sentiment
+- Handler:    server/analystRoutes.ts lines 439-526
+- Rate limit: 25 req / 60s per IP (prefix: 'analyst')
+- Inputs:     JSON { articles: [{ id, headline, summary? }] } (sliced to max 15)
+- Validation: Manual check that articles.length > 0 and each has id & headline.
+              Strings sliced: id(60), headline(240), summary(300).
+- Response:   200 JSON { items: [{ id, score (-1..1), label, rationale, entities }],
+              generatedAt, cached }
+- Errors:     400 BAD_REQUEST, 429 RATE_LIMITED / AI_RATE_LIMITED,
+              502 AI_ERROR, 503 AI_NOT_CONFIGURED, 504 AI_TIMEOUT
+- Called by:  src/services/analystService.ts line 193 -> requestNewsSentiment()
+              (used by StockMatchPage.tsx) AND
+              src/services/sentiment/geminiSentimentProvider.ts -> scoreBatch()
+              (used by NewsPage.tsx, StockDetailPage.tsx, SectorSentimentHeatmap.tsx)
+- Status:     READ ONLY (not verified over HTTP; NewsSentimentSchema unit-tested)
+
+--------------------------------------------------------------------------------
+1.11 POST /api/analyst/scenario-narrative
+- Handler:    server/analystRoutes.ts lines 529-619
+- Rate limit: 25 req / 60s per IP (prefix: 'analyst')
+- Inputs:     JSON { language?: 'en'|'hi', inputs: object, output: {
+              portfolioDeltaPct, baselinePortfolioValue, simulatedPortfolioValue,
+              benchmarkDeltaPct, sectorImpacts[] } }
+- Validation: Manual check that inputs, output exist and output.portfolioDeltaPct
+              is a number. No Zod schema on request body.
+- Response:   200 JSON matching ScenarioNarrativeSchema + { generatedAt, cached }
+- Errors:     400 BAD_REQUEST, 429 RATE_LIMITED / AI_RATE_LIMITED,
+              502 AI_ERROR, 503 AI_NOT_CONFIGURED, 504 AI_TIMEOUT
+- Called by:  src/services/analystService.ts line 201 -> requestScenarioNarrative()
+              (used by SimulatorPage.tsx)
+- Status:     READ ONLY (not verified over HTTP; ScenarioNarrativeSchema unit-tested)
+
+--------------------------------------------------------------------------------
+1.12 POST /api/analyst/command
+- Handler:    server/analystRoutes.ts lines 622-679
+- Rate limit: 25 req / 60s per IP (prefix: 'analyst')
+- Inputs:     JSON { query: string } (sliced to 260 chars)
+- Validation: Manual check query.length >= 3. Output validated by
+              CommandActionSchema (strict discriminated union).
+- Response:   200 JSON { action: CommandAction, generatedAt, cached }
+- Errors:     400 BAD_REQUEST, 422 NO_ACTION_MATCHED,
+              429 RATE_LIMITED / AI_RATE_LIMITED,
+              502 AI_ERROR, 503 AI_NOT_CONFIGURED, 504 AI_TIMEOUT
+- Called by:  src/services/analystService.ts line 208 -> requestCommandInterpretation()
+              (used by CommandPalette.tsx)
+- Status:     READ ONLY (not verified over HTTP; CommandActionSchema unit-tested)
+
+--------------------------------------------------------------------------------
+1.13 POST /api/analyst/portfolio-summary
+- Handler:    server/analystRoutes.ts lines 682-730
+- Rate limit: 25 req / 60s per IP (prefix: 'analyst')
+- Inputs:     JSON { metrics: object }
+- Validation: Manual check typeof metrics === 'object'. No Zod schema on input.
+- Response:   200 JSON matching PortfolioSummarySchema + { generatedAt, cached }
+- Errors:     400 BAD_REQUEST, 429 RATE_LIMITED / AI_RATE_LIMITED,
+              502 AI_ERROR, 503 AI_NOT_CONFIGURED, 504 AI_TIMEOUT
+- Called by:  src/services/analystService.ts line 227 -> requestPortfolioSummary()
+              (used by PortfolioLabPage.tsx)
+- Status:     READ ONLY (not verified over HTTP)
+
+--------------------------------------------------------------------------------
+1.14 POST /api/analyst/match-explain
+- Handler:    server/analystRoutes.ts lines 733-839
+- Rate limit: 25 req / 60s per IP (prefix: 'analyst')
+- Inputs:     JSON { symbol, sector?, matchScore, riskClass?, components[],
+              preferences? }
+- Validation: Manual check symbol non-empty, Number.isFinite(matchScore),
+              components.length > 0. No Zod schema on input.
+- Response:   200 JSON { explanation, source: 'ai'|'template', generatedAt, cached }
+              NOTE: On ANY Gemini error (including missing key or timeout),
+              silently returns HTTP 200 with deterministic template fallback!
+- Errors:     400 BAD_REQUEST, 429 RATE_LIMITED (outer IP limit)
+- Called by:  src/services/analystService.ts line 255 -> requestMatchExplain()
+              (used by StockMatchPage.tsx)
+- Status:     READ ONLY (not verified over HTTP)
+
+--------------------------------------------------------------------------------
+1.15 POST /api/analyst/uncertainty-summary
+- Handler:    server/analystRoutes.ts lines 842-920
+- Rate limit: 25 req / 60s per IP (prefix: 'analyst')
+- Inputs:     JSON { breakdown: object, localSentence: string, symbol?: string }
+- Validation: Manual check breakdown is object and localSentence.length >= 10
+              (sliced to 420 chars).
+- Response:   200 JSON { sentence, source: 'ai'|'local', generatedAt, cached }
+              NOTE: On ANY Gemini error, returns HTTP 200 with localSentence.
+- Errors:     400 BAD_REQUEST, 429 RATE_LIMITED (outer IP limit)
+- Called by:  src/services/analystService.ts line 268 -> requestUncertaintySummary()
+              (used by ForecastDriversPanel.tsx)
+- Status:     READ ONLY (not verified over HTTP)
+
+--------------------------------------------------------------------------------
+1.16 GET /api/ledger
+- Handler:    server/ledgerStore.ts lines 59-65
+- Rate limit: 40 req / 60s per IP (prefix: 'ledger')
+- Inputs:     None
+- Validation: Filters out any corrupted/invalid entries on read via safeParse.
+- Response:   200 JSON { entries: LedgerEntry[] }
+- Errors:     429 RATE_LIMITED, 500 STORE_ERROR
+- Called by:  Not called by frontend code! (Frontend reads only localStorage.)
+- Status:     TESTED -> 200 OK
+
+--------------------------------------------------------------------------------
+1.17 POST /api/ledger
+- Handler:    server/ledgerStore.ts lines 67-85
+- Rate limit: 40 req / 60s per IP (prefix: 'ledger')
+- Inputs:     JSON matching exported LedgerEntrySchema (id, symbol, horizon,
+              createdAt, priceAtCreation, direction, rangeLow, rangeHigh,
+              statedConfidence, modelId, hash, source, optional scoring fields)
+- Validation: Full Zod safeParse via LedgerEntrySchema. Rejects duplicate id or
+              hash with HTTP 409 IMMUTABLE_ENTRY.
+- Response:   201 JSON { entry }
+- Errors:     400 BAD_REQUEST, 409 IMMUTABLE_ENTRY, 429 RATE_LIMITED, 500 STORE_ERROR
+- Called by:  src/utils/ledger.ts line 268 -> syncEntryToServerLedger()
+              (called from PaperContext.tsx and PredictionsPage.tsx)
+- Status:     TESTED -> POST1 201 Created, duplicate POST2 409 IMMUTABLE_ENTRY,
+              GET 200 OK with persisted entry. (Cleaned up temp .data/ after.)
+
+--------------------------------------------------------------------------------
+1.18 Catch-all & Error Routes
+- /api/* (unknown): 404 JSON { error: 'API route not found.', code: 'NOT_FOUND' }
+  Status: TESTED -> 404 JSON.
+- Malformed JSON body: 400 JSON { error: 'Invalid JSON request body.', code: 'INVALID_JSON' }
+  Status: READ ONLY.
+- Uncaught error: 500 JSON { error: 'Internal server error.' (prod), code: 'INTERNAL_ERROR' }
+  Status: READ ONLY.
+- Non-/api/* in prod: Serves dist/ static files, else dist/index.html SPA shell.
+  TESTED: GET / -> 200 text/html.
+  BUG CONFIRMED: GET /models/metrics.json -> 200 text/html (returns SPA HTML
+  instead of 404 JSON).
+
+================================================================================
+2. EVERY BACKEND FILE AND WHAT IT DOES
+================================================================================
+
+- server.ts (118 lines)
+  Main Express entry point. Loads .env via dotenv/config, disables x-powered-by,
+  sets trust proxy = 1, adds 3 baseline security headers, parses JSON (limit
+  256kb), mounts /api/health, mounts 4 rate-limited routers (/api/market,
+  /api/analyst, /api/ledger, /api/news), adds JSON 404 and error middleware,
+  attaches Vite middleware in dev or static dist/ in prod, listens on
+  0.0.0.0:PORT.
+
+- server/analystRoutes.ts (922 lines)
+  Implements all 8 /api/analyst/* endpoints plus GET /api/analyst/status.
+  Defines COMMAND_TOOLS function-calling declarations for /command. Uses
+  TTLCache (max 250 entries, 10m TTL), timeouts, single retry, em-dash
+  stripping, URL sanitization, and Zod output validation.
+
+- server/analystSchemas.ts (216 lines)
+  Defines Zod output schemas: ExplainMoveSchema, MarketBriefSchema,
+  NewsSentimentSchema, ScenarioNarrativeSchema, PortfolioSummarySchema,
+  MatchExplainSchema, CommandActionSchema, UncertaintySummarySchema,
+  GroundedNewsItemSchema, GroundedNewsListSchema. Exports
+  filterValidGroundedNews() (drops invalid/non-http(s)/duplicate/unverified URLs)
+  and parseAndValidateJson() (strips markdown code fences before JSON.parse).
+
+- server/cache.ts (83 lines)
+  In-memory Map-based TTLCache class with lazy expiry on get(), FIFO eviction
+  when maxEntries is reached, prune(), size(), clear(). Exports hashCacheKey()
+  (SHA-256 truncated to 24 hex chars) and TTL constants (QUOTE_TTL_MS 60s,
+  HISTORY_TTL_MS 15m, GEMINI_TTL_MS 10m, NEWS_TTL_MS 5m — note newsRoutes.ts
+  actually overrides with its own 30m constant).
+
+- server/geminiClient.ts (109 lines)
+  Singleton GoogleGenAI client reading GEMINI_API_KEY and GEMINI_MODEL
+  (default 'gemini-helium'). Sets User-Agent header 'aistudio-build'. Defines
+  ANALYST_BASE_SYSTEM_INSTRUCTION (compliance rules), extractGroundedSources()
+  (max 8 http(s) url_citation annotations), withTimeout(), callWithSingleRetry(),
+  and stripEmDashes().
+
+- server/ledgerStore.ts (89 lines)
+  Exports LedgerEntrySchema (recently exported in Step 2) and
+  createLedgerRouter() with GET / and POST /. Persists up to 500 entries in
+  .data/prediction-ledger.json using synchronous fs.readFileSync / writeFileSync
+  and path traversal check ensureSafePath().
+
+- server/marketRoutes.ts (626 lines)
+  Implements /quotes, /history/:symbol, /fundamentals, and /status. Maps NSE
+  indices and appends .NS for Yahoo Finance chart API. Computes trailing returns
+  (1M/3M/6M/1Y), 60d realized vol, beta vs ^NSEI, 1Y max drawdown, 20d avg
+  volume, and trailing 12M dividend yield from events=div. Uses 3 separate
+  TTLCaches (quotes max 300, history max 200, fundamentals max 250).
+
+- server/newsRoutes.ts (183 lines)
+  Implements GET /api/news with optional symbol query param. Calls Gemini with
+  google_search tool, validates via GroundedNewsListSchema and
+  filterValidGroundedNews(), falls back to raw grounded annotation URLs, then
+  to { items: [], source: 'sample' }. Uses its own TTLCache (max 120, 30m TTL,
+  5m negative cache on empty grounded result).
+
+- server/rateLimiter.ts (47 lines)
+  In-memory per-IP sliding-window middleware. Reads req.ip (with trust proxy=1).
+  Returns 429 RATE_LIMITED with Retry-After header. Light cleanup loop runs
+  when buckets.size > 2000.
+
+- server/newsRoute.test.ts (58 lines)
+  2 unit tests for filterValidGroundedNews() (invalid/javascript: URLs,
+  duplicates, hallucinated URL allowlist).
+
+- server/server.test.ts (110 lines)
+  5 unit tests: TTLCache expiry, hashCacheKey determinism, ExplainMoveSchema,
+  MarketBriefSchema/NewsSentimentSchema/ScenarioNarrativeSchema, and
+  CommandActionSchema.
+
+================================================================================
+3. EXTERNAL SERVICES, TIMEOUTS, RETRIES, CACHING AND FALLBACKS
+================================================================================
+
+3.1 Yahoo Finance Chart API (unofficial)
+- URL:      https://query1.finance.yahoo.com/v8/finance/chart/{yahooSymbol}
+- Auth:     None (sets User-Agent: Mozilla/5.0 (compatible; MarketPulseAIResearch/1.0))
+- Timeout:  6.5 seconds (AbortSignal.timeout(6500))
+- Retries:  None (0 retries)
+- Batching: 8 concurrent fetches per batch, max 60 symbols per request
+- Caching:  In-memory TTLCache
+            - quotes:       60 seconds (max 300 entries)
+            - history:      15 minutes (max 200 entries)
+            - fundamentals: 15 minutes (max 250 entries)
+- Fallback: Server returns 502 UPSTREAM_UNAVAILABLE. Frontend falls back to
+            deterministic seed dataset (src/services/providers/seedProvider.ts)
+            and labels UI badge as "Demo Fallback" / "SEED".
+- Risk:     Unofficial endpoint; can throttle (HTTP 429) or change schema.
+
+3.2 Google Gemini API (@google/genai)
+- SDK:      @google/genai (installed 2.32.0); uses ai.interactions.create()
+- Auth:     GEMINI_API_KEY env var (server-side only)
+- Model:    GEMINI_MODEL env var (default: 'gemini-helium')
+- Timeouts:
+            - explain-move (with Search): 8s; fallback (no Search): 22s
+            - brief (with Search):        14s; fallback (no Search): 22s
+            - news-sentiment:             22s
+            - scenario-narrative:         22s
+            - command:                    22s
+            - portfolio-summary:          22s
+            - match-explain:              15s
+            - uncertainty-summary:        12s
+            - /api/news (with Search):    16s
+- Retries:  callWithSingleRetry() retries ONCE on non-timeout/non-config/
+            non-400 errors (used on analyst routes; NOT used on /command or
+            /api/news).
+- Caching:  In-memory TTLCache
+            - analystRoutes: 10 minutes (max 250 entries; /brief also buckets
+                             cache key by UTC hour)
+            - newsRoutes:    30 minutes on live hit, 5 minutes on empty result
+                             (max 120 entries)
+            - Note: NEWS_TTL_MS (5m) exported in cache.ts is unused.
+- Fallbacks:
+            - explain-move & brief: retry without google_search tool if search
+              fails/times out; append caveat.
+            - match-explain: returns HTTP 200 deterministic template string.
+            - uncertainty-summary: returns HTTP 200 localSentence.
+            - /api/news: returns HTTP 200 { items: [], source: 'sample' }.
+            - Other analyst routes: return 502/503/504; frontend shows
+              "AI unavailable" and local deterministic data.
+
+================================================================================
+4. WHERE EACH PIECE OF DATA IS STORED
+================================================================================
+
+SERVER SIDE
+- .data/prediction-ledger.json
+  Forecast ledger entries posted to POST /api/ledger (max 500 entries).
+  NOTE: Currently write-only from the UI — frontend reads its ledger ONLY from
+  localStorage, never from GET /api/ledger.
+- Process RAM (ephemeral, lost on restart):
+  - Yahoo Finance quote, history, and fundamentals caches
+  - Gemini analyst & grounded news caches
+  - Rate-limiter IP timestamp buckets
+
+BROWSER SIDE (localStorage)
+- marketmind_prefs_v1             User theme, motion, default market/index/horizon
+- marketmind_watchlist_v1         Watchlisted NSE symbols
+- marketmind_portfolios_v1        Simulated portfolios & holdings
+- marketmind_recent_searches_v1   Last 6 searched tickers
+- marketmind_stockmatch_prefs_v1  StockMatch filters & weights
+- marketmind_sentiment_store_v1   Cached news sentiment scores (max 1,000)
+- marketmind_immutable_ledger_v1  Immutable forecast ledger (source of truth in UI)
+- marketmind_paper_account_v1     Paper trading account, cash, orders (schema v1)
+- marketmind_guided_tour_done_v2  Tour dismissed flag
+
+NOT STORED ANYWHERE YET
+- User accounts, passwords, sessions, JWTs, or roles (no login exists).
+- Server-side portfolios, watchlists, paper trades, or sentiment cache.
+
+================================================================================
+5. ENVIRONMENT VARIABLE NAMES ONLY
+================================================================================
+
+From .env.example, server.ts, server/geminiClient.ts, and vite.config.ts:
+- GEMINI_API_KEY
+- GEMINI_MODEL
+- APP_URL
+- PORT
+- NODE_ENV
+- DISABLE_HMR
+
+(Values are intentionally omitted.)
+
+================================================================================
+6. SECURITY AUDIT
+================================================================================
+
+- Authentication / Login:
+  NONE. Every endpoint (including Gemini API calls and POST /api/ledger) is
+  completely public and unauthenticated.
+
+- Authorization / Tenant Isolation:
+  NONE. There is no user ID or ownership check. All callers share one global
+  .data/prediction-ledger.json file.
+
+- Rate Limiting:
+  Per-IP in-memory sliding window (server/rateLimiter.ts).
+  Limits: market 120/min, analyst 25/min, ledger 40/min, news 30/min.
+  Weak spots:
+  1. Uses `app.set('trust proxy', 1)` — if directly exposed without a reverse
+     proxy, clients can spoof `X-Forwarded-For` to bypass rate limits!
+  2. No per-user rate limit (no users yet).
+  3. No global daily/cost cap on Gemini API calls.
+  4. Shared NAT/Wi-Fi (like hackathon venue Wi-Fi!) puts ALL attendees behind
+     one IP, causing 429 errors for everyone.
+
+- CORS:
+  No CORS middleware configured (same-origin only). If frontend and backend are
+  ever deployed on separate domains (e.g., Vercel + Render), cross-origin calls
+  will be blocked.
+
+- Security Headers:
+  Set in server.ts lines 22-27:
+  - X-Content-Type-Options: nosniff
+  - Referrer-Policy: strict-origin-when-cross-origin
+  - Permissions-Policy: camera=(), microphone=(), geolocation=()
+  - x-powered-by disabled
+  Missing: Content-Security-Policy (CSP), Strict-Transport-Security (HSTS),
+  X-Frame-Options / frame-ancestors.
+
+- Input Validation:
+  - Good: express.json({ limit: '256kb' }), symbol regex checks, Zod on
+    POST /api/ledger and ALL Gemini outputs, URL protocol check (http/https)
+    and citation allowlist on /api/news, path-traversal guard on LEDGER_FILE.
+  - Weak: Request bodies on 7 of 8 POST /api/analyst/* routes lack Zod schemas
+    (manual checks + JSON.stringify directly into LLM prompts -> prompt-injection
+    and oversized-prompt surface).
+  - Weak: server/ledgerStore.ts does NOT verify that the submitted `hash`
+    matches the payload fields, nor that `rangeHigh >= rangeLow`.
+
+- Secret Exposure:
+  - Good: GEMINI_API_KEY is read only in server/geminiClient.ts, never sent to
+    the browser, never returned by /api/health (only boolean `geminiConfigured`).
+  - Good: .gitignore excludes `.env*` while keeping `.env.example`.
+  - Note: server/geminiClient.ts hardcodes `User-Agent: aistudio-build`, which
+    should be reviewed/removed if running outside AI Studio.
+
+================================================================================
+7. WHAT BREAKS WITH MANY USERS, MULTIPLE SERVERS, OR A RESTART
+================================================================================
+
+MANY USERS (HACKATHON SCALE)
+- Venue Wi-Fi IP collision: 100 judges/users on one Wi-Fi share one IP, so
+  25 req/min on /api/analyst and 30 req/min on /api/news will trigger HTTP 429
+  for everyone.
+- Gemini API cost & quota exhaustion: No per-user quota, no global circuit
+  breaker, no authentication. Anyone can spam POST /api/analyst/*.
+- Ledger file corruption / lost writes: server/ledgerStore.ts uses synchronous
+  read-modify-write (fs.readFileSync + fs.writeFileSync) with NO lock and NO
+  atomic temp-file rename. Concurrent POSTs block the event loop and can
+  silently drop writes or corrupt JSON. Also capped at 500 entries (oldest
+  entries silently deleted!).
+- Yahoo Finance throttling: Concurrent /fundamentals calls for 50 symbols hit
+  Yahoo in batches of 8. Uncached spikes will trigger HTTP 429/5xx.
+- Rate limiter cleanup lag: Only prunes expired buckets when buckets.size > 2000.
+
+MORE THAN ONE SERVER (HORIZONTAL SCALING)
+- Split-brain caches: Each instance has its own RAM cache (redundant API calls).
+- Split-brain rate limits: A user gets maxRequests * N_instances.
+- Split-brain ledger: Each container has its own local .data/ file (or none).
+
+SERVER RESTART / EPHEMERAL CLOUD FILESYSTEM
+- All caches and rate limits reset to empty.
+- On ephemeral platforms (Render free tier, Cloud Run, Heroku),
+  .data/prediction-ledger.json is WIPED on every redeploy/restart.
+
+================================================================================
+8. TESTS, LOGGING, ERROR HANDLING AND DEPLOYMENT GAPS
+================================================================================
+
+TESTS
+- Existing backend tests: only 7 unit tests (5 in server/server.test.ts, 2 in
+  server/newsRoute.test.ts) plus 1 schema-compatibility test added in Step 2
+  in src/utils/upgrade.test.ts.
+- Missing: HTTP route integration tests (e.g., supertest) for /api/market/*,
+  /api/analyst/*, /api/news, /api/ledger, rate limiter 429 behavior, malformed
+  JSON 400 handling.
+
+LOGGING & OBSERVABILITY
+- Only 2 console calls in the entire backend: startup log and fatal boot error
+  in server.ts.
+- NO request logging (method, path, status, latency, requestId).
+- NO error logging on 500/502/503/504 responses (server/marketRoutes.ts and
+  server/ledgerStore.ts swallow exceptions silently with empty `catch {}`).
+- No metrics/health readiness check for DB or upstream dependencies.
+
+ERROR HANDLING
+- Consistent JSON error shape `{ error, code }` is good.
+- `server/analystRoutes.ts` sends `maybe?.message` directly on 502 AI_ERROR —
+  could leak internal SDK error text to users.
+- `server/marketRoutes.ts` catch blocks return raw `err.message` on /history.
+- `server/ledgerStore.ts` never logs why a read/write failed.
+- GET /models/metrics.json returns 200 HTML instead of 404 JSON.
+
+DEPLOYMENT GAPS
+- Plain `npm install` fails (esbuild ^0.25.0 vs vite 8.4.5 peer conflict).
+- `npm start` and `npm run clean` fail on Windows (POSIX syntax).
+- No Dockerfile, docker-compose.yml, render.yaml, or vercel.json.
+- No graceful shutdown handler (SIGTERM / SIGINT).
+- No database migrations or PostgreSQL connection pool.
+- No `package-lock.json` committed originally (only `bun.lock`).
+
+================================================================================
+9. PRIORITISED IMPROVEMENTS
+================================================================================
+
+MUST HAVE FOR DEMO (Hackathon Essentials)
+1. Hosted PostgreSQL + Auth (login/signup, per-user isolation for ledger,
+   portfolios, watchlist, paper accounts, settings).
+   - Files: new server/db.ts, server/auth.ts, server/authRoutes.ts;
+     update server.ts, server/ledgerStore.ts, src/context/*
+   - Effort: Large (1-2 days)
+2. Protect AI endpoints with auth + per-user rate limits (stops venue Wi-Fi
+   429 collisions AND prevents strangers draining Gemini quota).
+   - Files: server.ts, server/rateLimiter.ts, server/analystRoutes.ts,
+     server/newsRoutes.ts
+   - Effort: Small-Medium (2-4 hours after auth)
+3. Verify GEMINI_MODEL against your actual API key and set a working default.
+   - Files: .env, server/geminiClient.ts
+   - Effort: Tiny (15 mins)
+4. Cross-platform scripts & fix esbuild peer conflict so judges/teammates can
+   run `npm install && npm run build && npm start` anywhere.
+   - Files: package.json
+   - Effort: Tiny (15 mins)
+5. Zod validation on all POST /api/analyst/* request bodies.
+   - Files: server/analystSchemas.ts, server/analystRoutes.ts
+   - Effort: Small (1-2 hours)
+6. Return 404 JSON for missing /models/*.json files.
+   - Files: server.ts
+   - Effort: Tiny (10 mins)
+
+SHOULD HAVE
+7. Structured request/error logging (e.g., pino or simple JSON logger with
+   request IDs, status, duration).
+   - Files: server.ts, server/marketRoutes.ts, server/ledgerStore.ts
+   - Effort: Small (1-2 hours)
+8. Wire frontend ledger page (/history) to read from GET /api/ledger (once
+   auth + DB exist) instead of only localStorage.
+   - Files: src/pages/PredictionHistoryPage.tsx, src/utils/ledger.ts
+   - Effort: Small (1-2 hours)
+9. Verify server-side ledger hash and rangeHigh >= rangeLow on POST /api/ledger.
+   - Files: server/ledgerStore.ts
+   - Effort: Tiny (30 mins)
+10. HTTP integration tests for all API routes + rate limit 429 test.
+    - Files: new server/*.test.ts
+    - Effort: Medium (3-4 hours)
+11. Graceful shutdown (SIGTERM/SIGINT), CSP/HSTS headers, and configurable
+    CORS allowlist (if split frontend/backend).
+    - Files: server.ts
+    - Effort: Small (1 hour)
+
+LATER (Post-Hackathon / Scale)
+12. Shared Redis cache & Redis-backed rate limiter for multi-instance scaling.
+    - Files: server/cache.ts, server/rateLimiter.ts
+    - Effort: Medium (half day)
+13. Replace unofficial Yahoo Finance proxy with a licensed NSE/BSE feed +
+    background cron pre-warmer.
+    - Files: server/marketRoutes.ts
+    - Effort: Large (multi-day)
+14. Dockerfile + CI/CD pipeline (lint, test, build, deploy).
+    - Files: Dockerfile, .github/workflows/ci.yml
+    - Effort: Small (2 hours)
+
+================================================================================
+10. MOST IMPORTANT CODE (COPIED EXACTLY FROM WORKSPACE)
+================================================================================
+
+--- 10.1 server.ts ---
+import 'dotenv/config';
+import express, { type NextFunction, type Request, type Response } from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { createServer as createViteServer } from 'vite';
+import { createAnalystRouter } from './server/analystRoutes';
+import { isGeminiConfigured, GEMINI_MODEL } from './server/geminiClient';
+import { createLedgerRouter } from './server/ledgerStore';
+import { createMarketRouter } from './server/marketRoutes';
+import { createNewsRouter } from './server/newsRoutes';
+import { createRateLimiter } from './server/rateLimiter';
+
+const PORT = Number(process.env.PORT) || 3000;
+const IS_PROD = process.env.NODE_ENV === 'production';
+
+async function bootstrap() {
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+
+  // Baseline security headers
+  app.use((_req: Request, res: Response, next: NextFunction) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+    next();
+  });
+
+  app.use(express.json({ limit: '256kb' }));
+
+  // Health & capabilities probe
+  app.get('/api/health', (_req: Request, res: Response) => {
+    res.json({
+      ok: true,
+      app: 'marketpulse-ai',
+      mode: IS_PROD ? 'production' : 'development',
+      geminiConfigured: isGeminiConfigured(),
+      geminiModel: GEMINI_MODEL,
+      timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Per-IP rate limits
+  app.use(
+    '/api/market',
+    createRateLimiter({ windowMs: 60_000, maxRequests: 120, keyPrefix: 'market' }),
+    createMarketRouter()
+  );
+
+  app.use(
+    '/api/analyst',
+    createRateLimiter({ windowMs: 60_000, maxRequests: 25, keyPrefix: 'analyst' }),
+    createAnalystRouter()
+  );
+
+  app.use(
+    '/api/ledger',
+    createRateLimiter({ windowMs: 60_000, maxRequests: 40, keyPrefix: 'ledger' }),
+    createLedgerRouter()
+  );
+
+  app.use(
+    '/api/news',
+    createRateLimiter({ windowMs: 60_000, maxRequests: 30, keyPrefix: 'news' }),
+    createNewsRouter()
+  );
+
+  // Unknown API route returns consistent JSON error shape
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'API route not found.', code: 'NOT_FOUND' });
+  });
+
+  // Error middleware for malformed JSON or uncaught Express errors
+  app.use((err: Error & { status?: number; type?: string }, _req: Request, res: Response, next: NextFunction) => {
+    if (res.headersSent) {
+      next(err);
+      return;
+    }
+    if (err.type === 'entity.parse.failed') {
+      res.status(400).json({ error: 'Invalid JSON request body.', code: 'INVALID_JSON' });
+      return;
+    }
+    res.status(err.status ?? 500).json({
+      error: IS_PROD ? 'Internal server error.' : err.message || 'Internal server error.',
+      code: 'INTERNAL_ERROR',
+    });
+  });
+
+  if (!IS_PROD) {
+    const vite = await createViteServer({
+      server: { middlewareMode: true },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    const distDir = path.resolve(process.cwd(), 'dist');
+    app.use(express.static(distDir, { index: false }));
+    app.use((req: Request, res: Response) => {
+      const indexFile = path.resolve(distDir, 'index.html');
+      if (fs.existsSync(indexFile)) {
+        res.sendFile(indexFile);
+      } else {
+        res.status(503).send('Build output not found. Run npm run build first.');
+      }
+    });
+  }
+
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(
+      `[marketpulse-ai] server running on http://0.0.0.0:${PORT} (${IS_PROD ? 'prod' : 'dev'}, gemini=${isGeminiConfigured() ? 'ready' : 'unconfigured'})`
+    );
+  });
+}
+
+bootstrap().catch((err) => {
+  console.error('[marketpulse-ai] fatal boot error:', err);
+  process.exit(1);
+});
+
+--- 10.2 server/ledgerStore.ts ---
+import fs from 'node:fs';
+import path from 'node:path';
+import { Router, type Request, type Response } from 'express';
+import { z } from 'zod';
+
+export const LedgerEntrySchema = z.object({
+  id: z.string().min(4).max(80),
+  symbol: z.string().min(1).max(22),
+  horizon: z.enum(['1D', '1W', '1M', '3M']),
+  createdAt: z.string().min(8).max(40),
+  priceAtCreation: z.number().positive(),
+  direction: z.enum(['Bullish', 'Bearish', 'Neutral']),
+  rangeLow: z.number().positive(),
+  rangeHigh: z.number().positive(),
+  statedConfidence: z.number().min(1).max(100),
+  modelId: z.string().min(1).max(60),
+  hash: z.string().min(6).max(128),
+  source: z.enum(['live', 'delayed', 'demo']),
+  // Scoring fields populated once matured
+  maturedAt: z.string().optional(),
+  actualPrice: z.number().positive().optional(),
+  outcome: z.enum(['Pending', 'Hit', 'Directional Hit', 'Missed']).optional(),
+  errorPct: z.number().optional(),
+  inRange: z.boolean().optional(),
+});
+
+const DATA_DIR = path.resolve(process.cwd(), '.data');
+const LEDGER_FILE = path.resolve(DATA_DIR, 'prediction-ledger.json');
+
+function ensureSafePath(target: string): void {
+  const resolved = path.resolve(target);
+  if (!resolved.startsWith(DATA_DIR + path.sep)) {
+    throw new Error('Unsafe ledger file path rejected.');
+  }
+}
+
+function readLedger(): z.infer<typeof LedgerEntrySchema>[] {
+  ensureSafePath(LEDGER_FILE);
+  if (!fs.existsSync(LEDGER_FILE)) return [];
+  try {
+    const raw = fs.readFileSync(LEDGER_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item) => LedgerEntrySchema.safeParse(item).success);
+  } catch {
+    return [];
+  }
+}
+
+function writeLedger(entries: z.infer<typeof LedgerEntrySchema>[]): void {
+  ensureSafePath(LEDGER_FILE);
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(LEDGER_FILE, JSON.stringify(entries.slice(0, 500), null, 2), 'utf8');
+}
+
+export function createLedgerRouter(): Router {
+  const router = Router();
+
+  router.get('/', (_req: Request, res: Response) => {
+    try {
+      res.json({ entries: readLedger() });
+    } catch {
+      res.status(500).json({ error: 'Unable to read prediction ledger store.', code: 'STORE_ERROR' });
+    }
+  });
+
+  router.post('/', (req: Request, res: Response) => {
+    const parsed = LedgerEntrySchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'Invalid ledger entry payload.', code: 'BAD_REQUEST' });
+      return;
+    }
+    try {
+      const entries = readLedger();
+      // Immutable after creation: reject duplicate id/hash mutations
+      if (entries.some((e) => e.id === parsed.data.id || e.hash === parsed.data.hash)) {
+        res.status(409).json({ error: 'Ledger entry already exists and is immutable.', code: 'IMMUTABLE_ENTRY' });
+        return;
+      }
+      const next = [parsed.data, ...entries];
+      writeLedger(next);
+      res.status(201).json({ entry: parsed.data });
+    } catch {
+      res.status(500).json({ error: 'Unable to persist prediction ledger entry.', code: 'STORE_ERROR' });
+    }
+  });
+
+  return router;
+}
+
+--- 10.3 Auth & Rate Limit Code ---
+Auth code: NONE exists in this repository.
+
+server/rateLimiter.ts:
+import type { NextFunction, Request, Response } from 'express';
+
+interface Bucket {
+  timestamps: number[];
+}
+
+export function createRateLimiter(options: {
+  windowMs: number;
+  maxRequests: number;
+  keyPrefix?: string;
+}) {
+  const buckets = new Map<string, Bucket>();
+  const prefix = options.keyPrefix ?? 'rl';
+
+  return (req: Request, res: Response, next: NextFunction): void => {
+    const now = Date.now();
+    const cutoff = now - options.windowMs;
+    const rawIp = req.ip || req.socket.remoteAddress || 'unknown';
+    const key = `${prefix}:${rawIp}`;
+
+    const existing = buckets.get(key) ?? { timestamps: [] };
+    const recent = existing.timestamps.filter((t) => t > cutoff);
+
+    if (recent.length >= options.maxRequests) {
+      res.setHeader('Retry-After', String(Math.ceil(options.windowMs / 1000)));
+      res.status(429).json({
+        error: 'Too many requests. Please wait a moment before trying again.',
+        code: 'RATE_LIMITED',
+      });
+      return;
+    }
+
+    recent.push(now);
+    buckets.set(key, { timestamps: recent });
+
+    // Light cleanup to prevent unbounded growth
+    if (buckets.size > 2000) {
+      for (const [k, b] of buckets.entries()) {
+        const alive = b.timestamps.filter((t) => t > cutoff);
+        if (alive.length === 0) buckets.delete(k);
+        else buckets.set(k, { timestamps: alive });
+      }
+    }
+
+    next();
+  };
+}
+
+================================================================================
+END OF BACKEND AUDIT
+================================================================================

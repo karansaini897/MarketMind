@@ -13,6 +13,7 @@ export interface LedgerEntry {
   statedConfidencePct: number;
   modelId: string;
   hash: string;
+  source?: 'live' | 'delayed' | 'demo';
   status: 'pending' | 'matured';
   actualPrice?: number;
   actualDirection?: Direction;
@@ -77,6 +78,7 @@ export function createLedgerEntry(input: {
   rangeHigh: number;
   statedConfidencePct: number;
   modelId?: string;
+  source?: 'live' | 'delayed' | 'demo';
   createdAt?: string;
 }): LedgerEntry {
   const createdAt = input.createdAt ?? new Date().toISOString();
@@ -112,6 +114,7 @@ export function createLedgerEntry(input: {
     statedConfidencePct: Math.round(Math.max(50, Math.min(99, input.statedConfidencePct))),
     modelId,
     hash,
+    source: input.source ?? 'demo',
     status: 'pending' as const,
   });
 }
@@ -237,12 +240,37 @@ export function saveLocalLedger(entries: LedgerEntry[]): void {
   }
 }
 
-export async function syncEntryToServerLedger(entry: LedgerEntry): Promise<boolean> {
+export function toServerLedgerPayload(
+  entry: LedgerEntry,
+  sourceOverride?: 'live' | 'delayed' | 'demo'
+) {
+  return {
+    id: entry.id,
+    symbol: entry.symbol,
+    horizon: entry.horizon,
+    createdAt: entry.createdAt,
+    priceAtCreation: entry.priceAtCreation,
+    direction: entry.direction,
+    rangeLow: entry.rangeLow,
+    rangeHigh: entry.rangeHigh,
+    statedConfidence: entry.statedConfidencePct,
+    modelId: entry.modelId,
+    hash: entry.hash,
+    source: sourceOverride ?? entry.source ?? 'demo',
+  };
+}
+
+export async function syncEntryToServerLedger(
+  entry: LedgerEntry,
+  sourceOverride?: 'live' | 'delayed' | 'demo'
+): Promise<boolean> {
   try {
+    const { getAuthHeaders } = await import('../lib/supabaseClient');
+    const authHeaders = await getAuthHeaders();
     const res = await fetch('/api/ledger', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(entry),
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
+      body: JSON.stringify(toServerLedgerPayload(entry, sourceOverride)),
     });
     return res.ok;
   } catch {
