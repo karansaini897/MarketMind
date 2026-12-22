@@ -12,6 +12,8 @@ import { createNewsRouter } from './server/newsRoutes';
 import { createRateLimiter } from './server/rateLimiter';
 import { isSupabaseServerConfigured } from './server/supabaseAdmin';
 import { createUserRouter } from './server/userRoutes';
+import { createTradingRouter } from './server/tradingRoutes';
+
 
 const PORT = Number(process.env.PORT) || 3000;
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -77,6 +79,15 @@ async function bootstrap() {
     createRateLimiter({ windowMs: 60_000, maxRequests: 60, keyPrefix: 'user' }),
     createUserRouter()
   );
+app.use(
+  '/api/trading',
+  createRateLimiter({
+    windowMs: 60_000,
+    maxRequests: 20,
+    keyPrefix: 'trading',
+  }),
+  createTradingRouter()
+);
 
   // Unknown API route returns consistent JSON error shape
   app.use('/api', (_req: Request, res: Response) => {
